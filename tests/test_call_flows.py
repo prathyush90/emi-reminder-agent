@@ -9,6 +9,8 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
+
 from emi_agent.adapters.fakes import (
     FakeBorrowerRepository,
     FakeCallRepository,
@@ -18,11 +20,13 @@ from emi_agent.adapters.fakes import (
 from emi_agent.application.session import open_call_session
 from emi_agent.application.text_agent import NOT_HEARD_MARKER, TextCallAgent
 from emi_agent.domain import (
+    AgentContext,
     BorrowerRecord,
     CallOutcome,
     CallPhase,
     Decision,
     Intent,
+    Language,
     TranscriptEvent,
 )
 from emi_agent.persistence.outbox import JsonlOutbox
@@ -877,7 +881,7 @@ async def test_someone_else_mid_verification_hears_no_request_to_verify(tmp_path
                 Intent.THIRD_PARTY,
             ),
         ],
-        speakers=["contact"],
+        speakers=["contact", "someone_else"],
     )
     agent = await _agent(llm, tmp_path)
     await agent.handle_text("Yes, who's this?")
@@ -891,6 +895,58 @@ async def test_someone_else_mid_verification_hears_no_request_to_verify(tmp_path
     assert llm.calls == calls_before  # no reply call: the goodbye is the application's
     assert speech.text.endswith("we'll get in touch with them directly. Goodbye.")
     assert speech.text.count("Goodbye") == 1
+
+
+@pytest.mark.parametrize("label", [Intent.WRONG_NUMBER, Intent.THIRD_PARTY])
+@pytest.mark.parametrize("speaker", ["contact", "unclear"])
+async def test_a_wary_caller_mid_verification_is_not_hung_up_on(tmp_path, label, speaker):
+    """Live call: "No. How do I know that you're from Lumen Finance?" ended as a wrong number
+    although the caller had just confirmed their name."""
+    llm = FakeLLMAdapter(
+        [_identity(), _turn("That's sensible to ask.", label)], speakers=["contact", speaker]
+    )
+    agent = await _agent(llm, tmp_path)
+    await agent.handle_text("Yes. Who's speaking?")
+    reply = await agent.handle_text("No. How do I know that you're from Lumen Finance?")
+    assert not reply.closed and agent.final_outcome is None
+    assert agent.state.phase == CallPhase.VERIFYING
+    assert "wrong number" not in reply.response_text
+    assert agent.state.verification_attempts == 0
+
+
+@pytest.mark.parametrize(
+    ("second", "expected"),
+    [
+        ({"speaker": "contact", "intent": "question"}, (Intent.QUESTION, "contact")),
+        (
+            {"speaker": "someone_else", "intent": "third_party"},
+            (Intent.WRONG_NUMBER, "someone_else"),
+        ),
+    ],
+)
+async def test_the_model_is_asked_who_is_speaking_before_a_wrong_number(second, expected):
+    from emi_agent.adapters.ollama import OllamaAdapter
+
+    rest = {"verifier_value": None, "promise_date": None, "callback_at": None, "summary": "x"}
+    answers = [{"intent": "wrong_number"}, second]
+    phases = []
+
+    class _Scripted(OllamaAdapter):
+        async def _request(self, user_payload, schema, **kwargs):
+            phases.append(user_payload["phase"])
+            return json.dumps(rest | answers.pop(0)), {}
+
+    context = AgentContext(
+        call_id=uuid4(),
+        phase=CallPhase.VERIFYING,
+        verified=False,
+        language=Language.EN_IN,
+        contact_name="Asha Nair",
+        current_transcript="No. How do I know that you're from Lumen Finance?",
+    )
+    read = await _Scripted(base_url="http://test", model="m").interpret(context)
+    assert (read.intent, read.speaker) == expected
+    assert phases == ["verifying", "opening"]
 
 
 async def test_a_discount_request_is_passed_to_the_team_not_looped(tmp_path):

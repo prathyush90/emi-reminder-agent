@@ -1211,7 +1211,8 @@ class TextCallAgent:
           reading that someone other than the borrower is speaking. A caller who said it is
           them ("speaking, but I'm busy") is never closed as a third party, and one who only
           will not say who they are ("not telling you anything") is declining, not a wrong
-          number.
+          number. This holds in the opening and, after they confirmed their name, while
+          verifying.
         """
         if self.state.borrower.verification_type == "dob":
             spoken = parse_spoken_dob(text)
@@ -1248,12 +1249,12 @@ class TextCallAgent:
             intent = (
                 Intent.CALLBACK_REQUESTED
                 if understanding.intent == Intent.THIRD_PARTY
+                and self.state.phase == CallPhase.OPENING
                 else Intent.CONFIRM_IDENTITY
             )
             understanding = understanding.model_copy(update={"intent": intent})
         elif (
-            self.state.phase == CallPhase.OPENING
-            and understanding.intent in {Intent.WRONG_NUMBER, Intent.THIRD_PARTY}
+            understanding.intent in {Intent.WRONG_NUMBER, Intent.THIRD_PARTY}
             and understanding.speaker != "someone_else"
         ):
             understanding = understanding.model_copy(update={"intent": Intent.DECLINE})

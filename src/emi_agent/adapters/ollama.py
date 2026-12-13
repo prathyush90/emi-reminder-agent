@@ -220,8 +220,30 @@ class OllamaAdapter:
             logger.warning("llm_warm_up_failed error=%s", type(exc).__name__)
 
     async def interpret(self, context: AgentContext) -> Understanding:
-        """Understand the caller's turn: intent, verifier value, dates. No reply text."""
-        payload = self._interpret_payload(context)
+        """Understand the caller's turn: intent, verifier value, dates. No reply text.
+
+        Closing the call because someone else is on the line cannot be undone, so while
+        verifying, that label gets a second look: the opening question, "who is speaking?",
+        about the same words. ("No. How do I know you're from Lumen Finance?" was read as a
+        wrong number after the caller had confirmed their name.)
+        """
+        understanding = await self._interpret(context, self._interpret_payload(context))
+        if context.phase == CallPhase.VERIFYING and understanding.intent in {
+            Intent.WRONG_NUMBER,
+            Intent.THIRD_PARTY,
+        }:
+            payload = self._interpret_payload(context) | {"phase": "opening"}
+            second = await self._interpret(
+                context.model_copy(update={"phase": CallPhase.OPENING}), payload
+            )
+            if second.speaker == "someone_else":
+                return understanding.model_copy(
+                    update={"speaker": second.speaker, "contact_died": second.contact_died}
+                )
+            return second
+        return understanding
+
+    async def _interpret(self, context: AgentContext, payload: dict[str, Any]) -> Understanding:
         if context.awaiting_answer:
             schema = INTERPRET_ANSWER_SCHEMA
         elif context.phase == CallPhase.OPENING:

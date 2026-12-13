@@ -103,7 +103,11 @@ class FakeLLMAdapter:
             asks_if_automated=self.interpret_calls in self._automated_questions,
             speaker=(
                 self._speakers.pop(0)
-                if context.phase == CallPhase.OPENING and self._speakers
+                if self._speakers
+                and (
+                    context.phase == CallPhase.OPENING
+                    or intent in {Intent.WRONG_NUMBER, Intent.THIRD_PARTY}
+                )
                 else None
             ),
         )
