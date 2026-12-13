@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YAL Human Handoff Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .handoff-card { background:#fff; border:1px solid #d9dee8; border-radius:12px; padding:16px; margin:12px 0; }
+    .handoff-card button { margin:8px 8px 0 0; }
+    .handoff-meta { color:#526078; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="eyebrow">YAL · LOCAL OPERATOR CONSOLE</div><h1>Human handoff queue</h1>
+      <p>Review synthetic demo requests and claim a queued handoff. Keep this page open in a separate tab.</p>
+    </header>
+    <section class="controls">
+      <label for="agent-id">Agent name</label><input id="agent-id" maxlength="120" value="Demo agent">
+      <button id="refresh">Refresh queue</button><a href="/">Voice demo</a>
+      <span id="status" class="status">Loading queue…</span>
+    </section>
+    <section id="queue" aria-live="polite"></section>
+    <footer>Local demo only · queue summaries exclude raw transcripts and verifier values. Audio relay is being added in the next handoff step.</footer>
+  </main>
+  <script src="/static/handoff.js"></script>
+</body>
+</html>

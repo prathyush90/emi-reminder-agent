@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YAL EMI Voice Agent Demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header><div class="eyebrow">YAL · LOCAL TAKE-HOME DEMO</div><h1>EMI Reminder Voice Agent</h1>
+      <p>Speak naturally in English or Hindi. This demo uses fictional borrower records.</p>
+    </header>
+    <section class="controls">
+      <label for="borrower">Synthetic borrower</label>
+      <select id="borrower">
+        <option value="demo-0001">Demo 0001</option><option value="demo-0002">Demo 0002</option>
+        <option value="demo-0003">Demo 0003</option><option value="demo-0004">Demo 0004</option>
+        <option value="demo-0005">Demo 0005</option><option value="demo-0006">Demo 0006</option>
+        <option value="demo-0007">Demo 0007</option><option value="demo-0008">Demo 0008</option>
+        <option value="demo-0009">Demo 0009</option>
+      </select>
+      <button id="start">Start call</button><button id="stop" class="secondary" disabled>End call</button>
+      <a href="/handoff" target="_blank" rel="noopener">Open human handoff console</a>
+      <span id="status" class="status idle" role="status" aria-live="polite"><span class="dot"></span><span id="status-text">Not connected</span></span>
+    </section>
+    <section class="grid">
+      <article><h2>Conversation</h2><div id="conversation" class="conversation" aria-live="polite"></div>
+        <div id="mic-hint" class="hint"></div>
+        <div id="outcome" class="outcome" hidden><h3>Call outcome</h3><pre id="outcome-json"></pre></div></article>
+      <article><h2>Latency per turn</h2><p id="latencySummary" class="hint">First word: you stop speaking → agent audio starts</p><div id="metrics" class="metrics"></div><h2 style="margin-top:16px">Runtime events</h2><div id="events" class="events"></div></article>
+    </section>
+    <footer>Local demo only · use localhost or HTTPS (for example, an ngrok HTTPS URL) to grant microphone access. No real borrower data.</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

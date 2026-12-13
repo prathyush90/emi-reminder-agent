@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-emi_agent}
+      POSTGRES_USER: ${POSTGRES_USER:-emi_agent}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_change_me}
+      DASHBOARD_DB_USER: ${DASHBOARD_DB_USER:-emi_dashboard}
+      DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD:-local_dashboard_change_me}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  postgres_data:

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.log
+*.egg-info/
+
+# Local model weights can be large/private.
+models/
+artifacts/*.jsonl
+artifacts/*.done
+eval_results/*.jsonl
+artifacts/

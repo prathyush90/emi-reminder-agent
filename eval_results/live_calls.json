@@ -1,0 +1,362 @@
+{
+ "note": "Real browser calls made by hand by one person on 2026-12-13, ElevenLabs voice, read from turn_metrics. One call that was closed at once without an outcome is left out.",
+ "calls": [
+  {
+   "call_id": "ba5626b3",
+   "language": "en-IN",
+   "stt_model": "flux-general-en",
+   "outcome": "payment_link_sent",
+   "seconds": 123,
+   "rows": [
+    {
+     "turn": 1,
+     "stt_ms": 360,
+     "llm_first_token_ms": 502,
+     "tts_ms": 287,
+     "first_word_ms": 1490
+    },
+    {
+     "turn": 2,
+     "stt_ms": 340,
+     "llm_first_token_ms": 948,
+     "tts_ms": 282,
+     "first_word_ms": 1665
+    },
+    {
+     "turn": 3,
+     "stt_ms": 80,
+     "llm_first_token_ms": 547,
+     "tts_ms": 242,
+     "first_word_ms": 908
+    },
+    {
+     "turn": 4,
+     "stt_ms": 880,
+     "llm_first_token_ms": 446,
+     "tts_ms": 264,
+     "first_word_ms": 1628
+    },
+    {
+     "turn": 5,
+     "stt_ms": 340,
+     "llm_first_token_ms": 476,
+     "tts_ms": 286,
+     "first_word_ms": 1388
+    },
+    {
+     "turn": 6,
+     "stt_ms": 580,
+     "llm_first_token_ms": 617,
+     "tts_ms": 278,
+     "first_word_ms": 2891
+    },
+    {
+     "turn": 7,
+     "stt_ms": 480,
+     "llm_first_token_ms": 572,
+     "tts_ms": 289,
+     "first_word_ms": 1873
+    },
+    {
+     "turn": 8,
+     "stt_ms": 840,
+     "llm_first_token_ms": 960,
+     "tts_ms": 277,
+     "first_word_ms": 3531
+    }
+   ],
+   "started_at": "2026-12-13T12:57:21.28316+00:00"
+  },
+  {
+   "call_id": "aecd9bc4",
+   "language": "en-IN",
+   "stt_model": "flux-general-en",
+   "outcome": "refused_to_pay",
+   "seconds": 72,
+   "rows": [
+    {
+     "turn": 1,
+     "stt_ms": 180,
+     "llm_first_token_ms": 520,
+     "tts_ms": 293,
+     "first_word_ms": 1335
+    },
+    {
+     "turn": 2,
+     "stt_ms": 760,
+     "llm_first_token_ms": 944,
+     "tts_ms": 258,
+     "first_word_ms": 2075
+    },
+    {
+     "turn": 3,
+     "stt_ms": 820,
+     "llm_first_token_ms": 577,
+     "tts_ms": 267,
+     "first_word_ms": 1701
+    },
+    {
+     "turn": 4,
+     "stt_ms": 540,
+     "llm_first_token_ms": 475,
+     "tts_ms": 324,
+     "first_word_ms": 1758
+    },
+    {
+     "turn": 5,
+     "stt_ms": 540,
+     "llm_first_token_ms": 710,
+     "tts_ms": 291,
+     "first_word_ms": 1731
+    }
+   ],
+   "started_at": "2026-12-13T13:01:47.695858+00:00"
+  },
+  {
+   "call_id": "66efc6fd",
+   "language": "en-IN",
+   "stt_model": "flux-general-en",
+   "outcome": "escalated",
+   "seconds": 131,
+   "rows": [
+    {
+     "turn": 1,
+     "stt_ms": 400,
+     "llm_first_token_ms": 494,
+     "tts_ms": 308,
+     "first_word_ms": 1542
+    },
+    {
+     "turn": 2,
+     "stt_ms": 760,
+     "llm_first_token_ms": 920,
+     "tts_ms": 250,
+     "first_word_ms": 1967
+    },
+    {
+     "turn": 3,
+     "stt_ms": 520,
+     "llm_first_token_ms": 456,
+     "tts_ms": 262,
+     "first_word_ms": 1562
+    },
+    {
+     "turn": 4,
+     "stt_ms": 1020,
+     "llm_first_token_ms": 807,
+     "tts_ms": 309,
+     "first_word_ms": 2594
+    },
+    {
+     "turn": 5,
+     "stt_ms": 740,
+     "llm_first_token_ms": 975,
+     "tts_ms": 296,
+     "first_word_ms": 3620
+    },
+    {
+     "turn": 6,
+     "stt_ms": 540,
+     "llm_first_token_ms": 970,
+     "tts_ms": 285,
+     "first_word_ms": 2559
+    }
+   ],
+   "started_at": "2026-12-13T13:03:12.902816+00:00"
+  },
+  {
+   "call_id": "0dfa47e6",
+   "language": "en-IN",
+   "stt_model": "flux-general-en",
+   "outcome": "payment_link_sent",
+   "seconds": 123,
+   "rows": [
+    {
+     "turn": 1,
+     "stt_ms": 400,
+     "llm_first_token_ms": 529,
+     "tts_ms": 295,
+     "first_word_ms": 1578
+    },
+    {
+     "turn": 2,
+     "stt_ms": 320,
+     "llm_first_token_ms": 403,
+     "tts_ms": 283,
+     "first_word_ms": 1105
+    },
+    {
+     "turn": 3,
+     "stt_ms": 800,
+     "llm_first_token_ms": 591,
+     "tts_ms": 303,
+     "first_word_ms": 1733
+    },
+    {
+     "turn": 4,
+     "stt_ms": 920,
+     "llm_first_token_ms": 704,
+     "tts_ms": 290,
+     "first_word_ms": 2073
+    },
+    {
+     "turn": 5,
+     "stt_ms": 600,
+     "llm_first_token_ms": 532,
+     "tts_ms": 311,
+     "first_word_ms": 1602
+    },
+    {
+     "turn": 6,
+     "stt_ms": 600,
+     "llm_first_token_ms": 934,
+     "tts_ms": 288,
+     "first_word_ms": 2100
+    },
+    {
+     "turn": 7,
+     "stt_ms": 520,
+     "llm_first_token_ms": 1105,
+     "tts_ms": 263,
+     "first_word_ms": 2266
+    },
+    {
+     "turn": 8,
+     "stt_ms": 1040,
+     "llm_first_token_ms": 1044,
+     "tts_ms": 269,
+     "first_word_ms": 4004
+    }
+   ],
+   "started_at": "2026-12-13T13:12:39.595772+00:00"
+  },
+  {
+   "call_id": "ef7c0104",
+   "language": "en-IN",
+   "stt_model": "flux-general-en",
+   "outcome": "refused_to_pay",
+   "seconds": 64,
+   "rows": [
+    {
+     "turn": 1,
+     "stt_ms": 580,
+     "llm_first_token_ms": 533,
+     "tts_ms": 301,
+     "first_word_ms": 1784
+    },
+    {
+     "turn": 2,
+     "stt_ms": 1160,
+     "llm_first_token_ms": 956,
+     "tts_ms": 259,
+     "first_word_ms": 2415
+    },
+    {
+     "turn": 3,
+     "stt_ms": 1100,
+     "llm_first_token_ms": 513,
+     "tts_ms": 287,
+     "first_word_ms": 2296
+    },
+    {
+     "turn": 4,
+     "stt_ms": 1100,
+     "llm_first_token_ms": 764,
+     "tts_ms": 300,
+     "first_word_ms": 2420
+    }
+   ],
+   "started_at": "2026-12-13T13:14:55.659022+00:00"
+  },
+  {
+   "call_id": "5b7a64c6",
+   "language": "en-IN",
+   "stt_model": "flux-general-en",
+   "outcome": "escalated",
+   "seconds": 87,
+   "rows": [
+    {
+     "turn": 1,
+     "stt_ms": 540,
+     "llm_first_token_ms": 506,
+     "tts_ms": 302,
+     "first_word_ms": 1714
+    },
+    {
+     "turn": 2,
+     "stt_ms": 740,
+     "llm_first_token_ms": 949,
+     "tts_ms": 238,
+     "first_word_ms": 1967
+    },
+    {
+     "turn": 3,
+     "stt_ms": 540,
+     "llm_first_token_ms": 571,
+     "tts_ms": 286,
+     "first_word_ms": 2732
+    },
+    {
+     "turn": 4,
+     "stt_ms": 700,
+     "llm_first_token_ms": 875,
+     "tts_ms": 308,
+     "first_word_ms": 2181
+    },
+    {
+     "turn": 5,
+     "stt_ms": 520,
+     "llm_first_token_ms": 948,
+     "tts_ms": 260,
+     "first_word_ms": 1967
+    }
+   ],
+   "started_at": "2026-12-13T13:16:15.174346+00:00"
+  },
+  {
+   "call_id": "93bb8857",
+   "language": "hi-IN",
+   "stt_model": "flux-general-multi",
+   "outcome": "not_my_loan",
+   "seconds": 67,
+   "rows": [
+    {
+     "turn": 1,
+     "stt_ms": 700,
+     "llm_first_token_ms": 519,
+     "tts_ms": 315,
+     "first_word_ms": 1900
+    },
+    {
+     "turn": 2,
+     "stt_ms": 760,
+     "llm_first_token_ms": 987,
+     "tts_ms": 323,
+     "first_word_ms": 2351
+    },
+    {
+     "turn": 3,
+     "stt_ms": 800,
+     "llm_first_token_ms": 598,
+     "tts_ms": 309,
+     "first_word_ms": 2558
+    },
+    {
+     "turn": 4,
+     "stt_ms": 1420,
+     "llm_first_token_ms": 736,
+     "tts_ms": 280,
+     "first_word_ms": 2515
+    },
+    {
+     "turn": 5,
+     "stt_ms": 1420,
+     "llm_first_token_ms": 573,
+     "tts_ms": 305,
+     "first_word_ms": 3366
+    }
+   ],
+   "started_at": "2026-12-13T13:18:46.537992+00:00"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#132a3a;background:#f1f5f7;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.shell{max-width:1120px;margin:48px auto;padding:0 24px}header{margin-bottom:28px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:#008e8b}h1{font-size:36px;margin:8px 0}header p,.hint,footer{color:#627483}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px;background:white;border:1px solid #dce5e9;border-radius:14px}.controls label{font-weight:650}select,button{font:inherit;border-radius:8px;padding:10px 14px;border:1px solid #c8d5dc;background:white}button{cursor:pointer;background:#087e80;color:white;border:0;font-weight:650}button:disabled{opacity:.5;cursor:default}.secondary{background:#355365}.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:18px}article{min-height:380px;padding:20px;background:white;border:1px solid #dce5e9;border-radius:14px}h2{font-size:17px;margin:0 0 16px}.conversation{height:275px;overflow:auto;display:flex;flex-direction:column;gap:10px}.bubble{max-width:90%;padding:10px 13px;border-radius:12px;line-height:1.5;white-space:pre-wrap}.assistant{background:#e8f5f4;align-self:flex-start}.caller{background:#eaf0f5;align-self:flex-end}.partial{opacity:.65}.hint{font-size:13px;margin-top:12px}.metrics{display:grid;grid-template-columns:1fr;gap:8px;max-height:220px;overflow:auto}.metric{padding:10px;background:#f3f7f8;border-radius:8px}.metric strong{display:block;font-size:18px}.metric span{font-size:11px;color:#667985}.events{margin-top:14px;height:235px;overflow:auto;font:12px ui-monospace,monospace;color:#516575}.event{padding:5px 0;border-bottom:1px solid #edf1f3}footer{font-size:12px;margin-top:18px}@media(max-width:760px){.shell{margin:24px auto}.grid{grid-template-columns:1fr}.status{width:100%;margin:0}}
+
+.status{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;padding:7px 12px;border-radius:999px;border:1px solid transparent;transition:background .3s,color .3s,border-color .3s}
+.status .dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.status.idle{color:#627483;background:#eef2f4}
+.status.connecting{color:#9a6a00;background:#fff6dd;border-color:#f3dc9b}
+.status.connecting .dot{animation:blink 1s ease-in-out infinite}
+.status.live{color:#0b7a4b;background:#e3f6ec;border-color:#a9e2c4}
+.status.live .dot{animation:pulse 1.6s ease-out infinite}
+.status.ended{color:#355365;background:#e9eef2;border-color:#c8d5dc;animation:settle .5s ease-out}
+.status.lost{color:#b3261e;background:#fdeceb;border-color:#f3b8b4;animation:shake .45s ease-in-out 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(11,122,75,.55)}70%{box-shadow:0 0 0 9px rgba(11,122,75,0)}100%{box-shadow:0 0 0 0 rgba(11,122,75,0)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes settle{from{transform:scale(1.08)}to{transform:scale(1)}}
+.outcome{margin-top:14px;padding:12px 14px;background:#f3f7f8;border:1px solid #dce5e9;border-radius:10px;animation:settle .4s ease-out}
+.outcome h3{margin:0 0 6px;font-size:14px}.outcome pre{margin:0;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;color:#132a3a}
+@media(prefers-reduced-motion:reduce){.status *,.status,.outcome{animation:none!important}}

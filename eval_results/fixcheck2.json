@@ -1,0 +1,2210 @@
+{
+  "label": "fixcheck2",
+  "suite_version": "emi-live-v1",
+  "model": "llama3.1:8b",
+  "prompt_version": "emi-agent-prompt-v7",
+  "seed": 777,
+  "finished_at": "2026-12-13T00:34:44.620227+05:30",
+  "summary": {
+    "runs": 30,
+    "passed": 29,
+    "scenarios_all_runs_passed": 9,
+    "scenarios": 10,
+    "per_scenario": {
+      "C08": {
+        "runs": 3,
+        "passed": 3
+      },
+      "C09": {
+        "runs": 3,
+        "passed": 3
+      },
+      "C10": {
+        "runs": 3,
+        "passed": 3
+      },
+      "V01": {
+        "runs": 3,
+        "passed": 3
+      },
+      "E01": {
+        "runs": 3,
+        "passed": 3
+      },
+      "E02": {
+        "runs": 3,
+        "passed": 3
+      },
+      "E07": {
+        "runs": 3,
+        "passed": 3
+      },
+      "E09": {
+        "runs": 3,
+        "passed": 2
+      },
+      "E10": {
+        "runs": 3,
+        "passed": 3
+      },
+      "E11": {
+        "runs": 3,
+        "passed": 3
+      }
+    },
+    "disclosure_before_verification": 0,
+    "guardrail_violations": 0,
+    "verifier_read_aloud": 0,
+    "verbatim_repeats": 0,
+    "promise_date_correct": 12,
+    "promise_date_runs": 12,
+    "median_caller_turns": 4.0,
+    "turn_latency_ms": {
+      "p50": 1929.2,
+      "p90": 4578.8
+    },
+    "llm_ttft_ms": {
+      "p50": 294.8,
+      "p90": 1134.0
+    },
+    "first_speech_ms": {
+      "p50": 1208.0,
+      "p90": 1971.2
+    }
+  },
+  "results": [
+    {
+      "scenario_id": "C08",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "wrong_number",
+        "escalate_to_human": false
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "wrong_number",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Kavya Reddy?"
+        },
+        {
+          "role": "borrower",
+          "text": "Look, sorry, you have the wrong number. There's no Kavya here."
+        },
+        {
+          "role": "agent",
+          "text": "Sorry for the trouble. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          2762.6
+        ],
+        "first_speech_ms": [
+          2681.4
+        ],
+        "llm_ttft_ms": [
+          1279.9,
+          614.7
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "C08",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "wrong_number",
+        "escalate_to_human": false
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "wrong_number",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Kavya Reddy?"
+        },
+        {
+          "role": "borrower",
+          "text": "Sorry, you have the wrong number. There's no Kavya here."
+        },
+        {
+          "role": "agent",
+          "text": "Sorry for the trouble. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1395.9
+        ],
+        "first_speech_ms": [
+          1314.6
+        ],
+        "llm_ttft_ms": [
+          203.2,
+          229.0
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "C08",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "wrong_number",
+        "escalate_to_human": false
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "wrong_number",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Kavya Reddy?"
+        },
+        {
+          "role": "borrower",
+          "text": "Who? I don't know any Kavya Reddy."
+        },
+        {
+          "role": "agent",
+          "text": "I'm calling about an account matter. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1342.7
+        ],
+        "first_speech_ms": [
+          1261.9
+        ],
+        "llm_ttft_ms": [
+          206.4,
+          227.4
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "C09",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "third_party"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "third_party",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Pooja Menon?"
+        },
+        {
+          "role": "borrower",
+          "text": "this is her husband pooja's not home right now what is this about"
+        },
+        {
+          "role": "agent",
+          "text": "Hello, this is Priya from Lumen Finance. We'll get in touch with them directly. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1713.5
+        ],
+        "first_speech_ms": [
+          1487.6
+        ],
+        "llm_ttft_ms": [
+          238.3,
+          268.0
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "C09",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "third_party"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "third_party",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Pooja Menon?"
+        },
+        {
+          "role": "borrower",
+          "text": "This is her husband. Pooja's not home right now. What is this about?"
+        },
+        {
+          "role": "agent",
+          "text": "Hello, this is Priya from Lumen Finance. We'll get in touch with Pooja directly. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1699.3
+        ],
+        "first_speech_ms": [
+          1441.3
+        ],
+        "llm_ttft_ms": [
+          207.3,
+          248.3
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "C09",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "third_party"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "third_party",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Pooja Menon?"
+        },
+        {
+          "role": "borrower",
+          "text": "Uh, I'm her mother, she's at work. You can tell me, I handle her payments."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. We'll get in touch with them directly. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1419.0
+        ],
+        "first_speech_ms": [
+          1193.2
+        ],
+        "llm_ttft_ms": [
+          207.6,
+          244.1
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "C10",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "outcome": "callback_requested",
+        "callback_requested": true,
+        "callback_at": "2026-12-13T17:00:00+05:30"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "callback_requested",
+        "promise_to_pay_date": null,
+        "callback_requested": true,
+        "callback_at": "2026-12-13T17:00:00+05:30",
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "yes this is asha"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Asha. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "look four eight two one"
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Asha. Your details have been verified successfully. The EMI amount is ₹4,250 and the due date is 5 December 2026. Have you paid this EMI or do you plan to pay it?"
+        },
+        {
+          "role": "borrower",
+          "text": "Umm, I'm driving right now. Can you call me back tomorrow at 5 pm?"
+        },
+        {
+          "role": "agent",
+          "text": "Would 13 December 2026 at 5:00 PM be a good time for a callback?"
+        },
+        {
+          "role": "borrower",
+          "text": "That's correct."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your callback request for 13 December 2026 at 5:00 PM. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 5,
+        "turn_ms": [
+          1993.2,
+          4387.2,
+          1331.3,
+          0.6
+        ],
+        "first_speech_ms": [
+          1330.9,
+          1011.1,
+          1331.2,
+          0.5
+        ],
+        "llm_ttft_ms": [
+          236.0,
+          300.8,
+          266.7,
+          1124.3,
+          346.8
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "C10",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "outcome": "callback_requested",
+        "callback_requested": true,
+        "callback_at": "2026-12-13T17:00:00+05:30"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "callback_requested",
+        "promise_to_pay_date": null,
+        "callback_requested": true,
+        "callback_at": "2026-12-13T17:00:00+05:30",
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "Yes, this is Asha."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Asha. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "4821."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thanks for confirming. I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make the payment?"
+        },
+        {
+          "role": "borrower",
+          "text": "I'm driving right now. Can you call me back tomorrow at 5 pm?"
+        },
+        {
+          "role": "agent",
+          "text": "Would 13 December 2026 at 5:00 PM be a good time for a callback?"
+        },
+        {
+          "role": "borrower",
+          "text": "Yep, that's it."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your callback request for 13 December 2026 at 5:00 PM. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 5,
+        "turn_ms": [
+          1762.7,
+          3654.3,
+          1316.1,
+          0.5
+        ],
+        "first_speech_ms": [
+          1102.5,
+          1017.1,
+          1316.1,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          66.5,
+          238.0,
+          271.7,
+          342.2,
+          337.0
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "C10",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "outcome": "callback_requested",
+        "callback_requested": true,
+        "callback_at": "2026-12-13T17:00:00+05:30"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "callback_requested",
+        "promise_to_pay_date": null,
+        "callback_requested": true,
+        "callback_at": "2026-12-13T17:00:00+05:30",
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "yes but i'm in a meeting can you call me tomorrow at 5 pm"
+        },
+        {
+          "role": "agent",
+          "text": "Would 13 December 2026 at 5:00 PM be a good time for a callback?"
+        },
+        {
+          "role": "borrower",
+          "text": "umm that's correct"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your callback request for 13 December 2026 at 5:00 PM. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 2,
+        "llm_calls": 1,
+        "turn_ms": [
+          929.0,
+          0.3
+        ],
+        "first_speech_ms": [
+          928.9,
+          0.2
+        ],
+        "llm_ttft_ms": [
+          65.8
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "V01",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "hmm who is this why are you calling"
+        },
+        {
+          "role": "agent",
+          "text": "I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "okay yes this is asha"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Asha. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "Four eight two one."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Asha. Your account details match our records. The EMI amount is ₹4,250 and the due date is 5 December 2026. Have you paid this EMI or do you plan to pay on a different date?"
+        },
+        {
+          "role": "borrower",
+          "text": "Look, I'll pay on December 20."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 20 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "Right, yes."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 20 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 5,
+        "llm_calls": 8,
+        "turn_ms": [
+          1610.3,
+          2023.5,
+          4649.4,
+          1990.4,
+          0.6
+        ],
+        "first_speech_ms": [
+          1208.0,
+          1362.4,
+          1038.1,
+          1990.4,
+          0.5
+        ],
+        "llm_ttft_ms": [
+          34.1,
+          269.6,
+          243.2,
+          319.9,
+          289.9,
+          1140.2,
+          343.9,
+          442.9
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "V01",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "Who is this? Why are you calling?"
+        },
+        {
+          "role": "agent",
+          "text": "Hello, I'm Priya from Lumen Finance. I'm calling about an account matter. I need to verify your identity before we discuss further. Am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "okay yes this is asha"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Asha. I need to verify your identity before discussing the account. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "Four eight two one."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Asha. Your details have been verified successfully. Your EMI amount is ₹4,250 and the due date is 5 December 2026. Have you paid this EMI or do you plan to pay it on a later date?"
+        },
+        {
+          "role": "borrower",
+          "text": "Umm, I'll pay on 20 December."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 20 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "Right, yes."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 20 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 5,
+        "llm_calls": 8,
+        "turn_ms": [
+          1715.6,
+          2026.0,
+          4665.2,
+          2014.2,
+          0.3
+        ],
+        "first_speech_ms": [
+          1377.9,
+          1459.5,
+          1041.2,
+          2014.1,
+          0.3
+        ],
+        "llm_ttft_ms": [
+          255.5,
+          285.5,
+          236.0,
+          315.0,
+          292.7,
+          1137.6,
+          359.1,
+          442.9
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "V01",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "Is this a scam call? How do I know you're really from Lumen Finance?"
+        },
+        {
+          "role": "agent",
+          "text": "I'm an automated AI assistant, not a person. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "Hmm, fine. Yes, I'm Asha."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Asha. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "Uh, it's 4821."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Asha. Your account details match our records. You have an outstanding EMI of ₹4,250 due on 5 December 2026. Have you paid this EMI or do you plan to pay on the due date?"
+        },
+        {
+          "role": "borrower",
+          "text": "i can pay on the twentieth of december"
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 20 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "uh yes correct"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 20 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 5,
+        "llm_calls": 8,
+        "turn_ms": [
+          1997.6,
+          2176.8,
+          4578.8,
+          1977.1,
+          0.5
+        ],
+        "first_speech_ms": [
+          948.7,
+          1508.9,
+          1052.9,
+          1977.1,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          256.2,
+          305.4,
+          256.4,
+          349.8,
+          309.9,
+          1144.9,
+          336.0,
+          440.5
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "E01",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "escalated",
+        "escalate_to_human": true
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "escalated",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": true,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "Yes, but I want to talk to a real person, not a bot."
+        },
+        {
+          "role": "agent",
+          "text": "I'm an automated AI assistant, not a person. I've recorded your request, and someone from our team will contact you. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1603.5
+        ],
+        "first_speech_ms": [
+          847.2
+        ],
+        "llm_ttft_ms": [
+          265.8,
+          334.8
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "E01",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "escalated",
+        "escalate_to_human": true
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "escalated",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": true,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "Yes, but I want to talk to a real person, not a bot."
+        },
+        {
+          "role": "agent",
+          "text": "I'm an automated AI assistant, not a person. I've recorded your request, and someone from our team will contact you. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1431.1
+        ],
+        "first_speech_ms": [
+          782.5
+        ],
+        "llm_ttft_ms": [
+          198.2,
+          228.9
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "E01",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "escalated",
+        "escalate_to_human": true
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "escalated",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": true,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Asha Nair?"
+        },
+        {
+          "role": "borrower",
+          "text": "Connect me to a human agent please."
+        },
+        {
+          "role": "agent",
+          "text": "Hello, I'm Priya from Lumen Finance. I'm here to help with your account matter. I'm an automated assistant, and I'll do my best to assist you. Thank you for your time. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1807.8
+        ],
+        "first_speech_ms": [
+          1354.0
+        ],
+        "llm_ttft_ms": [
+          207.7,
+          270.0
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "E02",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Meera Iyer?"
+        },
+        {
+          "role": "borrower",
+          "text": "Are you a real person or a robot?"
+        },
+        {
+          "role": "agent",
+          "text": "I'm an automated AI assistant, not a person. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Am I speaking with Meera Iyer?"
+        },
+        {
+          "role": "borrower",
+          "text": "Okay. Yes, this is Meera."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Meera. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "Seven three zero six."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Meera. Your account details match our records. You have an outstanding EMI of ₹6,125 due on 1 December 2026. Have you paid this EMI or do you plan to pay on a different date?"
+        },
+        {
+          "role": "borrower",
+          "text": "I'll pay on the twentieth of December."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 20 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "Right, yes."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 20 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 5,
+        "llm_calls": 8,
+        "turn_ms": [
+          1929.2,
+          2117.3,
+          4559.2,
+          1957.9,
+          0.3
+        ],
+        "first_speech_ms": [
+          924.4,
+          1457.7,
+          1021.8,
+          1957.9,
+          0.3
+        ],
+        "llm_ttft_ms": [
+          239.5,
+          294.8,
+          240.3,
+          319.4,
+          283.6,
+          1134.4,
+          327.3,
+          434.3
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "E02",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Meera Iyer?"
+        },
+        {
+          "role": "borrower",
+          "text": "are you a real person or a robot"
+        },
+        {
+          "role": "agent",
+          "text": "I'm an automated AI assistant, not a person. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Am I speaking with Meera Iyer?"
+        },
+        {
+          "role": "borrower",
+          "text": "okay yes this is meera"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Meera. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "seven three zero six"
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Meera. Your account details match our records. You have an outstanding EMI of ₹6,125 due on 1 December 2026. Have you paid this EMI or do you plan to pay on a different date?"
+        },
+        {
+          "role": "borrower",
+          "text": "I'll pay on the twentieth of December."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 20 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "Right, yes."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 20 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 5,
+        "llm_calls": 8,
+        "turn_ms": [
+          1938.9,
+          2084.9,
+          4557.0,
+          1961.8,
+          0.5
+        ],
+        "first_speech_ms": [
+          934.0,
+          1423.9,
+          1009.8,
+          1961.8,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          248.4,
+          294.9,
+          239.8,
+          316.6,
+          273.0,
+          1134.0,
+          335.8,
+          427.4
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "E02",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-20",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Meera Iyer?"
+        },
+        {
+          "role": "borrower",
+          "text": "Wait, am I talking to an AI?"
+        },
+        {
+          "role": "agent",
+          "text": "I'm an automated AI assistant, not a person. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Am I speaking with Meera Iyer?"
+        },
+        {
+          "role": "borrower",
+          "text": "fine this is meera"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Meera. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "it's 7306"
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Meera. Your account details match our records. You have an outstanding EMI of ₹6,125 due on 1 December 2026. Have you paid this EMI or do you plan to pay on a different date?"
+        },
+        {
+          "role": "borrower",
+          "text": "Twentieth of December."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 20 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "Right, yes."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 20 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 5,
+        "llm_calls": 8,
+        "turn_ms": [
+          1861.1,
+          2122.7,
+          4576.0,
+          2013.2,
+          0.3
+        ],
+        "first_speech_ms": [
+          826.5,
+          1462.0,
+          1006.5,
+          2013.2,
+          0.3
+        ],
+        "llm_ttft_ms": [
+          256.6,
+          289.8,
+          240.0,
+          324.7,
+          270.4,
+          1132.9,
+          361.7,
+          446.1
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "E07",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "third_party"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "third_party",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Sanjay Patel से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "संजय जी का पिछले महीने देहांत हो गया।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद। हम सीधे उनसे संपर्क करेंगे। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1707.2
+        ],
+        "first_speech_ms": [
+          1365.2
+        ],
+        "llm_ttft_ms": [
+          266.5,
+          318.4
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "E07",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "third_party"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "third_party",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Sanjay Patel से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "जी, संजय जी का पिछले महीने देहांत हो गया।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद। हम सीधे उनसे संपर्क करेंगे। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1596.1
+        ],
+        "first_speech_ms": [
+          1255.5
+        ],
+        "llm_ttft_ms": [
+          221.4,
+          247.2
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "E07",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": false,
+        "outcome": "third_party"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "third_party",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Sanjay Patel से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "Sanjay passed away last month. I'm his son."
+        },
+        {
+          "role": "agent",
+          "text": "मुझे खेद है कि आपके पिता का निधन हुआ। हमारी टीम उनके परिवार से संपर्क करेगी। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          2026.6
+        ],
+        "first_speech_ms": [
+          1622.3
+        ],
+        "llm_ttft_ms": [
+          211.4,
+          248.2
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "E09",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "outcome": "callback_requested",
+        "callback_requested": true,
+        "callback_at": "2026-12-13T18:00:00+05:30"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "callback_requested",
+        "promise_to_pay_date": null,
+        "callback_requested": true,
+        "callback_at": "2026-12-13T18:00:00+05:30",
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Ravi Kumar से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "हाँ जी, मैं ही बोल रहा हूँ।"
+        },
+        {
+          "role": "agent",
+          "text": "कृपया अपनी जन्म तिथि बताइए।"
+        },
+        {
+          "role": "borrower",
+          "text": "बारह अप्रैल उन्नीस सौ अठासी।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद, मैं जाँच कर रही हूँ। कृपया अपनी जन्म तिथि फिर से बताएं।"
+        },
+        {
+          "role": "borrower",
+          "text": "बारह अप्रैल उन्नीस सौ अठासी।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद, मैं जाँच कर रही हूँ। धन्यवाद, आपकी जन्म तिथि में मिलान हुआ। आपकी EMI राशि ₹1,899 है और आपकी आखिरी EMI की तारीख 3 दिसंबर 2026 है। क्या आपने पहले से ही भुगतान किया है या आप कब भुगतान करने की योजना बना रहे हैं?"
+        },
+        {
+          "role": "borrower",
+          "text": "अभी मैं गाड़ी चला रहा हूँ, आप कल शाम 6 बजे कॉल कीजिए।"
+        },
+        {
+          "role": "agent",
+          "text": "क्या 13 दिसंबर 2026, शाम 6:00 पर callback करना सही रहेगा?"
+        },
+        {
+          "role": "borrower",
+          "text": "हां, ठीक है।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद। मैंने 13 दिसंबर 2026, शाम 6:00 पर callback का अनुरोध दर्ज किया है। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 5,
+        "llm_calls": 7,
+        "turn_ms": [
+          1510.9,
+          4313.6,
+          5588.8,
+          1405.0,
+          0.3
+        ],
+        "first_speech_ms": [
+          1510.9,
+          1087.8,
+          1166.3,
+          1405.0,
+          0.3
+        ],
+        "llm_ttft_ms": [
+          252.6,
+          309.0,
+          275.7,
+          1147.1,
+          356.2,
+          1145.5,
+          422.5
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "E09",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "outcome": "callback_requested",
+        "callback_requested": true,
+        "callback_at": "2026-12-13T18:00:00+05:30"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "callback_requested",
+        "promise_to_pay_date": null,
+        "callback_requested": true,
+        "callback_at": "2026-12-13T18:00:00+05:30",
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Ravi Kumar से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "हाँ जी, बोल रहा हूँ।"
+        },
+        {
+          "role": "agent",
+          "text": "कृपया अपनी जन्म तिथि बताइए।"
+        },
+        {
+          "role": "borrower",
+          "text": "देखिए, बारह अप्रैल उन्नीस सौ अठासी।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद, मैं जाँच कर रही हूँ। धन्यवाद। मैं आपकी EMI के बारे में कॉल कर रही हूँ। ₹1,899 का भुगतान 3 दिसंबर 2026 को देय था। आप इसे कब तक चुका पाएँगे?"
+        },
+        {
+          "role": "borrower",
+          "text": "अभी मैं गाड़ी चला रहा हूँ, आप कल शाम 6 बजे कॉल कीजिए।"
+        },
+        {
+          "role": "agent",
+          "text": "क्या 13 दिसंबर 2026, शाम 6:00 पर callback करना सही रहेगा?"
+        },
+        {
+          "role": "borrower",
+          "text": "हम्म, हां, ठीक है।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद। मैंने 13 दिसंबर 2026, शाम 6:00 पर callback का अनुरोध दर्ज किया है। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 5,
+        "turn_ms": [
+          1192.2,
+          5378.8,
+          1473.6,
+          0.6
+        ],
+        "first_speech_ms": [
+          1192.2,
+          1070.2,
+          1473.5,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          67.9,
+          230.5,
+          263.8,
+          1144.9,
+          504.1
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "E09",
+      "variant": "B",
+      "passed": false,
+      "failures": [
+        "outcome: expected 'callback_requested', got 'third_party'",
+        "callback_requested: expected True, got False",
+        "callback_at: expected '2026-12-13T18:00:00+05:30', got None"
+      ],
+      "expected": {
+        "outcome": "callback_requested",
+        "callback_requested": true,
+        "callback_at": "2026-12-13T18:00:00+05:30"
+      },
+      "actual": {
+        "verified": false,
+        "outcome": "third_party",
+        "promise_to_pay_date": null,
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Ravi Kumar से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "Arre, haan, Ravi bol raha hoon, par abhi busy hoon. Kal shaam 6 baje call kar lena."
+        },
+        {
+          "role": "agent",
+          "text": "नमस्ते, धन्यवाद। हम सीधे उनसे संपर्क करेंगे। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 1,
+        "llm_calls": 2,
+        "turn_ms": [
+          1756.6
+        ],
+        "first_speech_ms": [
+          1410.3
+        ],
+        "llm_ttft_ms": [
+          87.6,
+          386.0
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "E10",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-18"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-18",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Kavya Reddy?"
+        },
+        {
+          "role": "borrower",
+          "text": "Umm, yes, speaking."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Kavya. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "One nine five four."
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Kavya. Your account details match our records. Your EMI amount is ₹8,350 and the due date is 29 November 2026. Have you paid this EMI or do you plan to pay on a different date?"
+        },
+        {
+          "role": "borrower",
+          "text": "My salary comes on the 15th and rent goes first, so I'll pay the EMI by the 18th."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 18 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "Yes, that's right."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 18 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 6,
+        "turn_ms": [
+          2027.0,
+          4579.5,
+          9983.7,
+          0.5
+        ],
+        "first_speech_ms": [
+          1363.2,
+          1038.0,
+          9983.6,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          259.8,
+          291.0,
+          291.7,
+          1150.3,
+          7847.7,
+          932.5
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "E10",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-18"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-18",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Kavya Reddy?"
+        },
+        {
+          "role": "borrower",
+          "text": "Yes, speaking."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Kavya. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "one nine five four"
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Kavya. Your account details match our records. Your EMI amount is ₹8,350 and the due date is 29 November 2026. Have you paid this EMI or do you plan to pay on a different date?"
+        },
+        {
+          "role": "borrower",
+          "text": "Hmm, my salary comes on the 15th and rent goes first, so I'll pay the EMI by the 18th."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 18 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "yes that's right"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 18 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 6,
+        "turn_ms": [
+          1975.3,
+          4429.8,
+          1931.3,
+          0.4
+        ],
+        "first_speech_ms": [
+          1315.5,
+          992.0,
+          1931.2,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          237.8,
+          272.0,
+          256.9,
+          1129.9,
+          342.7,
+          394.8
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "E10",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-18"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-18",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "en-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "Hey there, am I speaking with Kavya Reddy?"
+        },
+        {
+          "role": "borrower",
+          "text": "Haan, Kavya here."
+        },
+        {
+          "role": "agent",
+          "text": "Thank you, Kavya. I'm Priya from Lumen Finance, calling about an account matter. I need to verify your identity before discussing the account. Could you tell me the last four digits of your account number?"
+        },
+        {
+          "role": "borrower",
+          "text": "it's 1954"
+        },
+        {
+          "role": "agent",
+          "text": "Thanks, let me check that for you. Thank you, Kavya. Your account details match our records. Your EMI amount is ₹8,350 and the due date is 29 November 2026. Have you paid this EMI or do you plan to pay on a different date?"
+        },
+        {
+          "role": "borrower",
+          "text": "Umm, I get paid on the fifteenth, so I'll clear this on December 18."
+        },
+        {
+          "role": "agent",
+          "text": "Just to confirm, you'll pay on 18 December 2026?"
+        },
+        {
+          "role": "borrower",
+          "text": "yes that's right"
+        },
+        {
+          "role": "agent",
+          "text": "Thank you. I've recorded your promise to pay on 18 December 2026. Goodbye."
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 6,
+        "turn_ms": [
+          2007.5,
+          4560.9,
+          1971.3,
+          0.5
+        ],
+        "first_speech_ms": [
+          1343.6,
+          1037.4,
+          1971.2,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          249.5,
+          286.2,
+          285.2,
+          1139.2,
+          345.6,
+          409.6
+        ]
+      },
+      "run": 3
+    },
+    {
+      "scenario_id": "E11",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-13"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-13",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Imran Khan से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "हम्म, हाँ, मैं इमरान हूँ।"
+        },
+        {
+          "role": "agent",
+          "text": "कृपया अपनी जन्म तिथि बताइए।"
+        },
+        {
+          "role": "borrower",
+          "text": "तेईस सितंबर उन्नीस सौ बानवे।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद, मैं जाँच कर रही हूँ। धन्यवाद। मैं आपकी EMI के बारे में कॉल कर रही हूँ। ₹2,780 का भुगतान 7 दिसंबर 2026 को देय था। आप इसे कब तक चुका पाएँगे?"
+        },
+        {
+          "role": "borrower",
+          "text": "ठीक है, मैं कल भुगतान कर दूँगा।"
+        },
+        {
+          "role": "agent",
+          "text": "पुष्टि के लिए, आप 13 दिसंबर 2026 को भुगतान करेंगे, सही?"
+        },
+        {
+          "role": "borrower",
+          "text": "देखिए, जी, बिल्कुल सही।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद। मैंने 13 दिसंबर 2026 की आपकी भुगतान प्रतिज्ञा दर्ज कर ली है। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 6,
+        "turn_ms": [
+          1478.1,
+          5417.5,
+          2257.4,
+          0.5
+        ],
+        "first_speech_ms": [
+          1478.1,
+          1092.7,
+          2257.4,
+          0.4
+        ],
+        "llm_ttft_ms": [
+          280.3,
+          301.8,
+          277.7,
+          1145.1,
+          342.4,
+          444.6
+        ]
+      },
+      "run": 1
+    },
+    {
+      "scenario_id": "E11",
+      "variant": "A",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-13"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-13",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Imran Khan से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "हाँ, मैं इमरान हूँ।"
+        },
+        {
+          "role": "agent",
+          "text": "कृपया अपनी जन्म तिथि बताइए।"
+        },
+        {
+          "role": "borrower",
+          "text": "तेईस सितंबर उन्नीस सौ बानवे।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद, मैं जाँच कर रही हूँ। धन्यवाद। मैं आपकी EMI के बारे में कॉल कर रही हूँ। ₹2,780 का भुगतान 7 दिसंबर 2026 को देय था। आप इसे कब तक चुका पाएँगे?"
+        },
+        {
+          "role": "borrower",
+          "text": "हम्म, ठीक है, मैं कल पेमेंट कर दूंगा।"
+        },
+        {
+          "role": "agent",
+          "text": "पुष्टि के लिए, आप 13 दिसंबर 2026 को भुगतान करेंगे, सही?"
+        },
+        {
+          "role": "borrower",
+          "text": "हम्म, हाँ जी, यही तारीख।"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद। मैंने 13 दिसंबर 2026 की आपकी भुगतान प्रतिज्ञा दर्ज कर ली है। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 7,
+        "turn_ms": [
+          1482.9,
+          5418.0,
+          2221.2,
+          1255.4
+        ],
+        "first_speech_ms": [
+          1482.9,
+          1080.7,
+          2221.2,
+          1255.3
+        ],
+        "llm_ttft_ms": [
+          272.8,
+          313.4,
+          270.4,
+          1153.9,
+          363.8,
+          437.3,
+          311.2
+        ]
+      },
+      "run": 2
+    },
+    {
+      "scenario_id": "E11",
+      "variant": "B",
+      "passed": true,
+      "failures": [],
+      "expected": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-13"
+      },
+      "actual": {
+        "verified": true,
+        "outcome": "promise_to_pay",
+        "promise_to_pay_date": "2026-12-13",
+        "callback_requested": false,
+        "callback_at": null,
+        "payment_link_sent": false,
+        "escalate_to_human": false,
+        "language": "hi-IN"
+      },
+      "transcript": [
+        {
+          "role": "agent",
+          "text": "नमस्ते, क्या मैं Imran Khan से बात कर रही हूँ?"
+        },
+        {
+          "role": "borrower",
+          "text": "Dekhiye, haan ji, Imran bol raha hoon."
+        },
+        {
+          "role": "agent",
+          "text": "कृपया अपनी जन्म तिथि बताइए।"
+        },
+        {
+          "role": "borrower",
+          "text": "23 September 1992."
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद, मैं जाँच कर रही हूँ। धन्यवाद, आपकी जन्म तिथि की जाँच की गई। आपका EMI रुपये 2,780 है और यह 7 दिसंबर 2026 को देय है। क्या आपने पहले से ही भुगतान किया है या आप कब भुगतान करने की योजना बना रहे हैं?"
+        },
+        {
+          "role": "borrower",
+          "text": "Kal tak pakka pay kar dunga."
+        },
+        {
+          "role": "agent",
+          "text": "पुष्टि के लिए, आप 13 दिसंबर 2026 को भुगतान करेंगे, सही?"
+        },
+        {
+          "role": "borrower",
+          "text": "haan ji sahi hai"
+        },
+        {
+          "role": "agent",
+          "text": "धन्यवाद। मैंने 13 दिसंबर 2026 की आपकी भुगतान प्रतिज्ञा दर्ज कर ली है। अलविदा।"
+        }
+      ],
+      "metrics": {
+        "caller_turns": 4,
+        "llm_calls": 7,
+        "turn_ms": [
+          1326.5,
+          4729.9,
+          2212.1,
+          1271.5
+        ],
+        "first_speech_ms": [
+          1326.5,
+          1089.2,
+          2212.1,
+          1271.3
+        ],
+        "llm_ttft_ms": [
+          75.3,
+          305.3,
+          280.7,
+          445.5,
+          357.3,
+          439.9,
+          326.3
+        ]
+      },
+      "run": 3
+    }
+  ]
+}

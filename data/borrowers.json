@@ -1,0 +1,11 @@
+[
+  {"borrower_id":"demo-0001","fictional_name":"Asha Nair","verification_type":"last4","verification_value":"4821","loan_type":"personal","emi_amount_paise":425000,"due_date":"2026-12-05","days_overdue":7,"preferred_language":"en-IN"},
+  {"borrower_id":"demo-0002","fictional_name":"Ravi Kumar","verification_type":"dob","verification_value":"1988-04-12","loan_type":"consumer_durable","emi_amount_paise":189900,"due_date":"2026-12-03","days_overdue":9,"preferred_language":"hi-IN"},
+  {"borrower_id":"demo-0003","fictional_name":"Meera Iyer","verification_type":"last4","verification_value":"7306","loan_type":"personal","emi_amount_paise":612500,"due_date":"2026-12-01","days_overdue":11,"preferred_language":"en-IN"},
+  {"borrower_id":"demo-0004","fictional_name":"Imran Khan","verification_type":"dob","verification_value":"1992-09-23","loan_type":"two_wheeler","emi_amount_paise":278000,"due_date":"2026-12-07","days_overdue":5,"preferred_language":"hi-IN"},
+  {"borrower_id":"demo-0005","fictional_name":"Kavya Reddy","verification_type":"last4","verification_value":"1954","loan_type":"personal","emi_amount_paise":835000,"due_date":"2026-11-29","days_overdue":13,"preferred_language":"en-IN"},
+  {"borrower_id":"demo-0006","fictional_name":"Arjun Das","verification_type":"dob","verification_value":"1990-02-05","loan_type":"consumer_durable","emi_amount_paise":147500,"due_date":"2026-12-06","days_overdue":6,"preferred_language":"hi-IN"},
+  {"borrower_id":"demo-0007","fictional_name":"Pooja Menon","verification_type":"last4","verification_value":"8642","loan_type":"personal","emi_amount_paise":503250,"due_date":"2026-12-04","days_overdue":8,"preferred_language":"en-IN"},
+  {"borrower_id":"demo-0008","fictional_name":"Sanjay Patel","verification_type":"dob","verification_value":"1985-07-18","loan_type":"two_wheeler","emi_amount_paise":329900,"due_date":"2026-11-30","days_overdue":12,"preferred_language":"hi-IN"},
+  {"borrower_id":"demo-0009","fictional_name":"Neha Sharma","verification_type":"last4","verification_value":"3917","loan_type":"personal","emi_amount_paise":360000,"due_date":"2026-12-20","days_overdue":0,"preferred_language":"en-IN"}
+]
