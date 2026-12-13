@@ -148,7 +148,7 @@ Results of the final run (49 scenarios × 3 = 147 simulated calls):
 | Latency, first word heard | median 1.97 s, p90 2.89 s | timed on 7 real voice calls (41 turns) | medium |
 | Tone | 4.34 / 5, empathy lowest at 3.34 (44 of 49 calls scored) | LLM judge | low |
 
-146 of the 147 calls passed. The one failure was real: in C16, where the payment tool is set to fail, the model said "I've sent you a payment link" before the tool had run. The model can no longer claim that anything has been done, and C16 was rerun with the same wording: 3 of 3 passed (`fixcheck4.json`). The whole suite was not rerun after that fix; it only removes sentences before they are spoken and changes no prompt.
+146 of the 147 calls passed. The one failure was real: in C16, where the payment tool is set to fail, the model said "I've sent you a payment link" before the tool had run. The model can no longer claim that anything has been done, and C16 was rerun with the same wording: 3 of 3 passed (`fixcheck4.json`). The whole suite was not rerun after that fix; it only removes sentences before they are spoken and changes no prompt. One later fix, from a real call (a wary "No. How do I know you're from Lumen Finance?" was taken as a wrong number), is covered by unit tests and a short replay, not by a full run.
 
 A clean run is not proof either: some of the worst problems were in calls that had passed every check, such as the agent claiming to "update the account" in 65 earlier calls. And after two runs in a row at 147 / 147, my own browser calls still broke the agent (noise cutting the greeting, correct digits refused). The report shows how each was found.
 
@@ -195,7 +195,7 @@ Measure model time to first token with `uv run python scripts/llm_smoke_test.py 
 The evals show whether the model behaves well over a whole call. The automated tests check something different: that the application around it does the same thing every time, so a bug that was fixed stays fixed while prompts change. They use a scripted model, need no keys, and run in a few seconds:
 
 ```bash
-uv run pytest            # 369 tests
+uv run pytest            # 375 tests
 uv run ruff check .      # lint
 ```
 
