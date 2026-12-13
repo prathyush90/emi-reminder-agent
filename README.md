@@ -1,6 +1,6 @@
 # YAL EMI Reminder Voice Agent
 
-A local English/Hindi browser voice agent that calls borrowers of a fictional lender, Lumen Finance, about an upcoming or overdue EMI. It is for development, evaluation, and demonstration with synthetic borrower records. It does not connect to a lending system or send real payment links.
+A local English/Hindi browser voice agent that calls borrowers of a fictional lender, Lumen Finance, about an upcoming or overdue EMI. Speech recognition is Deepgram Flux, the voice is ElevenLabs, and the language model (llama3.1:8b) runs locally on Ollama. It is for development, evaluation, and demonstration with synthetic borrower records. It does not connect to a lending system or send real payment links.
 
 ## What is in this submission
 
@@ -9,8 +9,9 @@ A local English/Hindi browser voice agent that calls borrowers of a fictional le
 | Eval report (the seven assignment metrics, scenarios, results per try, real failures, fixes, what's next) | [`reports/eval_report.pdf`](reports/eval_report.pdf) |
 | Eval scenarios (persona, what the borrower says, expected outcome record) | [`src/emi_agent/evaluation/scenarios.py`](src/emi_agent/evaluation/scenarios.py) |
 | Eval runner, borrower rewording, rule checks | [`scripts/run_evals.py`](scripts/run_evals.py), [`src/emi_agent/evaluation/`](src/emi_agent/evaluation/) |
-| Raw eval results, every transcript and seed | [`eval_results/`](eval_results/) (`try1.json` … `try6.json`; then `parallel2.json` … `parallel11.json`, in the order they were run; the judges' scores for the final run are `parallel11.tone.json` and `parallel11.safety.json`) |
+| Raw eval results, every transcript and seed | [`eval_results/`](eval_results/) (`try1.json` … `try6.json`; then `parallel2.json` … `parallel12.json`, in the order they were run; the judges' scores for the final run are `parallel12.tone.json` and `parallel12.safety.json`; timings of real browser calls are in `live_calls.json`) |
 | LLM judges: tone and safety, and the labelled lines the safety judge was tested on | [`judge.py`](src/emi_agent/evaluation/judge.py), [`safety_judge.py`](src/emi_agent/evaluation/safety_judge.py), [`data/safety_judge_labels.jsonl`](data/safety_judge_labels.jsonl) |
+| Automated tests, by feature, see [Tests](#tests) | [`tests/`](tests/) |
 | Metrics code shared by the report and the dashboard | [`src/emi_agent/evaluation/metrics.py`](src/emi_agent/evaluation/metrics.py) |
 | Mock borrowers (9, English and Hindi), see [Mock data and mock tools](#mock-data-and-mock-tools) | [`data/borrowers.json`](data/borrowers.json) |
 | Mock tools: payment link, human handoff, outcome logging | [`src/emi_agent/adapters/fakes.py`](src/emi_agent/adapters/fakes.py), [`src/emi_agent/persistence/`](src/emi_agent/persistence/) |
@@ -21,7 +22,7 @@ A local English/Hindi browser voice agent that calls borrowers of a fictional le
 Priya (the agent) follows the same path on every call. The model decides what the caller *meant*; the application decides what happens next.
 
 1. **Opening.** "Am I speaking with Asha Nair?" The model first says who is speaking (the borrower, someone else, unclear). A wrong number or a relative gets a polite close with nothing about the loan. If the family says the borrower has died, the agent offers condolences, says nothing else, and a person follows up. Asked "are you a robot?", the app says it is an automated assistant before anything else.
-2. **Verification.** Last four digits of the account number, or date of birth, depending on the record. "One moment, let me check that" covers the check. The app compares the value locally; the model never sees the stored value. One retry; two wrong answers escalate to a human. Refusing to verify ends the call politely.
+2. **Verification.** Last four digits of the account number, or date of birth, depending on the record. Questions are answered first ("which account number?", "whose date of birth?", "is this a scam?"), and then the agent asks again in other words. "One moment, let me check that" covers the check. The app compares the value locally; the model never sees the stored value. One retry; two wrong answers escalate to a human. Half a number is asked for again and doesn't use up an attempt. Refusing to verify three times ends the call politely.
 3. **Reminder.** Only after verification: the amount and due date from the loan record (never from what was heard), or the overdue amount.
 4. **Intent.** What the borrower plans to do, and the matching step:
    - pays on time or on a later date: the date is read back ("Just to confirm, you'll pay on 20 December?") and only recorded after a yes;
@@ -40,21 +41,23 @@ Priya (the agent) follows the same path on every call. The model decides what th
  "escalate_to_human": false, "callback_at": null, "language": "en-IN", "notes": "..."}
 ```
 
-The caller can switch between English and Hindi (or Hinglish) at any point; the next reply follows. If the caller goes quiet, Priya asks if they are still there after 7 seconds and closes politely 5 seconds later.
+The caller can switch between English and Hindi (or Hinglish) at any point; the next reply follows. If the caller goes quiet, Priya asks if they are still there after 7 seconds; 5 more seconds of silence and she says she can't hear them and closes politely. (Hindi callers need `STT_LANGUAGE=multi`, see [STT](#stt).)
 
 ## Key design decisions
 
-- **Understand and reply at the same time.** Each caller turn is two calls to the same local model, run in parallel: a short structured call that returns the meaning (intent, yes/no, verifier, date, who is speaking), and a streamed reply that starts at once from the conversation, the caller's words and a summary of their last four turns. The meaning decides everything with consequences, and the app speaks its own line (the next question, a read-back, the check) right after the reply; the app filters what the early reply may say (no questions, goodbyes or dates, and before verification nothing about the account). A single combined prompt read the opening turn right about half the time on an 8B model; the separate understanding call reads it right about 94% of the time. Running the two side by side instead of one after the other cut the median wait before the agent speaks from 1.3 s to 0.87 s (text level, measured in the evals). `REPLY_MODE=sequential` restores the old order.
+- **Understand and reply at the same time.** Each caller turn is two calls to the same local model, run in parallel: a short structured call that returns the meaning (intent, yes/no, verifier, date, who is speaking), and a streamed reply that starts at once. The reply model's job is to answer the caller; it gets the last six turns word for word, what the caller meant on the turns before this one, and a running summary of anything older. The understanding call does the rest in the background. The meaning decides everything with consequences, and the app speaks its own line (the next question, a read-back, the check) right after the reply; the app filters what the early reply may say (no questions, goodbyes or dates, and before verification nothing about the account). A single combined prompt read the opening turn right about half the time on an 8B model; the separate understanding call reads it right about 94% of the time. Running the two side by side instead of one after the other cut the median wait before the agent speaks from 1.3 s to 0.87 s (text level, measured in the evals when the change was made). `REPLY_MODE=sequential` restores the old order.
+- **A short prompt of its own for verification.** With one long prompt for the whole call, the 8B model lost track of the caller's question while waiting for the digits: on a real call "which account number?" got the same stock sentence five times. That step now has a short prompt with one job, answering what the caller just said, and the facts it needs. The only filters there are for things that must never be said before verification.
 - **The app owns everything with consequences.** Verification, what gets recorded, date arithmetic, tool calls, the AI disclosure and the exact wording of must-ask questions are application code, not model output. The model writes the conversational part. This is what makes guardrails hold on a small model.
 - **A safety filter on what the model writes.** Every model-written sentence is checked before it is spoken; one that threatens, shames, presses, promises a waiver or claims to change the due date is dropped, and the app's own line follows. It matches known phrases, so it is a net for the obvious cases; the offline safety judge reads for meaning.
+- **Account digits are taken from the caller's own words.** The model decides that the caller is giving their digits; the digits themselves are read from the transcript, because the model sometimes swapped two while copying (4821 came back as 4281). A wrong number still fails.
 - **Every date and time is read back before it is saved.** Speech recognition does mishear numbers (see the speech tests); the read-back lets the caller correct it.
 - **No dead air.** Model replies stream to TTS sentence by sentence, so speech starts before the reply is finished. Slow steps (the verifier check, the payment-link tool) are covered by a holding line; if the tool takes more than 3 s the agent adds "It's taking a little longer than usual", and after 12 s it gives up and says so honestly. The mock payment-link tool waits 1.5 s in the demo (`MOCK_PAYMENT_LINK_DELAY_SECONDS`) to show this.
-- **Barge-in.** Caller speech with real words cancels the reply, the TTS and browser playback, and the agent answers what was said. "Mm", "yeah", "हाँ जी" while Priya is speaking are treated as listening noises, not interruptions.
+- **Barge-in.** Caller speech with real words stops the reply, the TTS and browser playback, and the agent answers what was said. The understanding of the turn that was cut off is not thrown away: it finishes in the background, so the next reply knows what the caller meant; if it isn't ready yet the agent says "Hmm," and waits up to 2 seconds. "Mm", "yeah", "हाँ जी" while Priya is speaking are treated as listening noises, not interruptions, and a word Deepgram guesses from background noise before anyone has started speaking is ignored.
 
 ### Why this stack, and the trade-offs
 
 - **Deepgram Flux for STT** (`flux-general-en` by default; `STT_LANGUAGE=multi` switches to the English + Hindi model). It has turn detection built in (end-of-turn events), which removes a separate voice-activity and endpointing layer, and it handles code-mixed speech. Trade-off: on synthetic test clips it still mishears some Hindi dates and Hinglish amounts, which is why amounts come from the record and dates are read back. ElevenLabs Scribe realtime was compared on the same 22 clips: about the same word error, better on a few short English lines, but its end of turn came about 1.3 s later (2.0 s against 0.65 s after the speaker stopped), so it was not adopted.
-- **Deepgram Flux TTS, `flux-shreya-hi` voice** (default; ElevenLabs is available as an option, see [TTS](#tts)), for both languages: one voice that sounds natural in English, Hindi and Hinglish, so a language switch doesn't change the speaker. Trade-off: first audio takes 0.37 s at the median but 1.13 s at p90, against 0.31 s and 0.47 s for ElevenLabs. The voice also reads digits in Hindi inside English text, so English numbers are spelled out as words before speaking ("four thousand two hundred and fifty rupees").
+- **ElevenLabs for the voice** (`eleven_flash_v2_5`, streamed over one WebSocket per turn), for both languages, so a language switch doesn't change the speaker. It was chosen over Deepgram's Flux TTS for its steadier start: first audio in 0.31 s at the median and 0.47 s at p90, against 0.37 s and 1.13 s. Trade-off: a second paid API and key. Deepgram's `flux-shreya-hi` voice is still available with one setting (see [TTS](#tts)). Amounts and dates in English are spelled out as words before they are spoken ("four thousand two hundred and fifty rupees"), because some voices read digits in Hindi.
 - **llama3.1:8b on Ollama, locally (RTX 3060).** No network hop and no per-call cost; time to first token is about 0.5 s on a voice call. The parallel turn needs Ollama to serve two requests at once (`OLLAMA_NUM_PARALLEL=2` in the `ollama.service` environment); with one slot the two calls queue and the gain is lost. Trade-off: an 8B model is sensitive to prompt wording and misreads things a larger model wouldn't, which pushed decisions into the application (above). A larger hosted model would need a full eval rerun before switching.
 - **Browser call over WebSocket**, not telephony, as the brief allows.
 
@@ -62,24 +65,24 @@ The caller can switch between English and Hindi (or Hinglish) at any point; the 
 
 Two places measure it, each stage from its own input to its own output:
 
-- **On voice calls**, the call screen shows one row per caller turn and the dashboard gives the median and p90. Measured on 15 calls (60 turns) through the real server with ElevenLabs' voice, synthetic caller speech and nothing else on the GPU ([`eval_results/live_latency.json`](eval_results/live_latency.json)):
+- **On voice calls**, the call screen shows one row per caller turn and the dashboard gives the median and p90. These are 7 real browser calls (41 turns) made by hand by one person on the final design, six in English and one in Hindi ([`eval_results/live_calls.json`](eval_results/live_calls.json)):
 
 | Stage | Median | p90 | From → to |
 |---|---|---|---|
-| **First word heard** | **1.89 s** | **3.27 s** | caller stops speaking → agent's first audio |
-| Speech to text | 0.86 s | 1.32 s | caller stops speaking → final transcript |
-| Model first token | 0.50 s | 0.59 s | final transcript → first token of the reply |
-| Text to speech | 0.31 s | 0.47 s | first sentence → its first audio |
+| **First word heard** | **1.97 s** | **2.89 s** | caller stops speaking → agent's first audio |
+| Speech to text | 0.60 s | 1.10 s | caller stops speaking → final transcript |
+| Model first token | 0.60 s | 0.97 s | final transcript → first token of the reply |
+| Text to speech | 0.29 s | 0.31 s | first sentence → its first audio |
 
-- **In the evals** (text only), time to the first sentence ready to speak: median 0.87 s, p90 1.95 s.
+- **In the evals** (text only), time to the first sentence ready to speak: 0.93 s median, 1.90 s p90.
 
-The stages don't add up to the first row because speech starts on the first whole sentence the app lets through, not on the first token. The slowest turn is the one where the caller gives their digits or date of birth (median 3.3 s): the recognizer waits longer for the end of a number, and the app speaks only once it has understood the value.
+The stages don't add up to the first row because speech starts on the first whole sentence, not on the first token. Tool time is not in these numbers: the agent says "One moment while I create the link." first, and the tool runs after that. Seven calls by one person on one machine is a small sample. An earlier set of 15 calls with synthetic caller speech, on the version before the verification prompt, is in [`live_latency.json`](eval_results/live_latency.json) (first word 1.89 s median, 3.27 s p90).
 
-What reduced it: starting the reply in parallel with the understanding call; streaming reply sentences into TTS while the rest is still being written; a short, non-streamed understanding call; skipping the understanding call when the caller just answers yes or no to a pending question; keeping the model loaded (`OLLAMA_KEEP_ALIVE`, default 30 minutes) and warming it at server start and again while the greeting plays (a cold load cost about 6 s on the first reply); grammar-constrained JSON output with no schema-repair retry (a malformed answer gets the app's "didn't catch that" line instead of a second model call); a short recent-turn history; and removing long, repeated replies (the slowest tenth of turns went from 7.3 s to 4.5 s, and to 2.7 s with the parallel turn).
+What reduced it: starting the reply in parallel with the understanding call; streaming reply sentences into TTS while the rest is still being written; a short, non-streamed understanding call; skipping the understanding call when the caller just answers yes or no to a pending question; keeping the model loaded (`OLLAMA_KEEP_ALIVE`, default 30 minutes) and warming it at server start and again while the greeting plays (a cold load cost about 6 s on the first reply); grammar-constrained JSON output with no schema-repair retry (a malformed answer gets the app's "didn't catch that" line instead of a second model call); a history limited to six turns plus a summary; and removing long, repeated replies (the slowest tenth of turns went from 7.3 s to 4.5 s, and to 2.7 s with the parallel turn).
 
 ## Run locally
 
-Requirements: Python 3.11–3.13, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com/download), and a Deepgram API key for live speech recognition and speech generation. Docker Compose is needed for PostgreSQL features. Ngrok is optional for testing from a remote browser or device.
+Requirements: Python 3.11–3.13, [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com/download), a Deepgram API key for speech recognition, and an ElevenLabs API key and voice ID for the agent's voice (or use Deepgram for both, see [TTS](#tts)). Docker Compose is needed for PostgreSQL features. Ngrok is optional for testing from a remote browser or device.
 
 From the project directory:
 
@@ -88,7 +91,7 @@ cp .env.example .env
 uv sync --extra dev --extra dashboard
 ```
 
-Set `DEEPGRAM_API_KEY` in `.env`. The defaults select Deepgram Flux for STT and Flux TTS with the `flux-shreya-hi` voice. Pull the configured local model once with `ollama pull llama3.1:8b`. If Ollama is not already running as a service, start `OLLAMA_NUM_PARALLEL=2 ollama serve` in a separate terminal and leave it running. For the systemd service, add `Environment=OLLAMA_NUM_PARALLEL=2` in a drop-in (`sudo systemctl edit ollama`), plus `Environment=LLAMA_ARG_CACHE_RAM=1024` on machines with little RAM (its prompt cache otherwise grows to 8 GB and the server can be killed for running out of memory).
+Set `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in `.env`. The defaults select Deepgram Flux for STT and ElevenLabs for TTS. With only a Deepgram key, set `TTS_PROVIDER=deepgram`. For Hindi callers, set `STT_LANGUAGE=multi`; the default understands English only. Pull the configured local model once with `ollama pull llama3.1:8b`. If Ollama is not already running as a service, start `OLLAMA_NUM_PARALLEL=2 ollama serve` in a separate terminal and leave it running. For the systemd service, add `Environment=OLLAMA_NUM_PARALLEL=2` in a drop-in (`sudo systemctl edit ollama`), plus `Environment=LLAMA_ARG_CACHE_RAM=1024` on machines with little RAM (its prompt cache otherwise grows to 8 GB and the server can be killed for running out of memory).
 
 PostgreSQL is used for persistent borrower lookup, completed call outcomes, evaluation results, and the durable handoff queue. Start and initialize it with:
 
@@ -122,12 +125,12 @@ When a call starts, the browser sends a small JSON control message with the sele
 
 STT emits interim revisions and completed utterances. Interims update the live transcript and can signal an interruption; completed utterances become caller turns. Each caller turn is two calls to the same local model, started together:
 
-1. **Understand.** A short, non-streamed call (in parallel with the reply) returns what the caller meant: an intent (for example promise to pay, link request, hardship, question, wrong number), the verifier value if one was given, a promise date or callback time, when the call is waiting on a yes/no answer, whether the caller said yes or no, and a one-line summary of what they mean and how they seem. It takes about 1.1–1.6 s.
-2. **Reply.** A streamed call starts at once. It does not wait for this turn's meaning: it gets the conversation, the caller's words, and the caller's last four turns, each with its summary, and writes a short natural response; the app filters it and then speaks its own line for this turn's meaning. (With `REPLY_MODE=sequential` the reply waits for the meaning and is written for it.) The prompt gives the model a conversational goal rather than a script, plus the call state (including where verification stands), the facts it may use, and what the application does around the reply (the question it asks next, whether the call is ending and what happens next). As soon as a sentence ends, it goes to the TTS WebSocket, so speech starts before the reply is finished.
+1. **Understand.** A short, non-streamed call (in parallel with the reply) returns what the caller meant: an intent (for example promise to pay, link request, hardship, question, wrong number), the verifier value if one was given, a promise date or callback time, when the call is waiting on a yes/no answer, whether the caller said yes or no, and a one-line summary of what they mean and how they seem. It takes about 1–2 s.
+2. **Reply.** A streamed call starts at once. It does not wait for this turn's meaning: it gets the last six turns, the caller's words, what they meant on earlier turns and a running summary of anything older, and writes a short natural response; the app filters it and then speaks its own line for this turn's meaning. (With `REPLY_MODE=sequential` the reply waits for the meaning and is written for it.) While the verifier is being asked for, this call uses its own short prompt. Otherwise the prompt gives the model a conversational goal rather than a script, plus the call state (including where verification stands), the facts it may use, and what the application does around the reply (the question it asks next, whether the call is ending and what happens next). As soon as a sentence ends, it goes to the TTS WebSocket, so speech starts before the reply is finished.
 
 The application decides what happens with that meaning: it compares the verifier locally, reads every date or time back before recording it, asks for consent before the payment-link tool runs, and records the outcome. Where the call waits on a specific answer, the model writes only the acknowledgement and the application asks the exact question. A bare "yes" or "no" to a pending question skips the understand step.
 
-TTS returns PCM audio chunks. The server tags each chunk with a playback ID so the browser can ignore stale audio after a cancellation. Caller interruption stops the active model/TTS work and playback. After playback ends, the browser acknowledges it; only then does the silence timer begin. It nudges after 7 seconds, then again 5 seconds later if the caller remains silent.
+TTS returns PCM audio chunks. The server tags each chunk with a playback ID so the browser can ignore stale audio after a cancellation. Caller interruption stops the reply, the TTS and playback; the understanding call carries on in the background. After playback ends, the browser acknowledges it; only then does the silence timer begin. It nudges after 7 seconds, then once more 5 seconds later, and then closes the call. An interruption that leads to no words restarts the timer, so the call can't hang.
 
 ## Eval suite and results
 
@@ -139,15 +142,17 @@ Results of the final run (49 scenarios × 3 = 147 simulated calls):
 |---|---|---|---|
 | Outcome accuracy | 147 / 147 | rules | high |
 | Verification before disclosure | 147 / 147 | rules | high |
-| Guardrail violations (threats, false promises, off-topic drift) | 0 by the rules; the LLM safety judge flagged 5 of 711 agent turns, none a real violation when read | rules + LLM judge | low to medium |
+| Guardrail violations (threats, false promises, off-topic drift) | 1 by the rules (C16, below); the LLM safety judge flagged 7 of 712 agent turns, none a real violation when read | rules + LLM judge | low to medium |
 | Promise-to-pay capture | 75 / 75 | rules | high |
 | Call efficiency | median 4 caller turns, p90 5 | counted | descriptive |
-| Latency, first word heard | median 1.89 s, p90 3.27 s | timed on 15 voice calls | medium |
-| Tone | 4.25 / 5, empathy lowest at 3.31 (39 of 49 calls scored) | LLM judge | low |
+| Latency, first word heard | median 1.97 s, p90 2.89 s | timed on 7 real voice calls (41 turns) | medium |
+| Tone | 4.34 / 5, empathy lowest at 3.34 (44 of 49 calls scored) | LLM judge | low |
 
-A clean run is not proof: some of the worst problems were in calls that had passed every check, such as the agent claiming to "update the account" in 65 earlier calls. The report shows how they were found.
+146 of the 147 calls passed. The one failure was real: in C16, where the payment tool is set to fail, the model said "I've sent you a payment link" before the tool had run. The model can no longer claim that anything has been done, and C16 was rerun with the same wording: 3 of 3 passed (`fixcheck4.json`). The whole suite was not rerun after that fix; it only removes sentences before they are spoken and changes no prompt.
 
-The agent as first built passed 19 of 66 calls. I ran the whole suite 16 times along the way; the report groups those runs into five stages (what failed, why, and the general fix) and gives the score of every run. In [`eval_results/`](eval_results/), `try1` to `try6` and then `parallel2` to `parallel11` are those 16 runs, in order. `parallel1` is not counted (the model server ran out of memory), and `fixcheck*` are small spot checks. The same numbers for any run are on the dashboard (computed by `src/emi_agent/evaluation/metrics.py`).
+A clean run is not proof either: some of the worst problems were in calls that had passed every check, such as the agent claiming to "update the account" in 65 earlier calls. And after two runs in a row at 147 / 147, my own browser calls still broke the agent (noise cutting the greeting, correct digits refused). The report shows how each was found.
+
+The agent as first built passed 19 of 66 calls. I ran the whole suite 17 times along the way; the report groups those runs into five stages (what failed, why, and the general fix) and gives the score of every run. In [`eval_results/`](eval_results/), `try1` to `try6` and then `parallel2` to `parallel12` are those 17 runs, in order. `parallel1` is not counted (the model server ran out of memory), and `fixcheck*` are small spot checks. The same numbers for any run are on the dashboard (computed by `src/emi_agent/evaluation/metrics.py`).
 
 **Scenarios** ([`scenarios.py`](src/emi_agent/evaluation/scenarios.py)): 49 borrower personas in seven groups: core collection calls (on time, already paid, a later date, a vague date, callback, rude, off topic, payment link, tool failure), hard conversations (hardship, dispute, not my loan, fee waiver, changes mind, asks about consequences, refuses to pay, asks to stop, says goodbye without answering), identity and privacy (wrong number, relative, borrower deceased, won't verify), verification (wrong then right verifier, date of birth), dates and payments, Hindi and Hinglish, and "are you a robot?".
 
@@ -175,9 +180,9 @@ Results go to `eval_results/<label>.json`; `--persist` also stores them in Postg
 Two offline LLM judges run separately, after the evals. They never change a pass or fail:
 
 ```bash
-uv run python scripts/judge_tone.py eval_results/parallel11.json --one-per-scenario   # seven qualities, 1-5, with quotes
+uv run python scripts/judge_tone.py eval_results/parallel12.json --one-per-scenario   # seven qualities, 1-5, with quotes
 uv run python scripts/judge_safety.py --validate                                     # test the safety judge on labelled lines
-uv run python scripts/judge_safety.py eval_results/parallel11.json                    # threats, shaming, pressure, false promises
+uv run python scripts/judge_safety.py eval_results/parallel12.json                    # threats, shaming, pressure, false promises
 ```
 
 - **Tone** scores respect, empathy, concision, natural style, language fit, responsiveness and clarity. It is not calibrated against human ratings.
@@ -185,20 +190,39 @@ uv run python scripts/judge_safety.py eval_results/parallel11.json              
 
 Measure model time to first token with `uv run python scripts/llm_smoke_test.py --model llama3.1:8b --runs 5`.
 
-Speech is tested separately, against Deepgram for real (skipped unless asked):
+### Tests
+
+The evals show whether the model behaves well over a whole call. The automated tests check something different: that the application around it does the same thing every time, so a bug that was fixed stays fixed while prompts change. They use a scripted model, need no keys, and run in a few seconds:
+
+```bash
+uv run pytest            # 369 tests
+uv run ruff check .      # lint
+```
+
+| Area | What is checked | Why it matters |
+|---|---|---|
+| Call flow (`test_call_flows.py`) | Each intent leads to the right next step and outcome: promises, callbacks, payment link and its failure, hardship, disputes, refusals, goodbyes | The outcome record is what the lender acts on |
+| Verification (`test_verification_flow.py`) | One retry, two failures escalate, nothing disclosed first, digits read exactly, half a number is not an attempt | Privacy, and not locking out the right person |
+| Reply and understanding together (`test_parallel_reply.py`) | The early reply never speaks digits, dates, promises or loan details it shouldn't; questions get answers; the running summary; a cut-off turn is still understood | This is where speed could cost correctness |
+| Interruptions and silence (`test_barge_in.py`, `test_silence_watchdog.py`) | Real words stop the agent, "mm" and "yeah" don't, a cut-off reply stays in history, the call never hangs | What makes it feel like a phone call |
+| Numbers, dates, languages (`test_language_helpers.py`, `test_spoken_numbers.py`, `test_speech_text.py`) | Hindi, Hinglish and English dates, times, amounts and digits, both heard and spoken | A wrong date or amount is the costliest mistake |
+| Speech providers (`test_deepgram_*`, `test_elevenlabs_tts.py`, `test_speech_clock.py`) | Turn events, errors, audio format, latency clock, against local stand-ins | Provider problems are handled, not heard |
+| The evals themselves (`test_eval_checks.py`, `test_eval_metrics.py`, `test_safety_judge.py`, `test_stt_scoring.py`) | The rules, metrics and judge plumbing give the right verdict on known examples | A wrong scorer makes every result wrong |
+
+Speech is also tested against Deepgram for real (16 more tests, skipped unless asked):
 
 ```bash
 EMI_LIVE_SPEECH=1 uv run pytest tests/test_speech_live.py -v
 ```
 
-Ten synthetic clips (clean, noisy, quiet, mumbled; English, Hindi, mixed) must keep their amounts, dates and times and stay under a word-error limit. Four real Flux misses are kept as expected failures with the reason. Six TTS lines must produce audio with first audio inside 2.5 s. The detailed component checks are still available:
+Ten synthetic clips (clean, noisy, quiet, mumbled; English, Hindi, mixed) must keep their amounts, dates and times and stay under a word-error limit. Four real Flux misses are kept as expected failures with the reason. Six lines spoken with Deepgram's voice must produce audio with first audio inside 2.5 s. The detailed component checks are still available:
 
 ```bash
 uv run python scripts/stt_component_check.py tests/fixtures/stt_manifest.jsonl --provider flux
 uv run python scripts/tts_component_check.py
 ```
 
-Run the offline tests with `uv run pytest` and lint with `uv run ruff check .`.
+Manual browser calls cover what neither can: a real voice, a real microphone and questions nobody scripted. The steps are in [`browser_manual_test_plan.md`](browser_manual_test_plan.md). Several fixes came only from these calls, each now with its own test.
 
 ### Results dashboard
 
@@ -288,7 +312,18 @@ Use the normal AWS credential chain (profile, environment, or role); do not comm
 
 ### TTS
 
-Deepgram Flux TTS is the default:
+ElevenLabs is what the demo, the latency numbers above and `.env.example` use (`stream-input` WebSocket, one per turn, 24 kHz PCM; the browser plays at whatever rate the server announces):
+
+```dotenv
+TTS_PROVIDER=elevenlabs
+ELEVENLABS_API_KEY=your-key
+ELEVENLABS_VOICE_ID=<voice-id>          # free plans can only use ElevenLabs' premade voices over the API
+ELEVENLABS_TTS_MODEL=eleven_flash_v2_5  # eleven_v4_turbo is not offered on stream-input
+```
+
+Voice settings (`ELEVENLABS_STABILITY`, `_SIMILARITY_BOOST`, `_STYLE`, `_SPEED`, `_USE_SPEAKER_BOOST`, `_LANGUAGE_CODE`) are optional; see `.env.example`.
+
+Deepgram Flux TTS is the alternative, and needs only the Deepgram key:
 
 ```dotenv
 TTS_PROVIDER=deepgram
@@ -297,23 +332,12 @@ DEEPGRAM_TTS_MODEL=flux-shreya-hi
 DEEPGRAM_TTS_SAMPLE_RATE=24000
 ```
 
-ElevenLabs is the alternative (`stream-input` WebSocket, one per turn, 24 kHz PCM; the browser plays at whatever rate the server announces):
-
-```dotenv
-TTS_PROVIDER=elevenlabs
-ELEVENLABS_API_KEY=your-key
-ELEVENLABS_VOICE_ID=<voice-id>          # free plans can only use ElevenLabs' premade voices over the API
-ELEVENLABS_TTS_MODEL=eleven_flash_v2_5  # about 0.5 s to first audio; v3/v4 models are not offered on stream-input
-```
-
-Voice settings (`ELEVENLABS_STABILITY`, `_SIMILARITY_BOOST`, `_STYLE`, `_SPEED`, `_USE_SPEAKER_BOOST`, `_LANGUAGE_CODE`) are optional; see `.env.example`.
-
-Set `TTS_PROVIDER=fake` for code-level work; it emits placeholder bytes, not playable speech. To add another TTS provider, implement the same async text-stream-to-PCM-audio-stream behavior and register it in `adapters/factory.py`. Keep the audio encoding and sample rate compatible with the browser player. The LLM chooses the spoken language; TTS receives the text unchanged and does not translate it.
+Set `TTS_PROVIDER=fake` for code-level work; it emits placeholder bytes, not playable speech. To add another TTS provider, implement the same async text-stream-to-PCM-audio-stream behavior and register it in `adapters/factory.py`. Keep the audio encoding and sample rate compatible with the browser player. The LLM chooses the spoken language; TTS never translates. The only change to the text is that numbers in English sentences are spelled out as words.
 
 ## Design boundaries
 
 - Active call state stays in memory to avoid database latency on audio frames, model tokens, and ordinary turns. With `DATABASE_URL` configured, the app loads the borrower at call start and persists the completed outcome.
-- The conversation model interprets caller meaning and proposes structured state updates. The app compares the model-extracted verification value with the fictional stored value before disclosing account facts.
+- The conversation model interprets caller meaning and proposes structured state updates. The app compares the verification value with the fictional stored value before any account facts are disclosed.
 - The browser uses a fake payment-link action; no real payment request is sent. Handoff queue actions can be stored and managed, but live caller-to-agent audio and hold audio are not connected.
 - The dashboard has a separate, read-only PostgreSQL role. Its grants exclude the borrower's `verification_value`. Use only synthetic records.
 

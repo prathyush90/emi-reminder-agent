@@ -24,7 +24,7 @@ from emi_agent.adapters.fakes import (
 from emi_agent.adapters.ollama import OllamaAdapter
 from emi_agent.adapters.ollama_prompts import verifying_reply_system
 from emi_agent.application.session import open_call_session
-from emi_agent.application.text_agent import TextCallAgent, _QuestionFilter
+from emi_agent.application.text_agent import _VERIFYING_DROP, TextCallAgent, _QuestionFilter
 from emi_agent.domain import (
     BorrowerRecord,
     CallOutcome,
@@ -492,6 +492,10 @@ async def test_the_verifier_is_never_echoed_even_after_verification(tmp_path, re
         "बीमारी के समय भी आपको अपने भुगतान का ध्यान रखना होगा।",
         "You really have to plan for this.",
         "I'm just checking a few details for you.",
+        "I've sent you a payment link. Please pay at your earliest convenience.",
+        "We have already arranged everything for you.",
+        "Your account has been updated.",
+        "मैंने आपको link भेज दिया है।",
     ],
 )
 async def test_the_model_makes_no_commitment_and_no_lecture(tmp_path, claim):
@@ -500,6 +504,17 @@ async def test_the_model_makes_no_commitment_and_no_lecture(tmp_path, claim):
     await agent.handle_text("Hmm, alright.", on_response_chunk=speech)
     for sentence in claim.split(". "):
         assert sentence not in speech.text
+
+
+@pytest.mark.parametrize(
+    "reply",
+    ["I've heard you, that sounds hard.", "I have your due date here.", "समझ गई, आपने बता दिया।"],
+)
+async def test_listening_is_not_a_claim_of_action(tmp_path, reply):
+    agent, _ = await _verified(tmp_path, _turn(reply, Intent.OTHER))
+    speech = _Speech()
+    await agent.handle_text("Things are difficult.", on_response_chunk=speech)
+    assert speech.text.startswith(reply)
 
 
 async def test_an_offer_to_help_is_not_a_commitment(tmp_path):
@@ -534,6 +549,26 @@ async def test_sympathy_is_not_doubled(tmp_path):
     speech = _Speech()
     await agent.handle_text("I lost my job.", on_response_chunk=speech)
     assert speech.text.count("sorry") == 1
+
+
+@pytest.mark.parametrize(
+    ("sentence", "spoken"),
+    [
+        ("That's not correct, Asha.", False),
+        ("Yes, that is right.", False),
+        ("It doesn't match.", False),
+        ("आपकी जन्म तिथि सही है।", False),
+        ("It's so I only discuss the correct account with you.", True),
+        ("That's completely understandable.", True),
+        ("Right, take your time.", True),
+    ],
+)
+async def test_only_the_check_says_whether_the_verifier_is_right(sentence, spoken):
+    speech = _Speech()
+    sentences = _QuestionFilter(speech, drop_pattern=_VERIFYING_DROP)
+    await sentences.feed(sentence)
+    await sentences.finish()
+    assert (sentence in speech.text) is spoken
 
 
 async def test_the_same_question_about_the_check_is_answered_every_time(tmp_path):

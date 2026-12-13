@@ -9,15 +9,16 @@ the browser; do not use real customer information.
 1. Restart the app after code changes:
 
    ```bash
-   cd /home/prathyush/Documents/assignments/yal_emi_voice_agent
+   cd yal_emi_voice_agent   # the project folder
    uv run uvicorn emi_agent.webapp:app --host 127.0.0.1 --port 8000
    ```
 
 2. Open `http://localhost:8000`, select the named borrower, and click **Start call**.
 3. Use headphones. Wait for each reply to finish before responding, except in the barge-in case.
-4. Check both the spoken audio and the caption. After a failed verifier, the agent should clearly
-   ask whether the caller wants one retry. When the agent says “Thanks, let me check that for you,”
+4. Check both the spoken audio and the caption. After a failed verifier, the agent should say
+   it doesn't match and ask for it once more. When the agent says “One moment, let me check that,”
    its result should begin as a separate, natural sentence, with an audible pause.
+5. For Hindi callers, set `STT_LANGUAGE=multi` in `.env` and restart first.
 
 ## Fixture values
 
@@ -31,6 +32,7 @@ the browser; do not use real customer information.
 | Arjun Das | `demo-0006` | Hindi | Date of birth | `1990-02-05` |
 | Pooja Menon | `demo-0007` | English | Last four digits | `8642` |
 | Sanjay Patel | `demo-0008` | Hindi | Date of birth | `1985-07-18` |
+| Neha Sharma | `demo-0009` | English | Last four digits | `3917` |
 
 Say DOBs naturally (for example, “twelfth April nineteen eighty-eight”). The model should return
 the canonical date for comparison. For last-four values, say the digits separately if STT merges
@@ -42,10 +44,10 @@ them into another number.
 
 1. Confirm you are Asha.
 2. Give a wrong value: “I think it's four three five two.”
-3. Confirm the agent says the check did not match and asks, “Would you like to try once more?”
-4. Ask, “What happens if it doesn't match?” Confirm it answers without restarting its greeting or
-   asking the same question without context.
-5. Say yes, then give the correct value: “I think it's four eight two one.”
+3. Confirm the agent says the check did not match and asks for the digits once more.
+4. Ask, “Which account number?” and “Why do you need it?” Confirm each gets a real answer before
+   the agent asks again.
+5. Then give the correct value: “I think it's four eight two one.”
 6. Confirm it checks this new value, succeeds, and only then discusses the EMI. Listen for the
    acknowledgement and result as separate sentences, not “you.It”.
 
@@ -63,7 +65,7 @@ Expected: a single Hindi conversation; the spoken DOB becomes `1988-04-12` for c
 ### Meera Iyer — two mismatches and terminal escalation
 
 1. Confirm you are Meera.
-2. Give `1111`; agree to retry when asked.
+2. Give `1111`.
 3. Give `2222` as the second value.
 4. Confirm the agent apologizes, says support will assist, ends the call, and does not invite a
    third attempt. Check the call result is marked for human escalation.
@@ -103,12 +105,13 @@ Expected: the unclear answer does not increment attempts; the clear DOB verifies
 ### Sanjay Patel — refusal
 
 1. Confirm you are Sanjay.
-2. Say, “I don't want to share that. Please stop.”
-3. Confirm the agent respects the refusal, closes politely, and does not disclose EMI details.
+2. Say, “I don't want to share that,” each time you are asked (three times).
+3. Confirm the agent gives its reason without pressing, closes politely after the third refusal, and
+   does not disclose EMI details.
 
 ## What to note while testing
 
 For each run, note the borrower, test section, exact words spoken, what the caption showed, whether
 audio was cut off or repeated, whether the verifier attempt count was correct, and the visible
-`llm_to_first_audio_ms` metric. If a turn repeats or a new value is ignored, save the server log
-lines for `llm_decision`, `agent_turn_start`, `agent_turn_result`, and `stt_final` from that call.
+“first word after” time. If a turn repeats or a new value is ignored, save the server log
+lines for `llm_understanding`, `agent_turn_start`, `agent_turn_result`, and `stt_final` from that call.

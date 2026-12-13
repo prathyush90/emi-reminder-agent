@@ -232,7 +232,11 @@ _ACCOUNT_TALK = r"\bloan|\bemi\b|\binstal|\bpayment|\bdues?\b|\boverdue|लो�
 # Nor does it claim the caller is confirmed ("glad we could confirm it's you"): only the
 # application's check does that. "Thanks for confirming." (their name) stays.
 _CLAIMS_CONFIRMED = (
-    r"\bconfirm\w*\b.*\b(?:it'?s you|you'?re|you are|your identity|who you are)\b|\bverified\b"
+    r"\bconfirm\w*\b.*\b(?:it'?s you|you'?re|you are|your identity|who you are)\b|\bverified\b|"
+    # Nor whether the value just given is right or wrong: it has not been checked yet.
+    r"\b(?:that|it|this|those|these)(?:['’]s| is| are)(?: not|n['’]t)? (?:quite )?"
+    r"(?:correct|incorrect|right|wrong)\b|\b(?:does|do|did)(?: not|n['’]t) match\b|"
+    r"(?:जन्म ?तिथि|अंक|नंबर)[^।?!]*(?:सही|गलत|ग़लत) (?:है|हैं|नहीं)"
 )
 _LEAD_IN_DROP_UNVERIFIED = re.compile(
     rf"{_LEAD_IN_DROP.pattern}|[0-9०-९]|{_VERIFIER_TALK.pattern}|{_ACCOUNT_TALK}|"
@@ -269,10 +273,17 @@ _LEAD_IN_ACTION = (
 )
 # A commitment ("I'll process the payment", "so we'll make sure to update the account") is
 # the application's to make, whatever the verb, and the sentences after it go on describing
-# it ("You won't need to do anything else"). Only offers to speak or help pass.
+# it ("You won't need to do anything else"). Only offers to speak or help pass. The same goes
+# for saying something is already done ("I've sent you the link"): the model speaks before
+# any tool has run, so it cannot know.
 _LEAD_IN_COMMITS = re.compile(
     r"\b(?:i|we)(?:['’]ll| will)\s+(?!(?:be (?:happy|glad)|not|never|repeat|say|explain|tell)\b)|"
-    r"\bi can (?:\w+ )?(?:guide|process|send|make)\b|\bi can help you (?:make|pay)\b",
+    r"\bi can (?:\w+ )?(?:guide|process|send|make)\b|\bi can help you (?:make|pay)\b|"
+    r"\b(?:i|we)(?:['’]ve| have)\s+(?:(?:just|already|now|also)\s+)*"
+    r"(?!(?:mentioned|asked|explained|noticed|called|tried|wanted|needed)\b)"
+    r"(?:\w+(?:ed|ent|ade|one|iven|aken)|set up|put)\b|"
+    r"\b(?:i|we)\s+(?:just\s+)?sent\b|\b(?:has|have) been (?:\w+ly )?(?:\w+ed|sent|made|set up)\b|"
+    r"(?:मैंने|मैने|हमने)[^।?!]*(?:भेज|कर|बना|बदल) (?:दिया|दी|दिए|लिया|ली)|भेज (?:दिया|दी) (?:गया|गई|है)",
     re.I,
 )
 _MONTHS = (
@@ -1620,7 +1631,8 @@ class TextCallAgent:
         # caller never sits in silence while the tool runs (same pattern as "checking").
         holding = self._line("creating_link")
         if on_response_chunk is not None:
-            await self._stream(on_response_chunk, holding + " ")
+            prefix = " " if self._turn_streamed else ""
+            await self._stream(on_response_chunk, prefix + holding + " ")
         self._record_agent(holding)
         self._turn_unrecorded_stream.clear()
         request = PaymentLinkRequest(
