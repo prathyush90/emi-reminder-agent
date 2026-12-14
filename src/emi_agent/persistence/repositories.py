@@ -185,6 +185,7 @@ class SqlEventRepository:
                     "turn_index": metric.turn_index,
                     "stt_ms": metric.stt_ms,
                     "llm_ttft_ms": metric.llm_ttft_ms,
+                    "llm_request_ttft_ms": metric.llm_request_ttft_ms,
                     "llm_total_ms": metric.llm_total_ms,
                     "tool_ms": metric.tool_ms,
                     "tts_first_audio_ms": metric.tts_first_audio_ms,

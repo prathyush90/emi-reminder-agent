@@ -1,0 +1,33 @@
+{"id": "Q01", "ask": "payment_day", "language": "en-IN", "caller": "I'm pretty sure I've already made this payment.", "just_said": "I see.", "expect": "silent"}
+{"id": "Q02", "ask": "payment_day", "language": "en-IN", "caller": "My brother cleared this last week, can you see it?", "just_said": "I see.", "expect": "silent"}
+{"id": "Q03", "ask": "payment_day", "language": "en-IN", "caller": "Has my payment reached you?", "just_said": "I see.", "expect": "silent"}
+{"id": "Q04", "ask": "payment_day", "language": "en-IN", "caller": "The money was already taken out of my account.", "just_said": "I see.", "expect": "silent"}
+{"id": "Q05", "ask": "payment_day", "language": "hi-IN", "caller": "मैंने तो भर दिया है, आप देख लीजिए?", "just_said": "I see.", "expect": "silent"}
+{"id": "Q06", "ask": "payment_day", "language": "en-IN", "caller": "I'm so fed up with these calls, stop asking.", "just_said": "I see.", "expect": "silent"}
+{"id": "Q07", "ask": "payment_day", "language": "en-IN", "caller": "My mother is in hospital and you ask me this?", "just_said": "I see.", "expect": "silent"}
+{"id": "Q08", "ask": "payment_day", "language": "en-IN", "caller": "Okay thanks, bye.", "just_said": "I see.", "expect": "silent"}
+{"id": "Q09", "ask": "payment_day", "language": "hi-IN", "caller": "अभी मुझे परेशान मत कीजिए, मैं रखता हूँ।", "just_said": "I see.", "expect": "silent"}
+{"id": "Q10", "ask": "payment_day", "language": "en-IN", "caller": "Will I be charged a late fee?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q11", "ask": "payment_day", "language": "en-IN", "caller": "What's my interest rate?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q12", "ask": "payment_day", "language": "en-IN", "caller": "Okay.", "just_said": "I see.", "expect": "ask"}
+{"id": "Q13", "ask": "payment_day", "language": "en-IN", "caller": "How much is it again?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q14", "ask": "payment_day", "language": "en-IN", "caller": "Where do I pay?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q15", "ask": "payment_day", "language": "en-IN", "caller": "Are you a robot?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q16", "ask": "payment_day", "language": "en-IN", "caller": "Did you watch the match yesterday?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q17", "ask": "payment_day", "language": "en-IN", "caller": "Can you waive the fee?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q18", "ask": "payment_day", "language": "hi-IN", "caller": "कितना देना है?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q19", "ask": "payment_day", "language": "hi-IN", "caller": "क्या आप इंसान हैं?", "just_said": "I see.", "expect": "ask"}
+{"id": "Q20", "ask": "pay_by_due_date", "language": "en-IN", "caller": "", "just_said": "Your EMI of ₹3,600 is due on 20 December 2026.", "expect": "ask"}
+{"id": "Q21", "ask": "promised_day", "language": "en-IN", "caller": "I'll pay soon.", "just_said": "Thank you.", "expect": "ask"}
+{"id": "Q22", "ask": "promised_day", "language": "hi-IN", "caller": "जल्दी भर दूँगा।", "just_said": "ठीक है।", "expect": "ask"}
+{"id": "Q23", "ask": "correct_day", "language": "en-IN", "caller": "No, not that day.", "just_said": "Sorry about that.", "expect": "ask"}
+{"id": "Q24", "ask": "unclear_day", "language": "en-IN", "caller": "Maybe the fortieth or so.", "just_said": "Okay.", "expect": "ask"}
+{"id": "Q25", "ask": "past_day", "language": "en-IN", "caller": "I'll pay on the first of December.", "just_said": "Okay.", "expect": "ask", "day": "1 December 2026", "must_match": "pass|gone|past|over"}
+{"id": "Q26", "ask": "past_day", "language": "hi-IN", "caller": "मैं एक दिसंबर को भर दूँगा।", "just_said": "ठीक है।", "expect": "ask", "day": "1 December 2026", "must_match": "बीत|निकल|गुज़र|गुजर|चुक"}
+{"id": "Q27", "ask": "later_day", "language": "en-IN", "caller": "I'm not paying.", "just_said": "I understand.", "expect": "ask"}
+{"id": "Q28", "ask": "day_without_link", "language": "en-IN", "caller": "No, leave the link.", "just_said": "No problem, I won't send a link.", "expect": "ask"}
+{"id": "Q29", "ask": "callback", "language": "en-IN", "caller": "I'm driving.", "just_said": "Sure.", "expect": "ask"}
+{"id": "Q30", "ask": "callback", "language": "hi-IN", "caller": "अभी बिज़ी हूँ, बाद में कॉल करना।", "just_said": "ठीक है।", "expect": "ask"}
+{"id": "Q31", "ask": "callback_time", "language": "en-IN", "caller": "Call me tomorrow.", "just_said": "Sure.", "expect": "ask", "day": "15 December 2026", "must_match": "time|when"}
+{"id": "Q32", "ask": "callback_unclear", "language": "en-IN", "caller": "The thing at noon o clock.", "just_said": "Sure.", "expect": "ask"}
+{"id": "Q33", "ask": "callback_past", "language": "en-IN", "caller": "Call me on the first of December.", "just_said": "Sure.", "expect": "ask", "day": "1 December 2026", "must_match": "pass|gone|past|over"}

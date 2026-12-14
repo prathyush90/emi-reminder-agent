@@ -1,103 +1,137 @@
 {
- "note": "The last three real browser calls, made by hand by one person on 2026-12-13 after 23:02 IST on the final design, ElevenLabs voice, read from turn_metrics. No turn in them used a tool, and first_word_ms ends at the agent's first word, so no tool time is included.",
+ "note": "Every turn of the three browser calls made by hand by one person on 2026-12-14 (07:10 to 07:14 IST), with the 8192-token context and the warm-up that reads the instructions, ElevenLabs voice, read from turn_metrics. first_word_ms = stt_ms + llm_first_token_ms + tts_ms, give or take 1 ms of rounding. llm_request_ttft_ms (reply request sent to its first token) is part of llm_first_token_ms. The clock stops at the agent's first word, so no tool time is included.",
  "calls": [
   {
-   "call_id": "53e18765",
+   "call_id": "1561256f",
    "language": "en-IN",
    "stt_model": "flux-general-en",
-   "outcome": "promise_to_pay",
-   "seconds": 71,
-   "started_at": "2026-12-13 17:33:13.417001+00",
+   "outcome": "payment_link_sent",
+   "seconds": 72,
+   "started_at": "2026-12-14 01:40:30.395768+00",
    "rows": [
     {
      "turn": 1,
-     "stt_ms": 620,
-     "llm_first_token_ms": 996,
+     "stt_ms": 740,
+     "llm_first_token_ms": 865,
+     "llm_request_ttft_ms": 740,
      "tts_ms": 584,
-     "first_word_ms": 2200
+     "first_word_ms": 2189
     },
     {
      "turn": 2,
-     "stt_ms": 1140,
-     "llm_first_token_ms": 1177,
-     "tts_ms": 246,
-     "first_word_ms": 2562
+     "stt_ms": 3080,
+     "llm_first_token_ms": 1131,
+     "llm_request_ttft_ms": 1011,
+     "tts_ms": 248,
+     "first_word_ms": 4458
     },
     {
      "turn": 3,
-     "stt_ms": 720,
-     "llm_first_token_ms": 1331,
-     "tts_ms": 393,
-     "first_word_ms": 2444
+     "stt_ms": 760,
+     "llm_first_token_ms": 655,
+     "llm_request_ttft_ms": 533,
+     "tts_ms": 266,
+     "first_word_ms": 1681
     },
     {
      "turn": 4,
-     "stt_ms": 880,
-     "llm_first_token_ms": 626,
-     "tts_ms": 256,
-     "first_word_ms": 1763
+     "stt_ms": 720,
+     "llm_first_token_ms": 1376,
+     "llm_request_ttft_ms": 1145,
+     "tts_ms": 267,
+     "first_word_ms": 2363
     },
     {
      "turn": 5,
-     "stt_ms": 540,
-     "llm_first_token_ms": 1367,
-     "tts_ms": 283,
-     "first_word_ms": 2191
+     "stt_ms": 0,
+     "llm_first_token_ms": 1506,
+     "llm_request_ttft_ms": 1256,
+     "tts_ms": 261,
+     "first_word_ms": 1767
     }
    ]
   },
   {
-   "call_id": "5b97b679",
+   "call_id": "dbfb7812",
    "language": "en-IN",
    "stt_model": "flux-general-en",
    "outcome": "third_party",
-   "seconds": 15,
-   "started_at": "2026-12-13 17:34:34.130291+00",
+   "seconds": 12,
+   "started_at": "2026-12-14 01:41:56.736085+00",
    "rows": [
     {
      "turn": 1,
-     "stt_ms": 440,
-     "llm_first_token_ms": 462,
-     "tts_ms": 503,
-     "first_word_ms": 1404
+     "stt_ms": 200,
+     "llm_first_token_ms": 867,
+     "llm_request_ttft_ms": 747,
+     "tts_ms": 291,
+     "first_word_ms": 1359
     }
    ]
   },
   {
-   "call_id": "963c0368",
+   "call_id": "66b5bbba",
    "language": "en-IN",
    "stt_model": "flux-general-en",
-   "outcome": "escalated",
-   "seconds": 60,
-   "started_at": "2026-12-13 17:34:58.400944+00",
+   "outcome": "verification_declined",
+   "seconds": 94,
+   "started_at": "2026-12-14 01:42:16.509922+00",
    "rows": [
     {
      "turn": 1,
-     "stt_ms": 0,
-     "llm_first_token_ms": 482,
-     "tts_ms": 619,
-     "first_word_ms": 1101
+     "stt_ms": 500,
+     "llm_first_token_ms": 524,
+     "llm_request_ttft_ms": 402,
+     "tts_ms": 308,
+     "first_word_ms": 1331
     },
     {
      "turn": 2,
-     "stt_ms": 360,
-     "llm_first_token_ms": 1072,
-     "tts_ms": 276,
-     "first_word_ms": 1708
+     "stt_ms": 0,
+     "llm_first_token_ms": 462,
+     "llm_request_ttft_ms": 338,
+     "tts_ms": 669,
+     "first_word_ms": 1131
     },
     {
      "turn": 3,
-     "stt_ms": 780,
-     "llm_first_token_ms": 475,
-     "tts_ms": 524,
-     "first_word_ms": 1779
+     "stt_ms": 540,
+     "llm_first_token_ms": 660,
+     "llm_request_ttft_ms": 539,
+     "tts_ms": 604,
+     "first_word_ms": 1804
     },
     {
      "turn": 4,
-     "stt_ms": 1180,
-     "llm_first_token_ms": 735,
-     "tts_ms": 523,
-     "first_word_ms": 2437
+     "stt_ms": 780,
+     "llm_first_token_ms": 497,
+     "llm_request_ttft_ms": 377,
+     "tts_ms": 641,
+     "first_word_ms": 1919
+    },
+    {
+     "turn": 5,
+     "stt_ms": 260,
+     "llm_first_token_ms": 792,
+     "llm_request_ttft_ms": 668,
+     "tts_ms": 446,
+     "first_word_ms": 1498
+    },
+    {
+     "turn": 6,
+     "stt_ms": 0,
+     "llm_first_token_ms": 818,
+     "llm_request_ttft_ms": 696,
+     "tts_ms": 524,
+     "first_word_ms": 1342
+    },
+    {
+     "turn": 7,
+     "stt_ms": 600,
+     "llm_first_token_ms": 978,
+     "llm_request_ttft_ms": 821,
+     "tts_ms": 301,
+     "first_word_ms": 1879
     }
    ]
   }

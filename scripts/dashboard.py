@@ -312,6 +312,7 @@ def load_live(url: str) -> dict[str, list[dict[str, Any]]]:
         turns = conn.execute(
             """
             SELECT call_id::text AS call_id, turn_index, stt_ms, llm_ttft_ms AS llm_first_token_ms,
+                   llm_request_ttft_ms,
                    tts_first_audio_ms AS tts_ms,
                    end_to_end_ms AS first_word_ms
             FROM turn_metrics ORDER BY call_id, turn_index LIMIT 50000
@@ -339,9 +340,11 @@ def render_live(url: str) -> None:
     st.subheader("Latency per caller turn (browser calls)")
     st.caption(
         "First word heard: caller stops speaking → agent audio starts. STT: caller stops "
-        "speaking → final transcript. LLM: transcript → first token of the reply. TTS: first "
-        "sentence → first audio. The stages do not add up to the total: speech starts on the "
-        "first whole sentence, not the first token."
+        "speaking → final transcript. LLM first token: final transcript → first word of "
+        "the reply. LLM request to first token: the part of that between sending the reply "
+        "request and its first token. TTS: first word of the reply → first audio, so it includes "
+        "the rest of the first sentence. In each turn STT, LLM first token and TTS add up to the "
+        "first word heard; their medians need not."
     )
     if turns.empty:
         st.info(
@@ -352,6 +355,7 @@ def render_live(url: str) -> None:
         stages = {
             "STT": "stt_ms",
             "LLM first token": "llm_first_token_ms",
+            "LLM request to first token": "llm_request_ttft_ms",
             "TTS": "tts_ms",
             "First word heard": "first_word_ms",
         }

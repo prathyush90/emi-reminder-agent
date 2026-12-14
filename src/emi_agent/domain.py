@@ -223,6 +223,24 @@ class AgentContext(Contract):
     summary_so_far: str | None = None
 
 
+class Ask(StrEnum):
+    """What the call needs to find out next about paying or calling back. The application says
+    which; the model asks it in its own words."""
+
+    PAYMENT_DAY = "payment_day"
+    PAY_BY_DUE_DATE = "pay_by_due_date"
+    PROMISED_DAY = "promised_day"
+    CORRECT_DAY = "correct_day"
+    UNCLEAR_DAY = "unclear_day"
+    PAST_DAY = "past_day"
+    LATER_DAY = "later_day"
+    DAY_WITHOUT_LINK = "day_without_link"
+    CALLBACK = "callback"
+    CALLBACK_TIME = "callback_time"
+    CALLBACK_UNCLEAR = "callback_unclear"
+    CALLBACK_PAST = "callback_past"
+
+
 class Decision(Contract):
     response_text: str = Field(min_length=1, max_length=1200)
     intent: Intent = Intent.UNCLEAR
@@ -275,6 +293,8 @@ class CallSessionState(Contract):
     # The read-back (date or callback time) already repeated once after an unclear answer.
     repeated_readback: date | datetime | str | None = None
     verification_declines: int = Field(default=0, ge=0)
+    # What the agent's last turn asked about paying or calling back, if anything.
+    last_ask: str | None = None
     payment_link_status: PaymentLinkStatus = PaymentLinkStatus.NOT_REQUESTED
     handoff_id: UUID | None = None
     recent_turns: list[Turn] = Field(default_factory=list, max_length=20)
@@ -314,7 +334,10 @@ class TurnMetric(Contract):
     call_id: UUID
     turn_index: int = Field(ge=0)
     stt_ms: float | None = Field(default=None, ge=0)
+    # Final transcript -> first word of the reply.
     llm_ttft_ms: float | None = Field(default=None, ge=0)
+    # Reply request sent -> first token received.
+    llm_request_ttft_ms: float | None = Field(default=None, ge=0)
     llm_total_ms: float | None = Field(default=None, ge=0)
     tool_ms: float | None = Field(default=None, ge=0)
     tts_first_audio_ms: float | None = Field(default=None, ge=0)

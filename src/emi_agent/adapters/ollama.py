@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from collections.abc import Awaitable, Callable
 from datetime import date, datetime
@@ -15,11 +16,12 @@ import httpx
 from pydantic import ValidationError
 
 from ..application.spoken_numbers import hindi_number_words_to_digits
-from ..domain import AgentContext, CallPhase, Decision, Intent, Understanding
+from ..domain import AgentContext, Ask, CallPhase, Decision, Intent, Understanding
 from ..ports import InvalidModelOutput
 from .ollama_prompts import (
     ANSWER_SCHEMA,
     ANSWER_SYSTEM,
+    ASK_HAS_NO_PLACE,
     CONFIRMING_REMINDER,
     CONFIRMING_SCHEMA,
     GOODBYE_SCHEMA,
@@ -28,10 +30,15 @@ from .ollama_prompts import (
     INTERPRET_OPENING_SCHEMA,
     INTERPRET_SCHEMA,
     INTERPRET_SYSTEM,
+    REFUSAL_SCHEMA,
+    REFUSAL_SYSTEM,
     REPLY_REMINDER,
     REPLY_SCHEMA,
     SPEAKER_SCHEMA,
     SPEAKER_SYSTEM,
+    ask_reminder,
+    ask_schema,
+    ask_system,
     confirming_reply_system,
     disclosure_reply_system,
     for_verified_caller,
@@ -40,7 +47,10 @@ from .ollama_prompts import (
     verifying_reply_system,
 )
 
-PROMPT_VERSION = "emi-agent-prompt-v17"
+PROMPT_VERSION = "emi-agent-prompt-v19"
+# Room for the longest prompt plus its answer. If a call outgrows it, Ollama drops half of what
+# it has read, and every later turn reads the whole prompt again (about 2 s).
+CONTEXT_TOKENS = 8192
 logger = logging.getLogger(__name__)
 
 
@@ -158,6 +168,16 @@ REPLY_TEMPERATURE = 0.4
 _NOT_ACTED_ON = frozenset({Intent.OTHER, Intent.AFFIRM, Intent.DECLINE, Intent.UNCLEAR})
 
 
+def _last_question(context: AgentContext) -> str | None:
+    """The last question the agent asked, so the next one is worded differently."""
+    for turn in reversed(context.recent_turns):
+        if turn.role == "agent":
+            sentences = re.findall(r"[^.!?।]+[.!?।]+", turn.text)
+            asked = [s.strip() for s in sentences if s.strip().endswith("?")]
+            return asked[-1] if asked else None
+    return None
+
+
 def _agent_said(context: AgentContext) -> str | None:
     """Our last line, with the question still open after it: a "yes" two turns after the
     read-back was judged against the "Alright." in between."""
@@ -195,6 +215,8 @@ class OllamaAdapter:
         self.last_metrics: dict[str, float | int | None] = {}
         # perf_counter() when the first word of a reply arrived; the caller clears it per turn.
         self.reply_first_token_at: float | None = None
+        # Reply request sent -> its first token back: the model server's share of that wait.
+        self.reply_request_ttft_ms: float | None = None
         self.metrics_history: list[dict[str, float | int | None]] = []
         self.calls = 0
 
@@ -202,14 +224,29 @@ class OllamaAdapter:
         return await self._decide(context)
 
     async def warm_up(self) -> None:
-        """Load the model into GPU memory before the first caller turn needs it: a cold load
-        took about 6 s on the first reply. A request with no prompt only loads the model."""
+        """Load the model and read the long understanding instructions before the first caller
+        turn needs them. Ollama keeps what it has read, so that turn only reads its own words.
+        The context size must match the real requests, or Ollama loads the model again."""
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(120.0)) as client:
-                await client.post(
-                    f"{self.base_url}/api/generate",
-                    json={"model": self.model, "keep_alive": self.keep_alive},
+                response = await client.post(
+                    f"{self.base_url}/api/chat",
+                    json={
+                        "model": self.model,
+                        "stream": False,
+                        "keep_alive": self.keep_alive,
+                        "options": {
+                            "temperature": 0,
+                            "num_ctx": CONTEXT_TOKENS,
+                            "num_predict": 1,
+                        },
+                        "messages": [
+                            {"role": "system", "content": INTERPRET_SYSTEM},
+                            {"role": "user", "content": "{}"},
+                        ],
+                    },
                 )
+                response.raise_for_status()
         except httpx.HTTPError as exc:
             logger.warning("llm_warm_up_failed error=%s", type(exc).__name__)
 
@@ -230,6 +267,8 @@ class OllamaAdapter:
             return await self._checked_answer(context, understanding)
         if understanding.says_goodbye and understanding.intent not in _NOT_ACTED_ON:
             return await self._checked_goodbye(context, understanding)
+        if understanding.intent == Intent.DECLINE and not context.verified:
+            return await self._checked_refusal(context, understanding)
         if context.phase == CallPhase.VERIFYING and understanding.intent in {
             Intent.WRONG_NUMBER,
             Intent.THIRD_PARTY,
@@ -331,6 +370,36 @@ class OllamaAdapter:
             }
         )
 
+    async def _checked_refusal(
+        self, context: AgentContext, understanding: Understanding
+    ) -> Understanding:
+        """Refusals before the identity check are counted and end the call, so one is read once
+        more, on its own. A wary question is a question, and digits that were labelled a
+        refusal ("It's four eight two one", after several doubts) are still checked."""
+        if context.phase == CallPhase.OPENING:
+            asked = f"whether they are {context.contact_name or 'the account holder'}"
+        elif context.verification_method == "dob":
+            asked = "their date of birth"
+        else:
+            asked = "the last four digits of their account number"
+        raw, metrics = await self._request(
+            {"asked_for": asked, "caller_said": context.current_transcript},
+            REFUSAL_SCHEMA,
+            system_prompt=REFUSAL_SYSTEM,
+            num_predict=60,
+        )
+        metrics["step"] = "interpret"
+        self.metrics_history.append(metrics)
+        try:
+            does = json.loads(raw)["does"]
+        except (KeyError, ValueError, TypeError) as exc:
+            raise InvalidModelOutput("Ollama returned an invalid refusal check") from exc
+        if does == "refuses":
+            return understanding
+        if does == "gives_it" and context.phase == CallPhase.VERIFYING:
+            return understanding.model_copy(update={"intent": Intent.VERIFIER})
+        return understanding.model_copy(update={"intent": Intent.QUESTION, "verifier_value": None})
+
     async def _interpret(self, context: AgentContext, payload: dict[str, Any]) -> Understanding:
         if context.awaiting_answer:
             schema = INTERPRET_ANSWER_SCHEMA
@@ -407,6 +476,33 @@ class OllamaAdapter:
         if numerals != caller:
             payload["caller_said_numerals"] = numerals
         return payload
+
+    async def ask(
+        self, context: AgentContext, what: Ask, *, just_said: str, day: str | None = None
+    ) -> str:
+        payload = {
+            "language": context.language.value,
+            "you_asked_before": _last_question(context),
+            "caller_said": context.current_transcript,
+            "you_just_said": just_said,
+            "what_to_write": ask_reminder(what, day),
+        }
+        raw, metrics = await self._request(
+            payload,
+            ask_schema(what),
+            system_prompt=ask_system(context.contact_name or "the caller", what, day),
+            num_predict=120,
+            temperature=REPLY_TEMPERATURE,
+        )
+        metrics["step"] = "ask"
+        self.metrics_history.append(metrics)
+        try:
+            data = json.loads(raw)
+            if any(data.get(key) for key in ASK_HAS_NO_PLACE):
+                return ""
+            return str(data["response_text"]).strip()
+        except (KeyError, ValueError, TypeError) as exc:
+            raise InvalidModelOutput("Ollama returned an invalid question") from exc
 
     async def decide_streaming(
         self,
@@ -501,8 +597,8 @@ class OllamaAdapter:
         payload["how_to_reply"] = REPLY_REMINDER[context.verified]
         return payload
 
-    @staticmethod
     async def _consume(
+        self,
         response: httpx.Response,
         chunks: list[str],
         on_content_chunk: Callable[[str], Awaitable[None]] | None,
@@ -514,7 +610,10 @@ class OllamaAdapter:
             item = json.loads(line)
             content = item.get("message", {}).get("content", "")
             if content:
-                holder.setdefault("first_chunk", time.perf_counter())
+                first = holder.setdefault("first_chunk", time.perf_counter())
+                # Only replies are streamed to a callback.
+                if on_content_chunk is not None and self.reply_request_ttft_ms is None:
+                    self.reply_request_ttft_ms = (first - holder["sent"]) * 1000
                 chunks.append(content)
                 if on_content_chunk is not None:
                     await on_content_chunk(content)
@@ -538,7 +637,7 @@ class OllamaAdapter:
             "keep_alive": self.keep_alive,
             "options": {
                 "temperature": self.temperature if temperature is None else temperature,
-                "num_ctx": 4096,
+                "num_ctx": CONTEXT_TOKENS,
                 "num_predict": num_predict,
             },
             "messages": [
@@ -555,6 +654,7 @@ class OllamaAdapter:
         timeout = httpx.Timeout(self.timeout_seconds)
         async with httpx.AsyncClient(timeout=timeout) as client:
             for attempt in (1, 2):
+                final_holder["sent"] = time.perf_counter()
                 async with client.stream(
                     "POST", f"{self.base_url}/api/chat", json=request_data
                 ) as response:

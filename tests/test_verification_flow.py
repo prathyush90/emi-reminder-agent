@@ -190,13 +190,12 @@ async def test_disclosure_reply_must_state_stored_amount_and_due_date(
     await agent.handle_text("Yes.")
     reply = await agent.handle_text("four eight two one")
     if expect_model_text:
-        # Spoken as written; the app asks the payment question itself.
+        # Spoken as written; then the model asks about the payment.
         assert reply.response_text == (
-            "Thanks for verifying. Your EMI of ₹4,250 was due on 5 December 2026. "
-            "When do you think you'll be able to make this payment?"
+            "Thanks for verifying. Your EMI of ₹4,250 was due on 5 December 2026. [payment_day]?"
         )
     else:
-        assert reply.response_text == agent._verified_reminder()
+        assert reply.response_text == f"{agent._verified_reminder()} [payment_day]?"
 
 
 async def test_disclosure_does_not_reintroduce_the_agent(tmp_path):
@@ -225,7 +224,7 @@ async def test_disclosure_does_not_reintroduce_the_agent(tmp_path):
     assert "₹4,250" in reply.response_text and "5 December 2026" in reply.response_text
     # Overdue: not "by the due date", which has passed.
     assert "by the due date" not in reply.response_text
-    assert reply.response_text.endswith("When do you think you'll be able to make this payment?")
+    assert reply.response_text.endswith("[payment_day]?")
 
 
 async def test_upcoming_emi_is_described_as_due_not_overdue(tmp_path):
@@ -241,7 +240,7 @@ async def test_upcoming_emi_is_described_as_due_not_overdue(tmp_path):
     await agent.handle_text("Yes.")
     reply = await agent.handle_text("three nine one seven")
     assert "is due on 20 December 2026" in reply.response_text  # the checked template
-    assert reply.response_text.endswith("Will you be able to pay it by then?")
+    assert reply.response_text.endswith("[pay_by_due_date]?")
 
 
 def _context(**overrides) -> AgentContext:

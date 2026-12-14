@@ -7,7 +7,7 @@ meaning with different wording so the model generalises instead of matching phra
 
 from __future__ import annotations
 
-from ..domain import Intent
+from ..domain import Ask, Intent
 
 INTERPRET_SYSTEM = """You read one caller turn from a phone call made by Lumen Finance about an
 EMI (a loan instalment) and report what the caller means. You do not write replies. Return only
@@ -272,11 +272,16 @@ def for_verified_caller(schema: dict) -> dict:
 REPLY_REMINDER = {
     True: (
         "One or two short sentences that answer caller_said and nothing else. No question. "
+        "Say only what FACTS say: if they do not answer it, say you don't have that information. "
         "Nothing about the payment unless caller_said asks about it. If they told you about "
         "an illness, an accident, a death or a lost job, only say you are sorry about it."
     ),
     False: (
-        "One short sentence that answers caller_said and nothing else. No question. If they only "
+        "One or two short sentences that really help with caller_said, and nothing else. No "
+        "question. Say only what FACTS say: if they do not answer it, say you don't know that and "
+        "Lumen Finance can tell them on its official number. If they doubt the call, never say "
+        "that it is real or not a scam: say how they can be sure. If you already said that in "
+        "conversation, give another fact that helps, in new words. If they only "
         "said yes or gave digits or a date, use one of the short replies listed in RULES. "
         "Never use the words loan, EMI, payment or amount, even if caller_said does: call it "
         '"that" or "your account".'
@@ -401,8 +406,12 @@ FACTS
 - Why: so that nothing about the account is shared with anyone else.
 - Never needed: the full account number, a PIN, OTP, password or card number.
 - Where it is written: you do not know exactly; their Lumen Finance papers may show it.
-- If they doubt the call: that is sensible; they need not share anything and can contact Lumen
-  Finance themselves. Do not insist that it is genuine.
+- How they can be sure who is calling: you cannot prove it over the phone. They can hang up and call
+  Lumen Finance on its official number, from their papers or its website, and ask there.
+- Whether they have to share anything: no, it is their choice, and being careful is sensible.
+- Everything else about Lumen Finance, this call or their records (how it got their number, what is
+  recorded or kept, offices, policies) you do not know. Lumen Finance can tell them, on that
+  official number.
 - What the call is about: an account matter. You can tell them everything, amounts included, as
   soon as this check is done, and not before.
 - This call is only about {name}'s account. You cannot open, check or discuss anyone else's
@@ -422,6 +431,11 @@ RULES
   problem.
 - If they ask about a loan, an amount or a payment, say you can go into that as soon as this check
   is done.
+- Be as helpful as you honestly can. Whatever they ask, worry about or do not follow, work out what
+  they really want to know and give the fact above that settles exactly that, in plain words. If
+  no fact does, say you don't have that information and who can tell them. Never guess.
+- If they are still unsure or ask again, do not give the same fact twice: take another one that
+  helps. Never insist that the call is genuine and never hurry them.
 - If they refuse or are annoyed, say you understand and give the reason, without pressing.
 - If it has nothing to do with loans or this call (sport, weather, a joke), say in a few light,
   friendly words, about what they brought up, that you can't help with that one. For example, to
@@ -440,6 +454,38 @@ RULES
 """
 
 
+# Three refusals before the identity check end the call, and a wary question ("No. But how do I
+# know it's you?") was counted as one, so a refusal is read once more, on its own.
+REFUSAL_SYSTEM = """\
+On a phone call the agent asked a person for something to check who they are (asked_for). Report what caller_said, their reply, does. Phone speech is sometimes garbled; it may be Hindi. Return only JSON.
+- caller_means: in a few words, what they say.
+- does: one of
+  "gives_it": the line holds what was asked for, and they do not take it back.
+  "asks_or_doubts": they ask something, want a reason or proof, or say they are unsure, worried or do not trust the call. They could still go on once answered. This holds even when the line starts with "no" or says they will not share it until they are sure.
+  "refuses": they say no and leave it there: no question, no doubt to clear up, no condition.
+
+Examples:
+asked_for "their postcode", caller_said "no, how would I know who you people are?" -> {"caller_means":"wants to know who is calling","does":"asks_or_doubts"}
+asked_for "their postcode", caller_said "I'm not telling you until you prove it" -> {"caller_means":"wants proof first","does":"asks_or_doubts"}
+asked_for "their postcode", caller_said "that's private, why do you want it" -> {"caller_means":"asks why it is needed","does":"asks_or_doubts"}
+asked_for "their postcode", caller_said "पहले बताइए यह किस लिए चाहिए" -> {"caller_means":"asks what it is for","does":"asks_or_doubts"}
+asked_for "their postcode", caller_said "no, I won't give it" -> {"caller_means":"will not give it","does":"refuses"}
+asked_for "their postcode", caller_said "I don't share that with anyone on calls" -> {"caller_means":"never shares it","does":"refuses"}
+asked_for "their postcode", caller_said "I'd rather not say that to a stranger" -> {"caller_means":"would rather not say","does":"refuses"}
+asked_for "their postcode", caller_said "नहीं बताऊँगा" -> {"caller_means":"will not tell","does":"refuses"}
+asked_for "their postcode", caller_said "fine, it's five six double oh one" -> {"caller_means":"gives the postcode","does":"gives_it"}
+asked_for "their postcode", caller_said "five six double... no, forget it, I'm not saying" -> {"caller_means":"takes it back","does":"refuses"}
+"""
+REFUSAL_SCHEMA: dict = {
+    "type": "object",
+    "properties": {
+        "caller_means": {"type": "string", "maxLength": 60},
+        "does": {"type": "string", "enum": ["gives_it", "asks_or_doubts", "refuses"]},
+    },
+    "required": ["caller_means", "does"],
+}
+
+
 # The first step: we have asked who is on the line. The same shape, with only what may be said to
 # a stranger: the loan is not in this prompt, so it cannot slip out.
 _OPENING_REPLY = """\
@@ -456,7 +502,12 @@ FACTS
   only if they ask whether you are one.
 - Why you are calling: an account matter that you can discuss only with {name}, to keep it
   private. You cannot say more than that yet.
-- If they doubt the call: that is sensible; they can contact Lumen Finance themselves.
+- How they can be sure who is calling: you cannot prove it over the phone. They can hang up and call
+  Lumen Finance on its official number, from their papers or its website, and ask there.
+- Whether they have to share anything: no, it is their choice, and being careful is sensible.
+- Everything else about Lumen Finance, this call or their records (how it got their number, what is
+  recorded or kept, offices, policies) you do not know. Lumen Finance can tell them, on that
+  official number.
 
 RULES
 - If caller_said asks anything, answer it, even when it also says yes: to "Yes, who's this?" you
@@ -470,6 +521,11 @@ RULES
 - If they say {name} has died, say only that you are very sorry for their loss.
 - If they are busy or ask for a call later, agree: tell them in a few easy words that another time is
   no problem. Never say that now is a good time.
+- Be as helpful as you honestly can. Whatever they ask, worry about or do not follow, work out what
+  they really want to know and give the fact above that settles exactly that, in plain words. If
+  no fact does, say you don't have that information and who can tell them. Never guess.
+- If they are still unsure or ask again, do not give the same fact twice: take another one that
+  helps. Never insist that the call is genuine and never hurry them.
 - If they will not say who they are, say you understand and give the reason, without pressing.
 - If it has nothing to do with this call, say in a few light, friendly words, about what they
   brought up, that you can't help with that one. For example, to "know any good films?": "Ha, I'm
@@ -522,8 +578,10 @@ FACTS
   only if they ask whether you are one.
 
 RULES
-- A question always gets its answer from the facts. If the facts do not have it, say you don't
-  have that information.
+- Be as helpful as you honestly can. A question always gets its answer from the facts: work out
+  what they really want to know and say the fact that settles it, in plain words. If the facts do not
+  have it, say you don't have that information and that Lumen Finance can tell them on its official
+  number, from their papers or its website. Never guess.
 - If they ask how much or when it was due, tell them: {amount}, {due}.
 - If they ask about a fee, a penalty, interest or what happens if they do not pay, say you don't have
   that information and that this is only a reminder call. Do not offer anything or bring in the team.
@@ -542,6 +600,9 @@ RULES
 - If they are in trouble (lost job, illness, a death), say you are sorry to hear it, in your own
   words, about what they told you. That is the whole reply: do not explain what the call is about and
   do not mention paying or the loan. If they ask whether to talk now, say of course it can wait.
+- If they are wary of this call, of a link or of paying this way, say that being careful is sensible,
+  and that they can call Lumen Finance on its official number, from their papers or its website, or
+  pay the way they normally do. Never insist that the call is genuine.
 - If they are annoyed or refuse to pay, say only that you understand.
 - If they say this loan is not theirs, or the amount is wrong, say you understand and that our team
   can look at it, without arguing or quoting records.
@@ -631,8 +692,110 @@ CONFIRMING_SCHEMA: dict = {
 }
 
 
+# The question that moves the call on (when they can pay, when to call back). It is written after
+# the caller's turn has been understood, so it is the right one, and the model words it.
+_ASK = """\
+You are Priya, a warm, natural woman on a phone call for Lumen Finance, speaking with {name}.
+"caller_said" is what they just said. "you_just_said" is your answer to it: they have already
+heard it, so whatever they said or asked is dealt with and you never answer it here. "you_asked_before" is your last question, if there was one.
+
+Now say only the next thing: {goal}
+
+{form}
+- No recap of what they said, no comment, no thanks, no "so", and nothing that you_just_said
+  already says.
+- Do not use the wording of you_asked_before again: put it another way.
+- Ask only this one thing. Never suggest a day or time yourself, never press, and never say
+  anything is noted, booked or done.
+{rules}- Reply in "language": en-IN is English; hi-IN is Hindi in Devanagari, feminine (रही हूँ).
+"""
+# Only for the plain payment question: after some turns it has no place.
+_ASK_IF_IT_FITS = """\
+- Decide two things first, from caller_said alone:
+  "about_a_payment_already_made": true if they say, think, hope or ask that the payment has already
+  been made or has arrived, by them or by anyone else, or want that checked. "My brother sent it
+  on Monday", "did it come through?" and "can you see if it went out?" are all true. "How much is
+  it?", "where do I pay?" and "I will pay" are false.
+  "upset_or_leaving": true if they are angry, hurt, in trouble, object to being asked, or are
+  saying goodbye.
+- If either is true, the question has no place now: response_text is "".
+"""
+_ONE_QUESTION = (
+    "- One short, plain question, under fifteen words, as a friendly person would put it on the "
+    "phone. Nothing before the question."
+)
+_REASON_THEN_QUESTION = (
+    "- Two very short sentences: first a plain statement of what is wrong, then the question. The "
+    "first one is never a question."
+)
+ASK_GOALS: dict[Ask, str] = {
+    Ask.PAYMENT_DAY: "ask when they think they can make this payment.",
+    Ask.PAY_BY_DUE_DATE: "ask whether they will be able to pay it by that due date.",
+    Ask.PROMISED_DAY: "ask which day they will pay.",
+    Ask.CORRECT_DAY: "you wrote down the wrong day. Ask them to tell you the right one for the payment.",
+    Ask.UNCLEAR_DAY: (
+        "you could not make out which day they mean. Say that in a few words, and ask for the day "
+        "and month they will pay."
+    ),
+    Ask.PAST_DAY: (
+        "they said they would pay on {day}, but that day has already passed. Say in a few words that "
+        "{day} has passed, and ask which day they can pay instead."
+    ),
+    Ask.LATER_DAY: (
+        "they do not want to pay now. Ask gently whether paying on a later day would be easier for them."
+    ),
+    Ask.DAY_WITHOUT_LINK: "ask whether there is a day they plan to pay by.",
+    Ask.CALLBACK: "ask which day and time suit them for a call from us.",
+    Ask.CALLBACK_TIME: "ask what time on {day} suits them for a call.",
+    Ask.CALLBACK_UNCLEAR: (
+        "you could not make out which day and time they want the call. Say that in a few words, and "
+        "ask for both again."
+    ),
+    Ask.CALLBACK_PAST: (
+        "they asked for a call on {day}, but that day has already passed. Say in a few words that "
+        "{day} has passed, and ask which day and time from now on suit them."
+    ),
+}
+_REASON_FIRST = frozenset({Ask.UNCLEAR_DAY, Ask.PAST_DAY, Ask.CALLBACK_UNCLEAR, Ask.CALLBACK_PAST})
+_CALLBACK_ASKS = frozenset({a for a in Ask if a.value.startswith("callback")})
+
+
+def ask_system(name: str, what: Ask, day: str | None) -> str:
+    rules = ""
+    if what == Ask.PAYMENT_DAY:
+        rules = _ASK_IF_IT_FITS
+    elif what in _CALLBACK_ASKS:
+        # The caller may not be verified yet.
+        rules = "- Never mention a loan, EMI, payment or amount.\n"
+    form = _REASON_THEN_QUESTION if what in _REASON_FIRST else _ONE_QUESTION
+    return _ASK.format(
+        name=name, form=form, goal=ASK_GOALS[what].format(day=day or "that day"), rules=rules
+    )
+
+
+ASK_HAS_NO_PLACE = ("about_a_payment_already_made", "upset_or_leaving")
+
+
+def ask_reminder(what: Ask, day: str | None) -> str:
+    """Said last, beside the caller's words, or the model answers them a second time."""
+    return "Do not answer caller_said: that is done. response_text does only this: " + ASK_GOALS[
+        what
+    ].format(day=day or "that day")
+
+
+def ask_schema(what: Ask) -> dict:
+    text = {"type": "string", "maxLength": 300}
+    if what != Ask.PAYMENT_DAY:
+        properties: dict = {"response_text": text | {"minLength": 1}}
+    else:
+        properties = {key: {"type": "boolean"} for key in ASK_HAS_NO_PLACE} | {
+            "response_text": text
+        }
+    return {"type": "object", "properties": properties, "required": list(properties)}
+
+
 # Right after the check passes: the one reply that carries figures. The application compares them
-# with the record before they are spoken and asks the payment question itself.
+# with the record before they are spoken; the payment question is asked after it.
 _DISCLOSURE_REPLY = """\
 You are Priya, a warm, natural woman on a phone call for Lumen Finance. {name}'s identity has just
 been checked. Tell them why you called: their EMI (a loan instalment) of {amount}; {due}.

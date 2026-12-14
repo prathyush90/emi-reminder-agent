@@ -337,6 +337,7 @@ def test_each_answered_turn_reports_one_latency_row(monkeypatch, tmp_path):
     assert rows[0]["turn"] == 1
     assert rows[0]["tts_ms"] >= 0
     assert rows[0]["llm_first_token_ms"] is None  # the fake model has no token clock
+    assert rows[0]["llm_request_ttft_ms"] is None
     # The scripted STT gives no audio window, so STT and first-word times are unknown, not guessed.
     assert rows[0]["stt_ms"] is None and rows[0]["first_word_ms"] is None
 

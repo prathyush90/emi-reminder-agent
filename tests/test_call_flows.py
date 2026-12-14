@@ -24,6 +24,7 @@ from emi_agent.application.spoken_numbers import says_fewer_than_four_digits
 from emi_agent.application.text_agent import NOT_HEARD_MARKER, TextCallAgent
 from emi_agent.domain import (
     AgentContext,
+    Ask,
     BorrowerRecord,
     CallOutcome,
     CallPhase,
@@ -157,8 +158,7 @@ async def test_busy_caller_without_a_time_is_not_pressed(tmp_path):
     agent = await _agent(llm, tmp_path)
     await agent.handle_text("Yes, this is Asha.")
     ask = await agent.handle_text("I'm very busy right now, you're wasting my time.")
-    assert ask.response_text.endswith("When would be a good time to call you back?")
-    assert "AM or PM" not in ask.response_text
+    assert llm.asked[-1][0] == Ask.CALLBACK and ask.response_text.endswith("[callback]?")
     assert "last four digits" not in ask.response_text  # not pressed for the verifier
     assert ask.response_text.startswith("I understand you're busy.")
     done = await agent.handle_text("Can you not understand? I'm busy.")
@@ -184,7 +184,7 @@ async def test_callback_day_given_to_an_open_question_is_kept(tmp_path):
     reply = await agent.handle_text("Maybe tomorrow. Call me back tomorrow.")
     assert not llm.interpret_contexts[-1].awaiting_answer
     assert not reply.closed
-    assert reply.response_text.startswith("Sure. What time on 13 December 2026 suits you?")
+    assert reply.response_text == "Sure. [callback_time 13 December 2026]?"
 
 
 _INTRO = "Thank you, Asha. I'm Priya from Lumen Finance, calling about an account matter."
@@ -299,11 +299,12 @@ async def test_callers_explicit_date_wins_over_model_arithmetic(tmp_path):
 
 
 async def test_past_promise_date_is_rejected(tmp_path):
-    agent, _ = await _verified_agent(
+    agent, llm = await _verified_agent(
         tmp_path, _turn("Okay.", Intent.PROMISE_TO_PAY, promise_date=date(2026, 12, 1))
     )
     reply = await agent.handle_text("I'll pay it then.")  # no explicit date: the model's
-    assert "already passed" in reply.response_text
+    assert llm.asked[-1] == (Ask.PAST_DAY, "Okay.", "1 December 2026")
+    assert "[past_day" in reply.response_text
     assert agent.state.pending_date_candidate is None
 
 
@@ -317,9 +318,9 @@ async def test_yes_without_a_date_asks_for_the_date_and_never_loops(tmp_path):
         _turn("Okay.", Intent.AFFIRM),
     )
     first = await agent.handle_text("I'll pay.")
-    assert "What date" in first.response_text
+    assert "[promised_day]" in first.response_text
     second = await agent.handle_text("Yes.")
-    assert not second.closed and "What date" in second.response_text
+    assert not second.closed and "[promised_day]" in second.response_text
     third = await agent.handle_text("Yes.")
     assert not third.closed  # asked once more
     fourth = await agent.handle_text("Yes.")
@@ -933,7 +934,7 @@ async def _asked_for_a_callback(tmp_path, *turns):
 )
 async def test_a_callback_day_that_has_passed_is_said_to_have_passed(tmp_path, said):
     _, reply = await _asked_for_a_callback(tmp_path, said)
-    assert "1 December 2026 has already passed" in reply.response_text
+    assert "[callback_past 1 December 2026]" in reply.response_text
 
 
 async def test_a_callback_time_in_words_is_not_asked_for_again(tmp_path):

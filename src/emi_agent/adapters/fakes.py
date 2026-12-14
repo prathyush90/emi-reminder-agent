@@ -10,6 +10,7 @@ from uuid import UUID
 from ..application.policy import classify_yes_no
 from ..domain import (
     AgentContext,
+    Ask,
     BorrowerRecord,
     CallEvent,
     CallPhase,
@@ -59,6 +60,7 @@ class FakeLLMAdapter:
         answers: Sequence[str] = (),
         automated_questions: Sequence[int] = (),
         speakers: Sequence[str] = (),
+        questions: Sequence[str] = (),
     ) -> None:
         self._decisions = list(decisions)
         # Scripted yes/no answers, used in order on turns that wait for one.
@@ -67,6 +69,9 @@ class FakeLLMAdapter:
         self._automated_questions = set(automated_questions)
         # Scripted "who is speaking" readings, used in order on opening turns.
         self._speakers = list(speakers)
+        # Scripted questions about paying or a callback; without them a marker names the topic.
+        self._questions = list(questions)
+        self.asked: list[tuple[Ask, str, str | None]] = []
         self._interpreted: Decision | None = None
         self.calls = 0
         self.interpret_calls = 0
@@ -134,6 +139,14 @@ class FakeLLMAdapter:
         if interpreted is not None and not context.tell_account_facts:
             return interpreted
         return self._next()
+
+    async def ask(
+        self, context: AgentContext, what: Ask, *, just_said: str, day: str | None = None
+    ) -> str:
+        self.asked.append((what, just_said, day))
+        if self._questions:
+            return self._questions.pop(0)
+        return f"[{what.value}{f' {day}' if day else ''}]?"
 
     async def decide_streaming(
         self,

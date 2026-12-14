@@ -53,7 +53,7 @@ function turnLatency(msg) {
   node.innerHTML = `<strong></strong><span></span>`;
   node.querySelector("strong").textContent = `Turn ${msg.turn} · first word after ${fmt(msg.first_word_ms)}`;
   node.querySelector("span").textContent =
-    `STT ${fmt(msg.stt_ms)} · LLM first token ${fmt(msg.llm_first_token_ms)} · TTS first audio ${fmt(msg.tts_ms)}`;
+    `STT ${fmt(msg.stt_ms)} · LLM first token ${fmt(msg.llm_first_token_ms)} (request → first token ${fmt(msg.llm_request_ttft_ms)}) · TTS first audio ${fmt(msg.tts_ms)}`;
   metricsNode.prepend(node);
   if (msg.first_word_ms != null) firstWord.push(msg.first_word_ms);
   if (firstWord.length) {

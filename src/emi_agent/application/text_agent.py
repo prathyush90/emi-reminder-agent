@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 from ..domain import (
     AgentContext,
     AgentReply,
+    Ask,
     BorrowerRecord,
     CallEvent,
     CallOutcome,
@@ -327,8 +328,7 @@ class TextCallAgent:
         self._pending_understanding: tuple[str, asyncio.Task[Understanding]] | None = None
         self._turn_lead_in = ""  # what the lead-in said this turn (spoken)
         self._lead_in: str | None = None  # lead-in text not yet part of a recorded reply
-        self._turn_line: str | None = None
-        self._previous_turn_line: str | None = None
+        self._previous_ask: str | None = None  # what the last turn asked about, if anything
 
     @property
     def call_date(self) -> date:
@@ -900,7 +900,11 @@ class TextCallAgent:
             # else. Digits the caller took back ("4821... no, scratch that") are not used, and
             # any other number ("I paid 4250") stays the model's to judge.
             groups = set(spoken_four_digit_groups(text))
-            if len(groups) == 1 and verify_borrower_value(self.state.borrower, next(iter(groups))):
+            # Read as digits given but not copied out: they count, right or wrong.
+            given = understanding.intent == Intent.VERIFIER
+            if len(groups) == 1 and (
+                given or verify_borrower_value(self.state.borrower, next(iter(groups)))
+            ):
                 understanding = understanding.model_copy(
                     update={"verifier_value": groups.pop(), "intent": Intent.VERIFIER}
                 )
@@ -957,7 +961,7 @@ class TextCallAgent:
                     "refusal_noted",
                     EndReason.AGENT_CLOSED,
                 )
-            return await self._say(self._line("refusal_offer"), on_response_chunk)
+            return await self._model_asks(Ask.LATER_DAY, on_response_chunk)
         closing = _VERIFIED_CLOSINGS.get(intent)
         if closing is not None:
             outcome, line_key, end_reason, escalation_reason = closing
@@ -970,7 +974,8 @@ class TextCallAgent:
                 escalate=escalation_reason is not None,
             )
 
-        # Questions, small talk, acknowledgements: the model answers and steers back.
+        # Questions, small talk, acknowledgements: the model has answered; it also decides
+        # whether asking about the payment fits now, and how.
         if intent not in {Intent.QUESTION, Intent.LANGUAGE_REQUEST}:
             self.state.unrecognized_turns += 1
             if self.state.unrecognized_turns >= 3:
@@ -979,7 +984,7 @@ class TextCallAgent:
                 return await self._finish(
                     CallOutcome.INFORMATION_UNCLEAR, line, EndReason.AGENT_CLOSED
                 )
-        return await self._ask(self._line("ask_payment_plan"), on_response_chunk)
+        return await self._model_asks(Ask.PAYMENT_DAY, on_response_chunk)
 
     async def _answer_pending(
         self,
@@ -1078,9 +1083,11 @@ class TextCallAgent:
         self.state.pending_date_candidate = None
         parsed = self._promise_candidate(text, understanding)
         if parsed.status == "past":
-            return await self._say_line("past_date_clarify", on_response_chunk)
+            return await self._model_asks(
+                Ask.PAST_DAY, on_response_chunk, day=parsed.value, bounded=True
+            )
         if parsed.status in {"ambiguous", "invalid"}:
-            return await self._say_line("ambiguous_date_clarify", on_response_chunk)
+            return await self._model_asks(Ask.UNCLEAR_DAY, on_response_chunk, bounded=True)
         if parsed.status == "found" and parsed.value == self.call_date:
             # Paying today is best done during the call: offer a link first.
             self.state.awaiting_confirmation = "payment_link_consent"
@@ -1091,7 +1098,7 @@ class TextCallAgent:
             self.state.pending_date_candidate = candidate
             self._set_provisional_fact("promise_date_candidate", candidate)
             return await self._ask(self._confirm_promise_date(candidate), on_response_chunk)
-        return await self._ask(self._line("ask_promise_date"), on_response_chunk)
+        return await self._model_asks(Ask.PROMISED_DAY, on_response_chunk)
 
     async def _answer_promise_readback(
         self,
@@ -1115,7 +1122,7 @@ class TextCallAgent:
             return await self._say(self._confirm_promise_date(new_date), on_response_chunk)
         if intent == Intent.AFFIRM or (intent == Intent.PROMISE_TO_PAY and new_date == candidate):
             if candidate is None:
-                return await self._say_line("ask_promise_date", on_response_chunk)
+                return await self._model_asks(Ask.PROMISED_DAY, on_response_chunk, bounded=True)
             self.state.promise_date = candidate
             self.state.promise_date_confirmed = True
             self.state.intent = Intent.PROMISE_TO_PAY
@@ -1125,14 +1132,16 @@ class TextCallAgent:
             await self._say(line, on_response_chunk, record=False)
             return await self._finish(CallOutcome.PROMISE_TO_PAY, line, EndReason.AGENT_CLOSED)
         if parsed.status == "past":
-            return await self._say_line("past_date_clarify", on_response_chunk)
+            return await self._model_asks(
+                Ask.PAST_DAY, on_response_chunk, day=parsed.value, bounded=True
+            )
         if parsed.status in {"ambiguous", "invalid"}:
-            return await self._say_line("ambiguous_date_clarify", on_response_chunk)
+            return await self._model_asks(Ask.UNCLEAR_DAY, on_response_chunk, bounded=True)
         if intent == Intent.DECLINE:
             self.state.pending_date_candidate = None
             self.state.facts.pop("promise_date_candidate", None)
-            return await self._say_line("ask_correct_promise_date", on_response_chunk)
-        return await self._say_line("ask_promise_date", on_response_chunk)
+            return await self._model_asks(Ask.CORRECT_DAY, on_response_chunk, bounded=True)
+        return await self._model_asks(Ask.PROMISED_DAY, on_response_chunk, bounded=True)
 
     # ---- callback ------------------------------------------------------------------------
 
@@ -1165,13 +1174,10 @@ class TextCallAgent:
     ) -> AgentReply:
         """The day given cannot be used: say so when it has passed, else ask for both again."""
         if parsed.status == "past" and parsed.date_value is not None:
-            spoken = format_spoken_date(parsed.date_value, self.state.language)
-            if self.state.language == Language.HI_IN:
-                line = f"{spoken} तो निकल चुका है। आगे किस दिन और किस समय कॉल करना ठीक रहेगा?"
-            else:
-                line = f"{spoken} has already passed. Which day and time from now would suit you?"
-            return await self._say(line, on_response_chunk)
-        return await self._say_line("callback_clarify", on_response_chunk)
+            return await self._model_asks(
+                Ask.CALLBACK_PAST, on_response_chunk, day=parsed.date_value
+            )
+        return await self._model_asks(Ask.CALLBACK_UNCLEAR, on_response_chunk, bounded=True)
 
     async def _begin_callback(
         self,
@@ -1193,10 +1199,12 @@ class TextCallAgent:
             return await self._say(self._confirm_callback_time(candidate), on_response_chunk)
         if parsed.status == "missing_time" and parsed.date_value is not None:
             self.state.pending_date_candidate = parsed.date_value
-            return await self._say(self._ask_callback_time(parsed.date_value), on_response_chunk)
+            return await self._model_asks(
+                Ask.CALLBACK_TIME, on_response_chunk, day=parsed.date_value
+            )
         if parsed.status in {"ambiguous", "past", "invalid"}:
             return await self._ask_callback_again(parsed, on_response_chunk)
-        return await self._ask(self._line("ask_callback_datetime"), on_response_chunk)
+        return await self._model_asks(Ask.CALLBACK, on_response_chunk)
 
     async def _answer_callback_readback(
         self,
@@ -1235,7 +1243,7 @@ class TextCallAgent:
             return await self._say(self._confirm_callback_time(new), on_response_chunk)
         if intent == Intent.AFFIRM or said_again:
             if candidate is None:
-                return await self._say_line("ask_callback_datetime", on_response_chunk)
+                return await self._model_asks(Ask.CALLBACK, on_response_chunk, bounded=True)
             self.state.callback_at = candidate
             self._clear_pending()
             self._set_canonical_fact("callback_at", candidate)
@@ -1250,16 +1258,19 @@ class TextCallAgent:
         if parsed.status == "missing_time" and parsed.date_value is not None:
             self.state.pending_date_candidate = parsed.date_value
             self.state.pending_callback_candidate = None
-            return await self._say(self._ask_callback_time(parsed.date_value), on_response_chunk)
+            return await self._model_asks(
+                Ask.CALLBACK_TIME, on_response_chunk, day=parsed.date_value
+            )
         if parsed.status in {"ambiguous", "past", "invalid"}:
             return await self._ask_callback_again(parsed, on_response_chunk)
         if self.state.pending_date_candidate is not None:
             # The day is known, only the time was not caught: ask for that, not for both.
-            line = self._ask_callback_time(self.state.pending_date_candidate)
-            if not self._asked_last_turn(line):
-                return await self._say(line, on_response_chunk)
+            if self._previous_ask != Ask.CALLBACK_TIME:
+                return await self._model_asks(
+                    Ask.CALLBACK_TIME, on_response_chunk, day=self.state.pending_date_candidate
+                )
         self.state.pending_callback_candidate = None
-        if self._asked_last_turn(self._line("ask_callback_datetime")):
+        if self._previous_ask in {Ask.CALLBACK, Ask.CALLBACK_TIME}:
             # Busy and still no time after being asked once: do not press. A callback with
             # no time is recorded and the team picks the time.
             line = self._line("callback_later_close")
@@ -1270,7 +1281,7 @@ class TextCallAgent:
                 EndReason.AGENT_CLOSED,
                 callback_requested=True,
             )
-        return await self._say_line("ask_callback_datetime", on_response_chunk)
+        return await self._model_asks(Ask.CALLBACK, on_response_chunk, bounded=True)
 
     def _asked_last_turn(self, question: str) -> bool:
         previous = self._previous_agent_reply()
@@ -1294,7 +1305,8 @@ class TextCallAgent:
                 self._set_provisional_fact("promise_date_candidate", self.call_date)
                 readback = self._confirm_promise_date(self.call_date)
                 return await self._say(readback, on_response_chunk)
-            return await self._say_line("link_declined", on_response_chunk)
+            line = self._line("link_declined")
+            return await self._model_asks(Ask.DAY_WITHOUT_LINK, on_response_chunk, after=line)
         self.state.pending_date_candidate = None
 
         self._turn_side_effects = True
@@ -1319,7 +1331,8 @@ class TextCallAgent:
         if result is None or not result.succeeded or result.status != PaymentLinkStatus.SENT:
             self.state.payment_link_status = PaymentLinkStatus.FAILED
             self.state.phase = CallPhase.INTENT
-            return await self._say_line("link_failed", on_response_chunk)
+            line = self._line("link_failed")
+            return await self._model_asks(Ask.DAY_WITHOUT_LINK, on_response_chunk, after=line)
         self.state.payment_link_status = PaymentLinkStatus.SENT
         line = self._line("link_sent")
         await self._say(line, on_response_chunk, record=False)
@@ -1480,22 +1493,61 @@ class TextCallAgent:
                 await self._stream(on_response_chunk, line)
         return self._agent_reply(line) if record else None
 
-    async def _say_line(
-        self, key: str, on_response_chunk: Callable[[str], Awaitable[None]] | None
+    async def _model_asks(
+        self,
+        what: Ask,
+        on_response_chunk: Callable[[str], Awaitable[None]] | None,
+        *,
+        day: date | None = None,
+        after: str = "",
+        bounded: bool = False,
     ) -> AgentReply:
-        line = self._line(key)
-        repeated = line in {self._previous_agent_reply(), self._previous_turn_line}
-        self._turn_line = line
-        if repeated:
-            # The caller did not answer the same question twice in a row: bounded, not a loop.
+        """The model asks the caller about paying or calling back, in its own words.
+
+        The application only says what the call needs to find out, once the turn has been
+        understood. `after` is what the application has to report first (no link was sent).
+        With `bounded`, the same thing asked again and again without an answer ends the call.
+        """
+        if bounded and self._previous_ask == what:
             self.state.unrecognized_turns += 1
-            if self.state.unrecognized_turns >= 2:
+            if self.state.unrecognized_turns >= 3:
                 closing = self._line("unclear_close")
                 await self._say(closing, on_response_chunk, record=False)
                 return await self._finish(
                     CallOutcome.INFORMATION_UNCLEAR, closing, EndReason.AGENT_CLOSED
                 )
-        reply = await self._say(line, on_response_chunk)
+        if after:
+            await self._say(after, on_response_chunk, record=False)
+        question = await self._question(what, f"{self._turn_lead_in} {after}".strip(), day)
+        self.state.last_ask = what.value if question else None
+        if question:
+            await self._say(question, on_response_chunk, record=False)
+        elif not self._turn_lead_in and not after:
+            return await self._say_again(on_response_chunk)
+        return self._agent_reply(f"{after} {question}".strip())
+
+    async def _question(self, what: Ask, just_said: str, day: date | None = None) -> str:
+        # The account digits a caller has just given are no part of this.
+        digits_given = self.state.verification == VerificationStatus.PASS and self._secret.search(
+            self._turn_caller_text or ""
+        )
+        context = self._llm_context("" if digits_given else self._turn_caller_text or "")
+        if context.recent_turns and context.recent_turns[-1].role == "borrower":
+            context = context.model_copy(update={"recent_turns": context.recent_turns[:-1]})
+        spoken_day = format_spoken_date(day, self.state.language) if day else None
+        try:
+            return await self._llm.ask(context, what, just_said=just_said, day=spoken_day)
+        except Exception:
+            logger.exception("question_failed call_id=%s ask=%s", self.state.call_id, what.value)
+            return ""
+
+    async def _say_again(
+        self, on_response_chunk: Callable[[str], Awaitable[None]] | None
+    ) -> AgentReply:
+        """The model gave neither a reply nor a question: ask the caller to repeat."""
+        reply = await self._say(
+            f"{self._line('not_caught')} {self._line('say_again')}", on_response_chunk
+        )
         assert reply is not None
         return reply
 
@@ -1505,18 +1557,23 @@ class TextCallAgent:
         """First reply after verification: the model tells the amount and due date in its own
         words. It is the one reply that must carry exact figures, so it is checked against the
         record before it is spoken: used as written, or not at all (then the fixed reminder).
-        The application asks the payment question."""
+        Then the model asks about the payment."""
         text = self._verified_reminder()
         try:
             context = self._llm_context("").model_copy(update={"tell_account_facts": True})
             told = (await self._llm.decide(context)).response_text.strip()
             if self._fit_to_disclose(told):
-                text = f"{told} {self._payment_question()}"
+                text = told
         except Exception:
             logger.exception("disclosure_failed call_id=%s", self.state.call_id)
         if on_response_chunk is not None:
             await self._stream(on_response_chunk, text)
-        return text
+        what = Ask.PAYMENT_DAY if self._is_overdue() else Ask.PAY_BY_DUE_DATE
+        question = await self._question(what, text)
+        self.state.last_ask = what.value if question else None
+        if question and on_response_chunk is not None:
+            await self._stream(on_response_chunk, " " + question)
+        return f"{text} {question}".strip()
 
     def _fit_to_disclose(self, text: str) -> bool:
         return (
@@ -1784,8 +1841,8 @@ class TextCallAgent:
         self._turn_lead_in = ""
         self._lead_in = None
         self._understood_turns_snapshot = len(self._understood_turns)
-        # The application line asked last turn, without any lead-in in front of it.
-        self._previous_turn_line, self._turn_line = self._turn_line, None
+        # After the snapshot: undoing this turn brings the last question back.
+        self._previous_ask, self.state.last_ask = self.state.last_ask, None
 
     def _with_carry_over(self, text: str) -> str:
         if self._carry_over:
@@ -1946,25 +2003,17 @@ class TextCallAgent:
         borrower = self.state.borrower
         return borrower.days_overdue > 0 or borrower.due_date < self.call_date
 
-    def _payment_question(self) -> str:
-        if self._is_overdue():
-            return self._line("ask_payment_plan")
-        return self._line("ask_pay_by_due_date")
-
     def _verified_reminder(self) -> str:
         amount = format_inr_amount(self.state.borrower.emi_amount_paise)
         due = format_spoken_date(self.state.borrower.due_date, self.state.language)
         overdue = self._is_overdue()
         if self.state.language == Language.HI_IN:
             status = "को देय था" if overdue else "को देय है"
-            return (
-                f"धन्यवाद। मैं आपकी EMI के बारे में कॉल कर रही हूँ। {amount} का भुगतान {due} {status}। "
-                + self._payment_question()
-            )
+            return f"धन्यवाद। मैं आपकी EMI के बारे में कॉल कर रही हूँ। {amount} का भुगतान {due} {status}।"
         status = "was due on" if overdue else "is due on"
         return (
             f"Thanks for confirming. I'm calling because your EMI payment of {amount} "
-            f"{status} {due}. " + self._payment_question()
+            f"{status} {due}."
         )
 
     def _confirm_promise_date(self, value: date) -> str:
@@ -1984,14 +2033,6 @@ class TextCallAgent:
         if self.state.language == Language.HI_IN:
             return f"धन्यवाद। मैंने {spoken} की आपकी भुगतान प्रतिज्ञा दर्ज कर ली है। अलविदा।"
         return f"Thank you. I've recorded your promise to pay on {spoken}. Goodbye."
-
-    def _ask_callback_time(self, value: date) -> str:
-        spoken = format_spoken_date(value, self.state.language)
-        if self.state.language == Language.HI_IN:
-            return f"{spoken} को किस समय कॉल करना ठीक रहेगा? जैसे सुबह 11 बजे या शाम 5 बजे।"
-        return (
-            f"What time on {spoken} suits you? For example, 11 in the morning or 5 in the evening."
-        )
 
     def _confirm_callback_time(self, value: datetime) -> str:
         spoken = format_spoken_datetime(value, self.state.language)
@@ -2055,40 +2096,10 @@ class TextCallAgent:
                 if hi
                 else "Understood. I've noted your request to stop. Goodbye."
             ),
-            "ask_promise_date": (
-                "आप किस तारीख को भुगतान कर पाएँगे? कृपया दिन, महीना और साल बताइए।"
-                if hi
-                else "What date do you expect to pay? Please say the day, month, and year."
-            ),
-            "ask_correct_promise_date": (
-                "कृपया वह सही तारीख बताइए जिसे मैं दर्ज करूँ।"
-                if hi
-                else "What is the correct date I should note? Please include the month and year."
-            ),
-            "ambiguous_date_clarify": (
-                "मुझे तारीख स्पष्ट नहीं हुई। कृपया दिन, महीने का नाम और साल बताइए।"
-                if hi
-                else "I couldn't determine that date. Please say the day, month name, and year."
-            ),
-            "past_date_clarify": (
-                "वह तारीख बीत चुकी है। कृपया भविष्य की भुगतान तारीख बताइए।"
-                if hi
-                else "That date has already passed. What future date should I note?"
-            ),
-            "ask_callback_datetime": (
-                "आपको किस दिन और किस समय वापस कॉल करना ठीक रहेगा?"
-                if hi
-                else "When would be a good time to call you back?"
-            ),
             "callback_later_close": (
                 "कोई बात नहीं, मैं आपका और समय नहीं लूँगी। हम आपको बाद में कॉल करेंगे। अलविदा।"
                 if hi
                 else "No problem, I won't keep you. We'll call you back later. Goodbye."
-            ),
-            "callback_clarify": (
-                "मुझे callback की तारीख या समय स्पष्ट नहीं हुआ। कृपया दोनों फिर से बताएँ।"
-                if hi
-                else "I'm not sure I got the day and time right. Could you say both once more?"
             ),
             "ask_link_consent": (
                 "क्या आप पंजीकृत संपर्क पर payment link भेजने की अनुमति देते हैं? कृपया हाँ या नहीं कहें।"
@@ -2113,17 +2124,14 @@ class TextCallAgent:
             ),
             "ask_again": "माफ़ कीजिए, एक बार फिर:" if hi else "Sorry, just to ask again:",
             "link_declined": (
-                "ठीक है, मैं payment link नहीं भेजूँगी। आप चाहें तो भुगतान की तारीख बता सकते हैं।"
+                "ठीक है, मैं payment link नहीं भेजूँगी।"
                 if hi
-                else "Understood. I won't send a payment link. You can still tell me a "
-                "payment date if you like."
+                else "Understood. I won't send a payment link."
             ),
             "link_failed": (
-                "अभी payment link नहीं बन पाया है और कोई link नहीं भेजा गया। "
-                "आप किस तारीख तक भुगतान कर पाएँगे?"
+                "अभी payment link नहीं बन पाया है और कोई link नहीं भेजा गया।"
                 if hi
-                else "I couldn't create a payment link just now, and no link was sent. "
-                "Is there a date you plan to pay by?"
+                else "I couldn't create a payment link just now, and no link was sent."
             ),
             "link_sent": (
                 "आपका payment link सफलतापूर्वक भेज दिया गया है। अलविदा।"
@@ -2213,21 +2221,6 @@ class TextCallAgent:
                 "मुझे पूरे चार अंक नहीं मिले। कृपया सिर्फ़ आखिरी चार अंक एक साथ बताइए।"
                 if hi
                 else "I didn't get exactly four digits. Could you say just the last four again?"
-            ),
-            "ask_pay_by_due_date": (
-                "क्या आप तब तक भुगतान कर पाएँगे?" if hi else "Will you be able to pay it by then?"
-            ),
-            "ask_payment_plan": (
-                "आप यह भुगतान कब तक कर पाएँगे?"
-                if hi
-                else "When do you think you'll be able to make this payment?"
-            ),
-            "refusal_offer": (
-                "मैं समझती हूँ। आप चाहें तो बाद की कोई तारीख चुन सकते हैं, या हमारी टीम से मदद ले "
-                "सकते हैं। क्या कोई बाद की तारीख आपके लिए ठीक रहेगी?"
-                if hi
-                else "I understand. You can choose a later date, or our team can help you work "
-                "something out. Would a later date work for you?"
             ),
             "escalation_noted": (
                 "मैंने आपका अनुरोध दर्ज कर लिया है, हमारी टीम का कोई व्यक्ति आपसे संपर्क करेगा। अलविदा।"

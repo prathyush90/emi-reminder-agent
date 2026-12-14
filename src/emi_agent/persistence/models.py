@@ -110,6 +110,7 @@ class TurnMetricRow(Base):
     turn_index: Mapped[int] = mapped_column(Integer, nullable=False)
     stt_ms: Mapped[float | None] = mapped_column(Float)
     llm_ttft_ms: Mapped[float | None] = mapped_column(Float)
+    llm_request_ttft_ms: Mapped[float | None] = mapped_column(Float)
     llm_total_ms: Mapped[float | None] = mapped_column(Float)
     tool_ms: Mapped[float | None] = mapped_column(Float)
     tts_first_audio_ms: Mapped[float | None] = mapped_column(Float)

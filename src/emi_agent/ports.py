@@ -9,6 +9,7 @@ from uuid import UUID
 
 from .domain import (
     AgentContext,
+    Ask,
     BorrowerRecord,
     CallEvent,
     Decision,
@@ -50,6 +51,14 @@ class LLMAdapter(Protocol):
 
     async def interpret(self, context: AgentContext) -> Understanding:
         """Read what the caller meant in context.current_transcript (no reply text)."""
+        ...
+
+    async def ask(
+        self, context: AgentContext, what: Ask, *, just_said: str, day: str | None = None
+    ) -> str:
+        """Ask the caller for `what`, in the model's own words, right after `just_said`.
+
+        Empty when asking would be out of place now; only PAYMENT_DAY may be left out."""
         ...
 
 

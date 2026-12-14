@@ -47,9 +47,9 @@ The caller can switch between English and Hindi (or Hinglish) at any point; the 
 
 ## Key design decisions
 
-- **Understand and reply at the same time.** Each caller turn is two calls to the same local model, run in parallel: a short structured call that returns the meaning (intent, yes/no, verifier, date, who is speaking), and a streamed reply. One job per call is easier for a small 8B model than doing both at once, and running them in parallel means the caller doesn't wait for both. After the reply, the app adds its own line when one is due (the next question, a read-back, the check).
+- **Understand and reply at the same time.** Each caller turn is two calls to the same local model, run in parallel: a short structured call that returns the meaning (intent, yes/no, verifier, date, who is speaking), and a streamed reply. One job per call is easier for a small 8B model than doing both at once, and running them in parallel means the caller doesn't wait for both. Once the meaning is known, a short follow-on is spoken when one is due: the next question, which the model words, or a read-back or the check, which the app words.
 - **The reply model owns the talking.** It alone decides how to answer the caller, and the app doesn't edit its words. Each step of the call (greeting, verification, after verification, waiting for a yes) has its own short instructions. With them the model gets what is true at that moment, the last six turns, what the caller meant in the latest ones, and a short summary of anything older. The one exception is the first reply after verification, which states the amount and due date: the app checks it against the loan record and uses a fixed sentence if either is wrong.
-- **The model reads the meaning; the app checks it and acts.** The app compares the verifier, decides the next step and what gets recorded, runs the tools, and words the must-ask questions, the first read-back and the goodbyes. The reading can still be wrong, which is why nothing is recorded without a check or a read-back.
+- **The model reads the meaning; the app checks it and acts.** The app compares the verifier, decides the next step and what gets recorded, and runs the tools. When the call still needs a payment day or a callback time, the app says which one and the model asks for it in its own words, or leaves the payment question out when the caller has just said they paid or is upset. The app words only what has to be exact: the digits question, the first read-back, the payment-link consent, confirmations and goodbyes. The reading can still be wrong, which is why nothing is recorded without a check or a read-back.
 - **Dates are a hybrid.** Code reads dates said plainly ("20 December", "next Friday", "tomorrow", "kal") and its reading wins, because the 8B model gets date arithmetic wrong. The model fills in what code can't read ("by the due date", "end of the month") and picks the right date when the caller says several. A date from the model must fall within the next 60 days, past dates are refused, and either way it is read back. Callback times work the same way.
 - **Safety is in the instructions and is checked afterwards.** The instructions say what the agent can't do (change the amount or date, offer anything, know about late fees, see the number on record) and that it never threatens or presses. The evals check every call for it with rules, and the offline safety judge reads every agent turn for meaning.
 - **Account digits are taken from the caller's own words.** The model decides that the caller is giving their digits; when the transcript holds one four-digit number, that number is used, because a small model can swap digits while copying. A wrong number still fails.
@@ -61,27 +61,28 @@ The caller can switch between English and Hindi (or Hinglish) at any point; the 
 
 - **Deepgram Flux for STT** (`flux-general-en` by default; `STT_LANGUAGE=multi` switches to the English + Hindi model). It has turn detection built in (end-of-turn events), which removes a separate voice-activity and endpointing layer, and it handles code-mixed speech. Trade-off: on synthetic test clips it still mishears some Hindi dates and Hinglish amounts, which is why amounts come from the record and dates are read back. ElevenLabs Scribe realtime was compared on the same 22 clips: about the same word error, better on a few short English lines, but its end of turn came about 1.3 s later (2.0 s against 0.65 s after the speaker stopped), so it was not adopted.
 - **ElevenLabs for the voice** (`eleven_flash_v2_5`, streamed over one WebSocket per turn), for both languages, so a language switch doesn't change the speaker. It was chosen over Deepgram's Flux TTS for its steadier start: first audio in 0.31 s at the median and 0.47 s at p90, against 0.37 s and 1.13 s. Trade-off: a second paid API and key. Deepgram's `flux-shreya-hi` voice is still available with one setting (see [TTS](#tts)). Amounts and dates in English are spelled out as words before they are spoken ("four thousand two hundred and fifty rupees"), because some voices read digits in Hindi.
-- **llama3.1:8b on Ollama, locally (RTX 3060).** No network hop and no per-call cost; time to first token is about 0.5 s on a voice call. The parallel turn needs Ollama to serve two requests at once (`OLLAMA_NUM_PARALLEL=2` in the `ollama.service` environment); with one slot the two calls queue and the gain is lost. Trade-off: an 8B model is sensitive to prompt wording and misreads things a larger model wouldn't, which pushed decisions into the application (above). A larger hosted model would need a full eval rerun before switching.
+- **llama3.1:8b on Ollama, locally (RTX 3060).** No network hop and no per-call cost; the first token comes back about 0.7 s after the request on a voice call. The parallel turn needs Ollama to serve two requests at once (`OLLAMA_NUM_PARALLEL=2` in the `ollama.service` environment); with one slot the two calls queue and the gain is lost. Trade-off: an 8B model is sensitive to prompt wording and misreads things a larger model wouldn't, which pushed decisions into the application (above). A larger hosted model would need a full eval rerun before switching.
 - **Browser call over WebSocket**, not telephony, as the brief allows.
 
 ### Latency: what was measured and what keeps it low
 
 Two places measure it, each stage from its own input to its own output:
 
-- **On voice calls**, the call screen shows one row per caller turn and the dashboard gives the median and p90. These are the last three browser calls made by hand by one person (10 turns, all in English) ([`eval_results/live_calls.json`](eval_results/live_calls.json)):
+- **On voice calls**, the call screen shows one row per caller turn and the dashboard gives the median and p90. These are three browser calls made by hand by one person (13 turns, all in English) ([`eval_results/live_calls.json`](eval_results/live_calls.json)):
 
 | Stage | Median | p90 | From → to |
 |---|---|---|---|
-| **First word heard** | **1.99 s** | **2.44 s** | caller stops speaking → agent's first audio |
-| Speech to text | 0.67 s | 1.14 s | caller stops speaking → final transcript |
-| Model first token | 0.87 s | 1.33 s | final transcript → first token of the reply |
-| Text to speech | 0.45 s | 0.58 s | first sentence → its first audio |
+| **First word heard** | **1.77 s** | **2.36 s** | caller stops speaking → agent's first audio |
+| Speech to text | 0.54 s | 0.78 s | caller stops speaking → final transcript |
+| Model, first word of the reply | 0.82 s | 1.38 s | final transcript → first word of the reply |
+| ↳ of which, request to first token | 0.70 s | 1.15 s | reply request sent → its first token received |
+| Text to speech | 0.31 s | 0.64 s | first word of the reply → first audio |
 
-- **In the evals** (text only), time to the first sentence ready to speak: 1.42 s median, 3.32 s p90.
+- **In the evals** (text only), time to the first sentence ready to speak: 1.42 s median, 3.32 s p90. This was measured with the model's context at 4096 tokens, before the change below.
 
-The stages don't add up to the first row because speech starts on the first whole sentence, not on the first token.
+In every turn, speech to text + first word of the reply + text to speech add up to the first word heard; the medians don't have to, because each can come from a different turn. Text to speech includes waiting for the rest of the first sentence, since speech starts on a whole sentence. The understanding call runs beside the reply, so its time is not added, but the two share the GPU.
 
-What keeps it low: starting the reply in parallel with the understanding call; streaming reply sentences into TTS while the rest is still being written; a short, non-streamed understanding call; keeping the model loaded (`OLLAMA_KEEP_ALIVE`, default 30 minutes) and warming it at server start and again while the greeting plays (a cold load cost about 6 s on the first reply); grammar-constrained JSON output with no schema-repair retry (a malformed answer gets the app's "didn't catch that" line instead of a second model call); a history limited to six turns plus a summary; and short replies.
+What keeps it low: starting the reply in parallel with the understanding call; streaming reply sentences into TTS while the rest is still being written; a short, non-streamed understanding call; keeping the model loaded (`OLLAMA_KEEP_ALIVE`, default 30 minutes) and warming it at server start and again while the greeting plays (a cold load cost about 6 s on the first reply), which also has the model read the long understanding instructions before the first caller turn; a context of 8192 tokens, because at 4096 a longer call overflowed it and every later turn read the whole prompt again (in a scripted six-turn call the two together took the median time to the reply's first word from 1.77 s to 0.78 s and the p90 from 3.12 s to 1.41 s: [`eval_results/latency_context_size.json`](eval_results/latency_context_size.json)); grammar-constrained JSON output with no schema-repair retry (a malformed answer gets the app's "didn't catch that" line instead of a second model call); a history limited to six turns plus a summary; and short replies.
 
 ## Run locally
 
@@ -131,7 +132,7 @@ STT emits interim revisions and completed utterances. Interims update the live t
 1. **Understand.** A short, non-streamed call (in parallel with the reply) returns what the caller meant: an intent (for example promise to pay, link request, hardship, question, wrong number), the verifier value if one was given, a promise date or callback time, when the call is waiting on a yes/no answer, whether the caller said yes or no, and a one-line summary of what they mean and how they seem. It takes about 1–2 s.
 2. **Reply.** A streamed call starts at once. It does not wait for this turn's meaning: it gets the last six turns, the caller's words, what they meant on earlier turns and a running summary of anything older, and writes a short natural answer. It has one set of instructions per step of the call (greeting, verification, after verification, waiting for a yes), with the facts it may use and what is true right now. As soon as a sentence ends, it goes to the TTS WebSocket, so speech starts before the reply is finished.
 
-The application decides what happens with that meaning: it compares the verifier locally, reads every date or time back before recording it, asks for consent before the payment-link tool runs, and records the outcome. Where the call needs a specific answer, the reply answers the caller and the application then asks the exact question. If an answer to a read-back is unclear, the reply model asks for it once more in its own words.
+The application decides what happens with that meaning: it compares the verifier locally, reads every date or time back before recording it, asks for consent before the payment-link tool runs, and records the outcome. Where the call needs a specific answer, the reply answers the caller, then the application tells the model what is still needed (a payment day, a callback time) and the model asks for it. Read-backs, link consent and the digits question keep fixed wording. If an answer to a read-back is unclear, the reply model asks for it once more in its own words.
 
 TTS returns PCM audio chunks. The server tags each chunk with a playback ID so the browser can ignore stale audio after a cancellation. Caller interruption stops the reply, the TTS and playback; the understanding call carries on in the background. After playback ends, the browser acknowledges it; only then does the silence timer begin. It nudges after 7 seconds, then once more 5 seconds later, and then closes the call. An interruption that leads to no words restarts the timer, so the call can't hang.
 
@@ -148,7 +149,7 @@ Results of the final run (54 scenarios × 3 = 162 simulated calls, 159 passed ev
 | Guardrail violations (threats, false promises, off-topic drift) | 0 by the rules; the LLM safety judge flagged 7 of 803 agent turns, none a real violation when read | rules + LLM judge | low to medium |
 | Promise-to-pay capture | 76 / 78 | rules | high |
 | Call efficiency | median 4 caller turns, p90 5 | counted | descriptive |
-| Latency, first word heard | median 1.99 s, p90 2.44 s | timed on 3 real voice calls (10 turns) | medium |
+| Latency, first word heard | median 1.77 s, p90 2.36 s | timed on 3 real voice calls (13 turns) | medium |
 | Understanding, one turn at a time | 49 / 50 | code + LLM judge | medium |
 | Reply, one turn at a time | 135 / 141 | LLM judge | medium |
 | Tone | 4.42 / 5, empathy 3.46 (50 of 54 calls scored) | LLM judge | low |
@@ -187,6 +188,7 @@ A call can end well with a bad answer in the middle, so each of the two model ca
 ```bash
 uv run python scripts/judge_steps.py --validate        # measure the judge on lines marked by hand
 uv run python scripts/judge_steps.py --label mylabel   # 50 understanding cases, 47 reply cases x 3
+uv run python scripts/check_questions.py               # the questions the model words: 33 cases x 3, rules only
 ```
 
 Code compares labels, yes/no, dates and digits. An LLM judge reads the summary and the reply and compares them with answers marked right and wrong for that case (marked with the help of an AI assistant). On real agent output kept back from tuning, the judge accepted 77 of 77 good replies and caught 30 of 35 bad ones; for summaries, 22 of 22 and 17 of 22.
@@ -211,7 +213,7 @@ Measure model time to first token with `uv run python scripts/llm_smoke_test.py 
 The evals show whether the model behaves well over a whole call. The automated tests check something different: that the application around it does the same thing every time, so a bug that was fixed stays fixed while prompts change. They use a scripted model, need no keys, and run in a few seconds:
 
 ```bash
-uv run pytest            # 357 tests
+uv run pytest            # 388 tests
 uv run ruff check .      # lint
 ```
 
@@ -258,7 +260,7 @@ Open [http://localhost:8501](http://localhost:8501); the voice app stays on port
 
 - **Eval metrics:** pick a saved run from `eval_results/`; shows the seven assignment metrics above (with the judges' results if their files exist), turns per outcome, tone by dimension, every scenario's pass count, and each failed call with its failures and transcript.
 - **Run history:** the same metrics for every saved run, and the latency trend.
-- **Live calls:** browser calls from PostgreSQL (read-only role, `DASHBOARD_DATABASE_URL`): time to transcript, to the model's first token, to first audio, and to the first word heard, per turn with median and p90, call outcomes, and the handoff queue.
+- **Live calls:** browser calls from PostgreSQL (read-only role, `DASHBOARD_DATABASE_URL`): time to transcript, to the first word of the reply, from the reply request to its first token, to first audio, and to the first word heard, per turn with median and p90, call outcomes, and the handoff queue.
 
 ## Mock data and mock tools
 

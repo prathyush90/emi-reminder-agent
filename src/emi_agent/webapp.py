@@ -212,6 +212,7 @@ async def voice_socket(socket: WebSocket) -> None:
                         turn_index=turn,
                         stt_ms=latency["stt_ms"],
                         llm_ttft_ms=latency["llm_first_token_ms"],
+                        llm_request_ttft_ms=latency["llm_request_ttft_ms"],
                         tts_first_audio_ms=latency["tts_ms"],
                         end_to_end_ms=latency["first_word_ms"],
                     )
@@ -515,6 +516,7 @@ async def voice_socket(socket: WebSocket) -> None:
             first_text_at: list[float | None] = [None]
             turn_started_at = time.perf_counter()
             llm.reply_first_token_at = None
+            llm.reply_request_ttft_ms = None
             reply = None
             stt_ms = turn_stt_ms.pop(event.utterance_id, None)
             reported = [False]
@@ -527,10 +529,14 @@ async def voice_socket(socket: WebSocket) -> None:
                 turn_count[0] += 1
                 # None when the application answered before the model (a bare yes or no).
                 token_at = getattr(llm, "reply_first_token_at", None)
+                request_ttft = getattr(llm, "reply_request_ttft_ms", None)
                 latency = {
                     "stt_ms": stt_ms,
                     "llm_first_token_ms": round((token_at - turn_started_at) * 1000)
                     if token_at is not None
+                    else None,
+                    "llm_request_ttft_ms": round(request_ttft)
+                    if request_ttft is not None
                     else None,
                     "tts_ms": round((first_audio - first_text) * 1000),
                     "first_word_ms": round((stt_ms or 0) + (first_audio - turn_started_at) * 1000)

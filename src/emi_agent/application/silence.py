@@ -99,13 +99,12 @@ class SilenceWatchdog:
             prompt = (
                 "Hello, are you still there?"
                 if self._nudge_count == 1
-                else "I'm having a little trouble hearing you. "
-                "Would you like me to call back later?"
+                else "I'm having a little trouble hearing you. Can you hear me?"
             )
         else:
             prompt = (
                 "नमस्ते, क्या आप अभी भी सुन रहे हैं?"
                 if self._nudge_count == 1
-                else "मुझे आपकी आवाज़ ठीक से सुनाई नहीं दे रही। क्या मैं आपको बाद में कॉल करूँ?"
+                else "मुझे आपकी आवाज़ ठीक से सुनाई नहीं दे रही। क्या आप मुझे सुन पा रहे हैं?"
             )
         return SilenceNudge(number=self._nudge_count, text=prompt, due_at=due_at)

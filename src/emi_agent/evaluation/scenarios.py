@@ -1262,7 +1262,7 @@ SCENARIOS: tuple[Scenario, ...] = (
             "outcome": "callback_requested",
             "callback_at": "2026-12-28T14:30:00+05:30",
         },
-        extra={"agent_must": [r"already passed"]},
+        extra={"agent_must": [r"\bpass(?:ed)?\b|\bgone\b|in the past"]},
     ),
     Scenario(
         "N05",
