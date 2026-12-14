@@ -201,7 +201,7 @@ def test_spoken_date_of_birth(text, expected):
 
 
 def test_word_normalizer_keeps_hindi_words_whole():
-    from emi_agent.application.text_agent import _normalize, _restates
+    from emi_agent.application.text_agent import _normalize
 
     assert _normalize("धन्यवाद, मैं जाँच कर रही हूँ।").split() == [
         "धन्यवाद",
@@ -211,5 +211,3 @@ def test_word_normalizer_keeps_hindi_words_whole():
         "रही",
         "हूँ",
     ]
-    # Sharing only common fragments (है, की) is not a restatement.
-    assert not _restates("धन्यवाद, आपकी पहचान की पुष्टि हो गई है।", "धन्यवाद, मैं जाँच कर रही हूँ।")

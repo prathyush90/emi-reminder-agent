@@ -130,19 +130,23 @@ def spoken_four_digit_groups(text: str) -> list[str]:
 
 
 _ONE_DIGIT = re.compile(rf"\d|\b(?:{'|'.join(_ENGLISH_DIGITS)})\b", re.I)
-_OTHER_NUMBER_WORDS = re.compile(
-    r"\b(?:double|triple|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|"
-    r"eighty|ninety|hundred|thousand)\b|डबल|ट्रिपल",
+_OTHER_NUMBER_WORDS = re.compile(r"\b(?:double|triple|hundred|thousand)\b|डबल|ट्रिपल", re.I)
+# "eighty one" is two digits, like "eighteen" and "ten".
+_TWO_DIGITS = re.compile(
+    r"\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)"
+    r"(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine)\b)?|"
+    r"ten|eleven|twelve|\w+teen)\b",
     re.I,
 )
 
 
 def says_fewer_than_four_digits(text: str) -> bool:
-    """One to three digits and no other number words ("double two", "forty eight"), which are
-    left to the model."""
+    """One to three digits in all: "four eight two", "four eighty one". "Double two" and the like
+    are left to the model."""
     if _OTHER_NUMBER_WORDS.search(text):
         return False
-    return 1 <= len(_ONE_DIGIT.findall(hindi_number_words_to_digits(text))) <= 3
+    text = _TWO_DIGITS.sub(" 00 ", hindi_number_words_to_digits(text))
+    return 1 <= len(_ONE_DIGIT.findall(text)) <= 3
 
 
 _ROMAN_WORD = re.compile(r"[A-Za-z]+")

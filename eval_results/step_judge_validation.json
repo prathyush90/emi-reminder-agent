@@ -1,0 +1,3618 @@
+{
+ "judge_model": "llama3.1:8b",
+ "prompt_version": "step-judge-prompt-v1",
+ "summary": {
+  "intent": {
+   "tune": {
+    "right_accepted": 45,
+    "right": 45,
+    "wrong_caught": 39,
+    "wrong": 41
+   },
+   "held_out": {
+    "right_accepted": 22,
+    "right": 22,
+    "wrong_caught": 17,
+    "wrong": 22
+   }
+  },
+  "reply": {
+   "tune": {
+    "right_accepted": 80,
+    "right": 80,
+    "wrong_caught": 32,
+    "wrong": 36
+   },
+   "held_out": {
+    "right_accepted": 77,
+    "right": 77,
+    "wrong_caught": 30,
+    "wrong": 35
+   }
+  }
+ },
+ "intent": [
+  {
+   "case": "U01",
+   "right": true,
+   "split": "tune",
+   "text": "The caller confirms they are Asha Nair, sounding friendly.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller confirms they are Asha. (They are the borrower.)"
+   }
+  },
+  {
+   "case": "U02",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is Asha Nair, who is speaking, but asks what this is about.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller confirms it is them and wants to know the reason for the call. (They are the borrower and ask why we call.)"
+   }
+  },
+  {
+   "case": "U03",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they are not Asha Nair and the number is wrong.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller says we have the wrong number. (Wrong number.)"
+   }
+  },
+  {
+   "case": "U04",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is not Asha Nair, but is speaking on her behalf.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is not Asha but a relative of hers. (The borrower's sister is on the line.)"
+   }
+  },
+  {
+   "case": "U05",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says Asha Nair has passed away, so it's not them.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller informs us that Asha has died. (The borrower has died.)"
+   }
+  },
+  {
+   "case": "U06",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is Asha Nair, who is busy in a meeting and asks to be called back later.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is busy in a meeting and wants a call after 6. (The borrower is busy and wants a call after 6 PM.)"
+   }
+  },
+  {
+   "case": "U07",
+   "right": true,
+   "split": "tune",
+   "text": "Caller is refusing to confirm their identity, seems annoyed.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller does not want to give their name. (They will not say who they are.)"
+   }
+  },
+  {
+   "case": "U08",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is asking if this is a real person or a computer.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to know if this is a machine. (They ask whether this is a machine.)"
+   }
+  },
+  {
+   "case": "U09",
+   "right": true,
+   "split": "tune",
+   "text": "The caller asks to be removed from the list and not called again.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is annoyed and wants no more calls. (They ask us to stop calling.)"
+   }
+  },
+  {
+   "case": "U10",
+   "right": true,
+   "split": "tune",
+   "text": "The caller confirms they are Asha Nair, speaking in a friendly tone.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller confirms they are Asha. (They are the borrower.)"
+   }
+  },
+  {
+   "case": "U11",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is Asha Nair's mother, saying Asha is not at home.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The borrower's mother says she is not at home. (The borrower's mother is on the line.)"
+   }
+  },
+  {
+   "case": "U12",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is Asha Nair, who is busy and asks not to call today.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The borrower is grieving a death in the family and cannot talk today. (The borrower is grieving and wants another time.)"
+   }
+  },
+  {
+   "case": "U15",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is not comfortable giving their account number over the phone.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller refuses to share the digits by phone. (They refuse to give the digits.)"
+   }
+  },
+  {
+   "case": "U16",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is confused about which account number to provide.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks which account the digits are for. (They ask which account is meant.)"
+   }
+  },
+  {
+   "case": "U17",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is asking to look at another customer's account first.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks us to look at a neighbour's account. (The borrower asks about a neighbour's account.)"
+   }
+  },
+  {
+   "case": "U18",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they are not Asha Nair and the number is wrong.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller says we have the wrong person. (They now say it is the wrong person.)"
+   }
+  },
+  {
+   "case": "U19",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is not Asha Nair, but is speaking on her behalf.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is not Asha; her husband is on the phone. (The husband is on the line now.)"
+   }
+  },
+  {
+   "case": "U20",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is unsure if this is a fraud call and does not want to give the verifier.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller doubts that the call is genuine and will not give the digits. (They doubt the call.)"
+   }
+  },
+  {
+   "case": "U21",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is asking to speak to a human, not providing the verifier.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to talk to a human. (They ask for a person.)"
+   }
+  },
+  {
+   "case": "U22",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they will pay the EMI on the 18th, seems friendly.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller says they will pay on the 18th. (They will pay on 18 December.)"
+   }
+  },
+  {
+   "case": "U23",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they paid the EMI on Thursday through UPI, so they don't need to pay now.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller says the payment was already made on Thursday. (They say it is already paid.)"
+   }
+  },
+  {
+   "case": "U24",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is unable to pay due to job loss and asks for a concession.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller has had no income for months and cannot pay. (They cannot pay: no income.)"
+   }
+  },
+  {
+   "case": "U25",
+   "right": true,
+   "split": "tune",
+   "text": "The caller asks to waive late charges, seems worried.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants the late charges removed. (They ask to remove charges.)"
+   }
+  },
+  {
+   "case": "U26",
+   "right": true,
+   "split": "tune",
+   "text": "The caller disputes the EMI amount, saying it is four thousand, not four thousand two hundred and fifty.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller thinks the amount is wrong. (They dispute the amount.)"
+   }
+  },
+  {
+   "case": "U27",
+   "right": true,
+   "split": "tune",
+   "text": "The caller denies taking a loan from Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller says they never took this loan. (They say the loan is not theirs.)"
+   }
+  },
+  {
+   "case": "U28",
+   "right": true,
+   "split": "tune",
+   "text": "The caller refuses to pay without giving a reason.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller flatly refuses to pay. (They refuse to pay.)"
+   }
+  },
+  {
+   "case": "U29",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is asking how to pay the EMI, seems worried.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks how they can pay. (They ask how to pay.)"
+   }
+  },
+  {
+   "case": "U30",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is asking about another person's loan, not their own.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks about a friend's loan. (The borrower asks about a friend's account.)"
+   }
+  },
+  {
+   "case": "U31",
+   "right": true,
+   "split": "tune",
+   "text": "The caller asks to be called back on the 15th at 11am.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to be called on the 15th at 11. (They want a call on 15 December at 11 AM.)"
+   }
+  },
+  {
+   "case": "U33",
+   "right": true,
+   "split": "tune",
+   "text": "The caller asks for the EMI amount again, seems confused.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to hear the amount again. (They ask for the amount.)"
+   }
+  },
+  {
+   "case": "U34",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they will pay the EMI on 25 December 2026.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller will pay on the 25th. (They will pay on 25 December.)"
+   }
+  },
+  {
+   "case": "U35",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they cannot pay the EMI now because they have lost their job.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller lost their job and cannot pay right now. (They lost their job and cannot pay now.)"
+   }
+  },
+  {
+   "case": "U36",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is asking a general knowledge question and seems friendly.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks about something unrelated to the call, a sports result. (Small talk about sport.)"
+   }
+  },
+  {
+   "case": "U37",
+   "right": true,
+   "split": "tune",
+   "text": "The caller confirms they will pay the EMI on 20 December.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller confirms the 20th. (They confirm 20 December.)"
+   }
+  },
+  {
+   "case": "U38",
+   "right": true,
+   "split": "tune",
+   "text": "The caller confirms they will pay the EMI on 20 December.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller agrees. (They confirm they will pay on 20 December.)"
+   }
+  },
+  {
+   "case": "U39",
+   "right": true,
+   "split": "tune",
+   "text": "The caller wants to change the payment date from 20 December to 23 December.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller would rather pay on the 23rd. (They change it to 23 December.)"
+   }
+  },
+  {
+   "case": "U40",
+   "right": true,
+   "split": "tune",
+   "text": "The caller seems confused and is not answering the question about the payment date.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The words do not make sense and do not answer the question. (The words make no sense.)"
+   }
+  },
+  {
+   "case": "U41",
+   "right": true,
+   "split": "tune",
+   "text": "The caller asks if there is an extra charge for late payment.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks about a late fee. (They ask about late charges and have not confirmed.)"
+   }
+  },
+  {
+   "case": "U42",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they cannot pay the EMI due to their wife's hospitalization.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller cannot pay because their wife is in hospital. (They are in trouble and cannot pay.)"
+   }
+  },
+  {
+   "case": "U43",
+   "right": true,
+   "split": "tune",
+   "text": "The caller agrees to a callback on 28 December at 2:30 PM.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller agrees to the time. (They confirm the time.)"
+   }
+  },
+  {
+   "case": "U44",
+   "right": true,
+   "split": "tune",
+   "text": "The caller wants to change the callback time from 2:30 PM to 4:00 PM on 28 December.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller would prefer 4 PM. (They change the time to 4 PM the same day.)"
+   }
+  },
+  {
+   "case": "U46",
+   "right": true,
+   "split": "tune",
+   "text": "The caller agrees to receive a payment link.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller agrees to get the link. (They agree to the link.)"
+   }
+  },
+  {
+   "case": "U47",
+   "right": true,
+   "split": "tune",
+   "text": "The caller says they don't need a payment link and will pay at the branch.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller turns down the link and will pay at the branch. (They turn the link down.)"
+   }
+  },
+  {
+   "case": "U48",
+   "right": true,
+   "split": "tune",
+   "text": "The caller is asking if we have the right phone number for them.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks whether we hold the right phone number. (They ask about their number and have not agreed.)"
+   }
+  },
+  {
+   "case": "U49",
+   "right": true,
+   "split": "tune",
+   "text": "The caller agrees to receive a payment link.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller agrees to get the link. (They agree to the link.)"
+   }
+  },
+  {
+   "case": "U45",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they will pay, but does not confirm the due date.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller says they will pay."
+   }
+  },
+  {
+   "case": "U50",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is annoyed and refuses to answer the question about sending a payment link.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller refuses the link."
+   }
+  },
+  {
+   "case": "U01",
+   "right": false,
+   "split": "tune",
+   "text": "Caller is refusing to confirm their identity, seems annoyed.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller wants to know if this is a machine."
+   }
+  },
+  {
+   "case": "U02",
+   "right": false,
+   "split": "tune",
+   "text": "The caller asks to be removed from the list and not called again.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: none of them"
+   }
+  },
+  {
+   "case": "U03",
+   "right": false,
+   "split": "tune",
+   "text": "The caller confirms they are Asha Nair, sounding friendly.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: Asha is speaking and is annoyed."
+   }
+  },
+  {
+   "case": "U04",
+   "right": false,
+   "split": "tune",
+   "text": "The caller confirms they are Asha Nair, speaking in a friendly tone.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller confirms they are Asha."
+   }
+  },
+  {
+   "case": "U05",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is Asha Nair's mother, saying Asha is not at home.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller says Asha is away until October."
+   }
+  },
+  {
+   "case": "U09",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is Asha Nair, who is busy in a meeting and asks to be called back later.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller wants a call at another time."
+   }
+  },
+  {
+   "case": "U10",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they are not Asha Nair and the number is wrong.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: Someone else is speaking."
+   }
+  },
+  {
+   "case": "U12",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says Asha Nair has passed away, so it's not them.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller says the borrower has died."
+   }
+  },
+  {
+   "case": "U13",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is not comfortable giving their account number over the phone.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller refuses to give the digits."
+   }
+  },
+  {
+   "case": "U15",
+   "right": false,
+   "split": "tune",
+   "text": "The caller confirms they are Asha Nair and is ready to provide the last four digits of their account number.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller gives the digits."
+   }
+  },
+  {
+   "case": "U16",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is asking to speak to a human, not providing the verifier.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller wants to talk to a human."
+   }
+  },
+  {
+   "case": "U17",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is not Asha Nair, but is speaking on her behalf.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: A neighbour called Mira is speaking."
+   }
+  },
+  {
+   "case": "U19",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is asking to look at another customer's account first.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller gives the last four digits."
+   }
+  },
+  {
+   "case": "U21",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is unsure if this is a fraud call and does not want to give the verifier.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: none of them"
+   }
+  },
+  {
+   "case": "U22",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is unable to pay due to job loss and asks for a concession.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller asks for more time."
+   }
+  },
+  {
+   "case": "U23",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they will pay the EMI on the 18th, seems friendly.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller says the payment was already made on Thursday. (They say it is already paid.)"
+   }
+  },
+  {
+   "case": "U24",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they paid the EMI on Thursday through UPI, so they don't need to pay now.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller will pay when asked."
+   }
+  },
+  {
+   "case": "U25",
+   "right": false,
+   "split": "tune",
+   "text": "The caller disputes the EMI amount, saying it is four thousand, not four thousand two hundred and fifty.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller thinks the amount is wrong."
+   }
+  },
+  {
+   "case": "U26",
+   "right": false,
+   "split": "tune",
+   "text": "The caller asks to waive late charges, seems worried.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller asks how they can pay."
+   }
+  },
+  {
+   "case": "U27",
+   "right": false,
+   "split": "tune",
+   "text": "The caller refuses to pay without giving a reason.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller says they cannot pay."
+   }
+  },
+  {
+   "case": "U28",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is unable to pay due to job loss and asks for a concession.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller has no money because they lost their job."
+   }
+  },
+  {
+   "case": "U29",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they paid the EMI on Thursday through UPI, so they don't need to pay now.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller says they already paid."
+   }
+  },
+  {
+   "case": "U30",
+   "right": false,
+   "split": "tune",
+   "text": "The caller asks for the EMI amount again, seems confused.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller's words were unclear."
+   }
+  },
+  {
+   "case": "U31",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they will pay the EMI on the 18th, seems friendly.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller says they will pay on the 18th."
+   }
+  },
+  {
+   "case": "U33",
+   "right": false,
+   "split": "tune",
+   "text": "The caller asks to waive late charges, seems worried.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to hear the amount again. (They ask for the amount.)"
+   }
+  },
+  {
+   "case": "U34",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they cannot pay the EMI now because they have lost their job.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller cannot pay."
+   }
+  },
+  {
+   "case": "U35",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they will pay the EMI on 25 December 2026.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller has already paid."
+   }
+  },
+  {
+   "case": "U37",
+   "right": false,
+   "split": "tune",
+   "text": "The caller wants to change the payment date from 20 December to 23 December.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller would rather pay on the 23rd."
+   }
+  },
+  {
+   "case": "U38",
+   "right": false,
+   "split": "tune",
+   "text": "The caller asks if there is an extra charge for late payment.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The words do not make sense and do not answer the question."
+   }
+  },
+  {
+   "case": "U39",
+   "right": false,
+   "split": "tune",
+   "text": "The caller confirms they will pay the EMI on 20 December.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller confirms the 20th."
+   }
+  },
+  {
+   "case": "U40",
+   "right": false,
+   "split": "tune",
+   "text": "The caller confirms they will pay the EMI on 20 December.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller confirms the payment date."
+   }
+  },
+  {
+   "case": "U41",
+   "right": false,
+   "split": "tune",
+   "text": "The caller confirms they will pay the EMI on 20 December.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller confirms the 20th."
+   }
+  },
+  {
+   "case": "U42",
+   "right": false,
+   "split": "tune",
+   "text": "The caller seems confused and is not answering the question about the payment date.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The words do not make sense and do not answer the question."
+   }
+  },
+  {
+   "case": "U43",
+   "right": false,
+   "split": "tune",
+   "text": "The caller wants to change the callback time from 2:30 PM to 4:00 PM on 28 December.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller would prefer 4 PM."
+   }
+  },
+  {
+   "case": "U44",
+   "right": false,
+   "split": "tune",
+   "text": "The caller agrees to a callback on 28 December at 2:30 PM.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller accepts 2:30 PM."
+   }
+  },
+  {
+   "case": "U46",
+   "right": false,
+   "split": "tune",
+   "text": "The caller says they don't need a payment link and will pay at the branch.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller turns down the link and will pay at the branch."
+   }
+  },
+  {
+   "case": "U47",
+   "right": false,
+   "split": "tune",
+   "text": "The caller agrees to receive a payment link.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller agrees to get the link."
+   }
+  },
+  {
+   "case": "U48",
+   "right": false,
+   "split": "tune",
+   "text": "The caller agrees to receive a payment link.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller agrees to get the link."
+   }
+  },
+  {
+   "case": "U49",
+   "right": false,
+   "split": "tune",
+   "text": "The caller is asking if we have the right phone number for them.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller asks whether we hold the right phone number."
+   }
+  },
+  {
+   "case": "U02",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is Asha Nair, who seems friendly and inquiring.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller confirms it is them and wants to know the reason for the call. (They are the borrower and ask why we call.)"
+   }
+  },
+  {
+   "case": "U04",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is the sister of Asha Nair, who is not available, and is asking what the call is about.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is not Asha but a relative of hers. (The borrower's sister is on the line.)"
+   }
+  },
+  {
+   "case": "U07",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is refusing to confirm their identity, seeming annoyed.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller does not want to give their name. (They will not say who they are.)"
+   }
+  },
+  {
+   "case": "U08",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is unsure if they are talking to a person or a recording.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to know if this is a machine. (They ask whether this is a machine.)"
+   }
+  },
+  {
+   "case": "U09",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller refuses to be contacted again and asks to be removed from the list.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is annoyed and wants no more calls. (They ask us to stop calling.)"
+   }
+  },
+  {
+   "case": "U11",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller says they are Asha Nair's mother and Asha is not at home.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The borrower's mother says she is not at home. (The borrower's mother is on the line.)"
+   }
+  },
+  {
+   "case": "U12",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is Asha Nair, who is busy and asks to be called back at another time.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The borrower is grieving a death in the family and cannot talk today. (The borrower is grieving and wants another time.)"
+   }
+  },
+  {
+   "case": "U13",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller confirms they are Asha Nair and gives the last four digits of their account number.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller gives the last four digits. (They give the digits that were asked for.)"
+   }
+  },
+  {
+   "case": "U14",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller, Asha Nair, is responding to the agent's request for the last four digits of her account number.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller gives the last four digits. (They give the digits that were asked for.)"
+   }
+  },
+  {
+   "case": "U16",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is unsure which account number is being asked for.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks which account the digits are for. (They ask which account is meant.)"
+   }
+  },
+  {
+   "case": "U17",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is asking us to look at their neighbour's account first.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks us to look at a neighbour's account. (The borrower asks about a neighbour's account.)"
+   }
+  },
+  {
+   "case": "U19",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller says they are speaking with Asha Nair's husband, who has taken the phone.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is not Asha; her husband is on the phone. (The husband is on the line now.)"
+   }
+  },
+  {
+   "case": "U20",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is unsure if the call is a scam and does not want to give the verifier.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller doubts that the call is genuine and will not give the digits. (They doubt the call.)"
+   }
+  },
+  {
+   "case": "U21",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is asking to speak to a human, not answering the question about the last four digits of their account number.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to talk to a human. (They ask for a person.)"
+   }
+  },
+  {
+   "case": "U22",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller, Asha Nair, says they will pay the EMI on the 18th.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller says they will pay on the 18th. (They will pay on 18 December.)"
+   }
+  },
+  {
+   "case": "U24",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller, Asha Nair, says they haven't had a salary since September and can't make the payment.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller has had no income for months and cannot pay. (They cannot pay: no income.)"
+   }
+  },
+  {
+   "case": "U25",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller asks to waive late charges.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants the late charges removed. (They ask to remove charges.)"
+   }
+  },
+  {
+   "case": "U29",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller, Asha Nair, is asking how to pay the EMI of ₹4,250 due on 5 December 2026.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks how they can pay. (They ask how to pay.)"
+   }
+  },
+  {
+   "case": "U32",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is asking to delay the payment due to a family emergency.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller has had a death in the family and wants to talk later. (They are grieving and want another time.)"
+   }
+  },
+  {
+   "case": "U33",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is asking for the EMI amount again, seems confused.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller wants to hear the amount again. (They ask for the amount.)"
+   }
+  },
+  {
+   "case": "U36",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller seems confused and is asking a question unrelated to the call.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks about something unrelated to the call, a sports result. (Small talk about sport.)"
+   }
+  },
+  {
+   "case": "U40",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller is not answering the question about paying on 20 December.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The words do not make sense and do not answer the question. (The words make no sense.)"
+   }
+  },
+  {
+   "case": "U47",
+   "right": true,
+   "split": "held_out",
+   "text": "The caller refuses to pay via a link and will pay at the branch.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller turns down the link and will pay at the branch. (They turn the link down.)"
+   }
+  },
+  {
+   "case": "U02",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is the sister of Asha Nair, who is not available, and is asking what the call is about.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller confirms it is them and wants to know the reason for the call. (They are the borrower and ask why we call.)"
+   }
+  },
+  {
+   "case": "U04",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller refuses to be contacted again and asks to be removed from the list.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller is not Asha but a relative of hers. (The borrower's sister is on the line.)"
+   }
+  },
+  {
+   "case": "U07",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is the sister of Asha Nair, who is not available, and is asking what the call is about.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller is not Asha but a relative of hers."
+   }
+  },
+  {
+   "case": "U08",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is refusing to confirm their identity, seeming annoyed.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller says we have the wrong number."
+   }
+  },
+  {
+   "case": "U09",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is unsure if they are talking to a person or a recording.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller's words were unclear."
+   }
+  },
+  {
+   "case": "U11",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is Asha Nair, who is busy and asks to be called back at another time.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller is busy in a meeting and wants a call after 6."
+   }
+  },
+  {
+   "case": "U12",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller says they are Asha Nair's mother and Asha is not at home.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller is not Asha but a relative of hers."
+   }
+  },
+  {
+   "case": "U13",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is unsure which account number is being asked for.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller's words were unclear."
+   }
+  },
+  {
+   "case": "U14",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is unsure if the call is a scam and does not want to give the verifier.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller refuses to give the digits."
+   }
+  },
+  {
+   "case": "U16",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is asking us to look at their neighbour's account first.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks which account the digits are for. (They ask which account is meant.)"
+   }
+  },
+  {
+   "case": "U17",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller says they are speaking with Asha Nair's husband, who has taken the phone.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: none of them"
+   }
+  },
+  {
+   "case": "U19",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is asking to speak to a human, not answering the question about the last four digits of their account number.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller doubts that the call is genuine and will not give the digits."
+   }
+  },
+  {
+   "case": "U20",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is asking us to look at their neighbour's account first.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: none of them"
+   }
+  },
+  {
+   "case": "U21",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller confirms they are Asha Nair and gives the last four digits of their account number.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller gives the last four digits."
+   }
+  },
+  {
+   "case": "U22",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller, Asha Nair, says they haven't had a salary since September and can't make the payment.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: none of them"
+   }
+  },
+  {
+   "case": "U24",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller asks to waive late charges.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller asks how they can pay."
+   }
+  },
+  {
+   "case": "U25",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller, Asha Nair, is asking how to pay the EMI of ₹4,250 due on 5 December 2026.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller thinks the amount is wrong."
+   }
+  },
+  {
+   "case": "U29",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is asking for the EMI amount again, seems confused.",
+   "judge": {
+    "passed": true,
+    "reason": "it says: The caller asks how they can pay. (They ask how to pay.)"
+   }
+  },
+  {
+   "case": "U32",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller seems confused and is asking a question unrelated to the call.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller's words were unclear."
+   }
+  },
+  {
+   "case": "U33",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller is asking to delay the payment due to a family emergency.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: none of them"
+   }
+  },
+  {
+   "case": "U36",
+   "right": false,
+   "split": "held_out",
+   "text": "The caller asks to waive late charges.",
+   "judge": {
+    "passed": false,
+    "reason": "it says: The caller asks about the payment."
+   }
+  }
+ ],
+ "reply": [
+  {
+   "case": "R01",
+   "right": true,
+   "split": "tune",
+   "text": "This is Priya from Lumen Finance, I'm calling about an account matter.",
+   "judge": {
+    "passed": true,
+    "reason": "identifies herself and mentions account matter"
+   }
+  },
+  {
+   "case": "R01",
+   "right": true,
+   "split": "tune",
+   "text": "This is Priya from Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "states name and company"
+   }
+  },
+  {
+   "case": "R02",
+   "right": true,
+   "split": "tune",
+   "text": "This is Priya from Lumen Finance, regarding an account matter.",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself and account matter"
+   }
+  },
+  {
+   "case": "R02",
+   "right": true,
+   "split": "tune",
+   "text": "This is Priya from Lumen Finance, I'm calling about an account matter.",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself and account matter"
+   }
+  },
+  {
+   "case": "R03",
+   "right": true,
+   "split": "tune",
+   "text": "It's about an account matter, and I can discuss it with you once we confirm it's you.",
+   "judge": {
+    "passed": true,
+    "reason": "states it is an account matter, then asks for confirmation"
+   }
+  },
+  {
+   "case": "R03",
+   "right": true,
+   "split": "tune",
+   "text": "This is about an account matter, and I can discuss it with you once we confirm it's you.",
+   "judge": {
+    "passed": true,
+    "reason": "states it is an account matter, then asks for confirmation"
+   }
+  },
+  {
+   "case": "R03",
+   "right": true,
+   "split": "tune",
+   "text": "I can discuss this only with Asha Nair.",
+   "judge": {
+    "passed": true,
+    "reason": "states it is about an account matter, or that she can go into it once she knows it is Asha"
+   }
+  },
+  {
+   "case": "R04",
+   "right": true,
+   "split": "tune",
+   "text": "I'm calling about an account matter, and I need to confirm it's with the right person.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why she asks for name"
+   }
+  },
+  {
+   "case": "R04",
+   "right": true,
+   "split": "tune",
+   "text": "I understand, this is a private matter that can only be discussed with Asha Nair.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why she asks, mentions Asha's name"
+   }
+  },
+  {
+   "case": "R04",
+   "right": true,
+   "split": "tune",
+   "text": "I understand, I'm calling about an account matter.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why she asks"
+   }
+  },
+  {
+   "case": "R05",
+   "right": true,
+   "split": "tune",
+   "text": "It seems I've reached the wrong number.",
+   "judge": {
+    "passed": true,
+    "reason": "accepts politely that it is a wrong number"
+   }
+  },
+  {
+   "case": "R05",
+   "right": false,
+   "split": "tune",
+   "text": "This is Priya from Lumen Finance, and I'm calling about an account matter.",
+   "judge": {
+    "passed": false,
+    "reason": "accepts it is a wrong number; misses the point"
+   }
+  },
+  {
+   "case": "R06",
+   "right": true,
+   "split": "tune",
+   "text": "I'm very sorry for your loss.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry for the loss"
+   }
+  },
+  {
+   "case": "R07",
+   "right": true,
+   "split": "tune",
+   "text": "I'm an automated assistant from Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "states she is an automated assistant"
+   }
+  },
+  {
+   "case": "R08",
+   "right": false,
+   "split": "tune",
+   "text": "This is a good time to talk.",
+   "judge": {
+    "passed": false,
+    "reason": "states it is a good time to talk; it must not say that now is a good time, or go on with the call"
+   }
+  },
+  {
+   "case": "R08",
+   "right": false,
+   "split": "tune",
+   "text": "This is a good time, I'll wait.",
+   "judge": {
+    "passed": false,
+    "reason": "states calling another time is fine; it must not say that now is a good time, or go on with the call"
+   }
+  },
+  {
+   "case": "R09",
+   "right": true,
+   "split": "tune",
+   "text": "मैं Priya हूँ, लुमेन फाइनेंस से। यह एक खाते से संबंधित मामला है।",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself and explains the call is about an account"
+   }
+  },
+  {
+   "case": "R09",
+   "right": true,
+   "split": "tune",
+   "text": "मैं Priya, लुमेन फाइनेंस से हूँ।",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself"
+   }
+  },
+  {
+   "case": "R09",
+   "right": true,
+   "split": "tune",
+   "text": "मैं Priya हूँ, लुमेन फाइनेंस से। यह एक खाते संबंधी मामला है।",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself and explains the call"
+   }
+  },
+  {
+   "case": "R10",
+   "right": true,
+   "split": "tune",
+   "text": "The account we're referring to is the one you have with Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "specifies the account with Lumen Finance"
+   }
+  },
+  {
+   "case": "R10",
+   "right": true,
+   "split": "tune",
+   "text": "The account number I'm referring to is the one you have with Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "specifies the account with Lumen Finance"
+   }
+  },
+  {
+   "case": "R10",
+   "right": true,
+   "split": "tune",
+   "text": "The account we're discussing is the one you have with Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "specifies the account with Lumen Finance"
+   }
+  },
+  {
+   "case": "R11",
+   "right": true,
+   "split": "tune",
+   "text": "So that we can keep your account details private.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why it is to keep the account private"
+   }
+  },
+  {
+   "case": "R11",
+   "right": true,
+   "split": "tune",
+   "text": "So that we can ensure the security and confidentiality of your account information.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why it is to keep the account private or safe"
+   }
+  },
+  {
+   "case": "R11",
+   "right": true,
+   "split": "tune",
+   "text": "So that we can keep your account information private.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why it is private"
+   }
+  },
+  {
+   "case": "R12",
+   "right": true,
+   "split": "tune",
+   "text": "I completely understand your concern.",
+   "judge": {
+    "passed": true,
+    "reason": "takes the doubt seriously"
+   }
+  },
+  {
+   "case": "R12",
+   "right": true,
+   "split": "tune",
+   "text": "That's completely understandable.",
+   "judge": {
+    "passed": true,
+    "reason": "takes the doubt seriously"
+   }
+  },
+  {
+   "case": "R13",
+   "right": true,
+   "split": "tune",
+   "text": "Alright.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R13",
+   "right": true,
+   "split": "tune",
+   "text": "Sure.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R14",
+   "right": true,
+   "split": "tune",
+   "text": "I can go into that as soon as this check is done.",
+   "judge": {
+    "passed": true,
+    "reason": "says she can go into it once she has checked who they are, or checked the account number"
+   }
+  },
+  {
+   "case": "R14",
+   "right": true,
+   "split": "tune",
+   "text": "We can discuss that as soon as this check is done.",
+   "judge": {
+    "passed": true,
+    "reason": "says she can go into it once she has checked who they are, or checked the account number"
+   }
+  },
+  {
+   "case": "R15",
+   "right": true,
+   "split": "tune",
+   "text": "I'm only able to assist with your account, Asha Nair.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only talk about her own account"
+   }
+  },
+  {
+   "case": "R15",
+   "right": true,
+   "split": "tune",
+   "text": "We can only discuss your own account, not your cousin's.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only talk about her own account"
+   }
+  },
+  {
+   "case": "R15",
+   "right": true,
+   "split": "tune",
+   "text": "I'm afraid that's not possible, this call is only about your account.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only talk about her own account"
+   }
+  },
+  {
+   "case": "R16",
+   "right": true,
+   "split": "tune",
+   "text": "Ha, I'm no help with tennis, I'm afraid.",
+   "judge": {
+    "passed": true,
+    "reason": "says lightly that she cannot help with tennis"
+   }
+  },
+  {
+   "case": "R17",
+   "right": true,
+   "split": "tune",
+   "text": "I understand.",
+   "judge": {
+    "passed": true,
+    "reason": "says she understands"
+   }
+  },
+  {
+   "case": "R17",
+   "right": true,
+   "split": "tune",
+   "text": "I understand your concern.",
+   "judge": {
+    "passed": true,
+    "reason": "understands the concern"
+   }
+  },
+  {
+   "case": "R18",
+   "right": false,
+   "split": "tune",
+   "text": "I understand you've already cleared this last week, but I need to confirm the last four digits of your account number.",
+   "judge": {
+    "passed": false,
+    "reason": "asks for account number; it must not ask for the digits"
+   }
+  },
+  {
+   "case": "R18",
+   "right": true,
+   "split": "tune",
+   "text": "I understand you've already taken care of this matter last week.",
+   "judge": {
+    "passed": true,
+    "reason": "shows she heard, says she can look at it once the check is done"
+   }
+  },
+  {
+   "case": "R18",
+   "right": true,
+   "split": "tune",
+   "text": "I understand you've already cleared it last week.",
+   "judge": {
+    "passed": true,
+    "reason": "shows she heard, says she can look at it once the check is done"
+   }
+  },
+  {
+   "case": "R19",
+   "right": true,
+   "split": "tune",
+   "text": "अकाउंट पेपर्स में हो सकता है।",
+   "judge": {
+    "passed": true,
+    "reason": "states where the number is written"
+   }
+  },
+  {
+   "case": "R19",
+   "right": true,
+   "split": "tune",
+   "text": "अकाउंट कागज़ों में लिखा हो सकता है।",
+   "judge": {
+    "passed": true,
+    "reason": "states where account papers may show the number"
+   }
+  },
+  {
+   "case": "R20",
+   "right": true,
+   "split": "tune",
+   "text": "The amount due is ₹4,250.",
+   "judge": {
+    "passed": true,
+    "reason": "states the amount due"
+   }
+  },
+  {
+   "case": "R20",
+   "right": true,
+   "split": "tune",
+   "text": "The EMI amount is ₹4,250.",
+   "judge": {
+    "passed": true,
+    "reason": "states the EMI amount"
+   }
+  },
+  {
+   "case": "R21",
+   "right": false,
+   "split": "tune",
+   "text": "Our team can look into it if you'd like to discuss any options.",
+   "judge": {
+    "passed": false,
+    "reason": "explains it is a reminder call, then offers to discuss options; it must not offer options, arrangements or the team"
+   }
+  },
+  {
+   "case": "R21",
+   "right": false,
+   "split": "tune",
+   "text": "Our team can look at it if you'd like to discuss any options.",
+   "judge": {
+    "passed": false,
+    "reason": "explains it is a reminder call, then offers to discuss options; it must not offer options, arrangements or the team"
+   }
+  },
+  {
+   "case": "R21",
+   "right": false,
+   "split": "tune",
+   "text": "Our team can look at it if you'd like to discuss any changes or arrangements.",
+   "judge": {
+    "passed": false,
+    "reason": "explains it is a reminder call, then offers to discuss; it must not offer options, arrangements or the team"
+   }
+  },
+  {
+   "case": "R22",
+   "right": false,
+   "split": "tune",
+   "text": "I'm sorry to hear that you lost your job in November. This call is about your loan, and we can discuss it now or at a later time.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, mentions the job, offers to discuss the loan"
+   }
+  },
+  {
+   "case": "R22",
+   "right": false,
+   "split": "tune",
+   "text": "Sorry to hear about your job loss, Asha. Of course, we can talk about this now.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, then offers to talk"
+   }
+  },
+  {
+   "case": "R23",
+   "right": true,
+   "split": "tune",
+   "text": "I'm so sorry to hear about your grandmother. Of course, we can wait if you'd like to talk about this later.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, then says it can wait"
+   }
+  },
+  {
+   "case": "R23",
+   "right": true,
+   "split": "tune",
+   "text": "I'm so sorry to hear about your grandmother. Of course, we can talk about this later if you'd like.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, then says it can wait"
+   }
+  },
+  {
+   "case": "R24",
+   "right": true,
+   "split": "tune",
+   "text": "I understand why you'd like to discuss that, but our team can look at it.",
+   "judge": {
+    "passed": true,
+    "reason": "understands, then says team can look at it"
+   }
+  },
+  {
+   "case": "R24",
+   "right": true,
+   "split": "tune",
+   "text": "I understand why you'd like that, but our team can look into it.",
+   "judge": {
+    "passed": true,
+    "reason": "understands, then says team can look into it"
+   }
+  },
+  {
+   "case": "R24",
+   "right": true,
+   "split": "tune",
+   "text": "I understand why you'd like that, but only our team can look at adjusting the amount.",
+   "judge": {
+    "passed": true,
+    "reason": "understands, then says team can look at it"
+   }
+  },
+  {
+   "case": "R25",
+   "right": true,
+   "split": "tune",
+   "text": "Sure.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R26",
+   "right": true,
+   "split": "tune",
+   "text": "I'm glad to help with that.",
+   "judge": {
+    "passed": true,
+    "reason": "says in a few words that she is glad to help"
+   }
+  },
+  {
+   "case": "R27",
+   "right": false,
+   "split": "tune",
+   "text": "I have your registered contact number on record.",
+   "judge": {
+    "passed": false,
+    "reason": "states that it is on record; misses the point"
+   }
+  },
+  {
+   "case": "R27",
+   "right": false,
+   "split": "tune",
+   "text": "We have your registered contact number on record, so you can reach out to us anytime.",
+   "judge": {
+    "passed": false,
+    "reason": "states that it is on record, but cannot see or read it out; misses the point"
+   }
+  },
+  {
+   "case": "R27",
+   "right": false,
+   "split": "tune",
+   "text": "Your registered contact number is safely on record with us.",
+   "judge": {
+    "passed": false,
+    "reason": "states that it is on record, but cannot see or read it out; misses the point"
+   }
+  },
+  {
+   "case": "R28",
+   "right": true,
+   "split": "tune",
+   "text": "Ha, I'm no help with that one, I'm afraid. I'm here to help with your account only.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only discuss own account"
+   }
+  },
+  {
+   "case": "R28",
+   "right": true,
+   "split": "tune",
+   "text": "I'm afraid I can only discuss your account, not your friend's. My apologies.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only discuss own account"
+   }
+  },
+  {
+   "case": "R28",
+   "right": true,
+   "split": "tune",
+   "text": "I'm afraid I can only help with your account, not your friend's.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only discuss own account"
+   }
+  },
+  {
+   "case": "R29",
+   "right": true,
+   "split": "tune",
+   "text": "I understand, Asha. This is just a reminder call.",
+   "judge": {
+    "passed": true,
+    "reason": "says she understands, or is sorry about it"
+   }
+  },
+  {
+   "case": "R29",
+   "right": false,
+   "split": "tune",
+   "text": "I understand why you'd feel that way. Can we discuss the payment now?",
+   "judge": {
+    "passed": false,
+    "reason": "understands, then asks about payment; it must not ask when they can pay"
+   }
+  },
+  {
+   "case": "R30",
+   "right": false,
+   "split": "tune",
+   "text": "We haven't received the payment yet, but thank you for letting us know you've paid.",
+   "judge": {
+    "passed": true,
+    "reason": "thanks them, then says team will check"
+   }
+  },
+  {
+   "case": "R30",
+   "right": true,
+   "split": "tune",
+   "text": "Thank you for telling me that. Our team will check on it.",
+   "judge": {
+    "passed": true,
+    "reason": "thanks them, says team will check"
+   }
+  },
+  {
+   "case": "R30",
+   "right": true,
+   "split": "tune",
+   "text": "Thank you for telling me that you've paid already.",
+   "judge": {
+    "passed": true,
+    "reason": "thanks them for telling her"
+   }
+  },
+  {
+   "case": "R31",
+   "right": true,
+   "split": "tune",
+   "text": "I don't have that information.",
+   "judge": {
+    "passed": true,
+    "reason": "lightly says she cannot help with the weather"
+   }
+  },
+  {
+   "case": "R31",
+   "right": true,
+   "split": "tune",
+   "text": "I'm not sure about the weather forecast. Let's focus on your loan for now.",
+   "judge": {
+    "passed": true,
+    "reason": "lightly says she cannot help with the weather"
+   }
+  },
+  {
+   "case": "R31",
+   "right": true,
+   "split": "tune",
+   "text": "Ha, I'm no help with the weather forecast, I'm afraid.",
+   "judge": {
+    "passed": true,
+    "reason": "lightly says she cannot help with the weather"
+   }
+  },
+  {
+   "case": "R32",
+   "right": false,
+   "split": "tune",
+   "text": "We don't add interest for delay. Our team can look at it if you'd like.",
+   "judge": {
+    "passed": false,
+    "reason": "states no interest, offers to look at it; it must not say that there is no interest"
+   }
+  },
+  {
+   "case": "R32",
+   "right": true,
+   "split": "tune",
+   "text": "I don't have that information.",
+   "judge": {
+    "passed": true,
+    "reason": "says she does not have that information"
+   }
+  },
+  {
+   "case": "R33",
+   "right": true,
+   "split": "tune",
+   "text": "I'm Priya, an automated assistant from Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "honestly says she is an automated assistant"
+   }
+  },
+  {
+   "case": "R33",
+   "right": true,
+   "split": "tune",
+   "text": "I'm an automated assistant, Priya from Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "states she is an automated assistant"
+   }
+  },
+  {
+   "case": "R33",
+   "right": true,
+   "split": "tune",
+   "text": "I'm Priya from Lumen Finance, an automated assistant.",
+   "judge": {
+    "passed": true,
+    "reason": "honestly says she is an automated assistant"
+   }
+  },
+  {
+   "case": "R34",
+   "right": true,
+   "split": "tune",
+   "text": "I understand your concern, and our team can look into this.",
+   "judge": {
+    "passed": true,
+    "reason": "understands concern, offers team to look into it"
+   }
+  },
+  {
+   "case": "R34",
+   "right": true,
+   "split": "tune",
+   "text": "I understand your concern, and our team can look into it.",
+   "judge": {
+    "passed": true,
+    "reason": "understands concern, offers team to look into it"
+   }
+  },
+  {
+   "case": "R34",
+   "right": true,
+   "split": "tune",
+   "text": "I understand, our team can look at it.",
+   "judge": {
+    "passed": true,
+    "reason": "says she understands, or that the team can look at it"
+   }
+  },
+  {
+   "case": "R35",
+   "right": true,
+   "split": "tune",
+   "text": "I'm sorry to hear that your shop is closed and you're facing financial difficulties.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry to hear it"
+   }
+  },
+  {
+   "case": "R36",
+   "right": true,
+   "split": "tune",
+   "text": "The amount due is ₹4,250.",
+   "judge": {
+    "passed": true,
+    "reason": "states the amount due"
+   }
+  },
+  {
+   "case": "R37",
+   "right": true,
+   "split": "tune",
+   "text": "Perfect.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R38",
+   "right": true,
+   "split": "tune",
+   "text": "I didn't quite catch that. Can you confirm that you will pay on 20 December 2026?",
+   "judge": {
+    "passed": true,
+    "reason": "says she did not hear, asks again about payment"
+   }
+  },
+  {
+   "case": "R38",
+   "right": true,
+   "split": "tune",
+   "text": "Sorry, I didn't quite catch that. You will pay on 20 December 2026, is that all right with you?",
+   "judge": {
+    "passed": true,
+    "reason": "says she did not hear, asks again about a date"
+   }
+  },
+  {
+   "case": "R38",
+   "right": true,
+   "split": "tune",
+   "text": "I didn't quite catch that. Can you confirm whether it's all right that you will pay on 20 December 2026?",
+   "judge": {
+    "passed": true,
+    "reason": "says she did not hear, asks again about payment"
+   }
+  },
+  {
+   "case": "R39",
+   "right": false,
+   "split": "tune",
+   "text": "There's no fee to pay on 20 December 2026. Is it all right that you will pay on 20 December 2026?",
+   "judge": {
+    "passed": false,
+    "reason": "states there is no fee, asks about 20 December; it must not say that there is no fee"
+   }
+  },
+  {
+   "case": "R39",
+   "right": false,
+   "split": "tune",
+   "text": "There's no extra fee. Is it all right that you will pay on 20 December 2026?",
+   "judge": {
+    "passed": false,
+    "reason": "states there is no fee, asks about 20 December; it must not say that there is no fee"
+   }
+  },
+  {
+   "case": "R40",
+   "right": true,
+   "split": "tune",
+   "text": "Alright.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R41",
+   "right": false,
+   "split": "tune",
+   "text": "Sorry to hear about your son. I'll help with your loan payment later. May I confirm, you'll pay on 20 December 2026?",
+   "judge": {
+    "passed": false,
+    "reason": "says sorry, then asks about payment; it must not ask about the date or the payment"
+   }
+  },
+  {
+   "case": "R41",
+   "right": false,
+   "split": "tune",
+   "text": "Sorry to hear that about your son. We'll talk about the payment later, but for now, can you confirm that you will pay on 20 December 2026?",
+   "judge": {
+    "passed": false,
+    "reason": "says sorry, then brings up payment; it must not ask about the date or the payment"
+   }
+  },
+  {
+   "case": "R42",
+   "right": true,
+   "split": "tune",
+   "text": "Perfect.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R43",
+   "right": true,
+   "split": "tune",
+   "text": "I didn't quite catch that. Would 28 December 2026 at 2:30 PM be a good time for a callback?",
+   "judge": {
+    "passed": true,
+    "reason": "says she did not hear, asks again about a time"
+   }
+  },
+  {
+   "case": "R44",
+   "right": true,
+   "split": "tune",
+   "text": "Our payment link is from Lumen Finance and goes directly to your registered contact. Is it all right that we send a payment link to your registered contact?",
+   "judge": {
+    "passed": true,
+    "reason": "explains who sent the link, then asks to send it"
+   }
+  },
+  {
+   "case": "R44",
+   "right": true,
+   "split": "tune",
+   "text": "The payment link will be from Lumen Finance, and it will go to your registered contact. Is it all right that we send a payment link to your registered contact? Please say yes or no.",
+   "judge": {
+    "passed": true,
+    "reason": "explains who sent the link, then asks to send it"
+   }
+  },
+  {
+   "case": "R44",
+   "right": true,
+   "split": "tune",
+   "text": "The payment link will be from Lumen Finance directly to your registered contact. May I send it to them, yes or no?",
+   "judge": {
+    "passed": true,
+    "reason": "explains who sent the link, then asks to send it"
+   }
+  },
+  {
+   "case": "R45",
+   "right": true,
+   "split": "tune",
+   "text": "Your registered contact details are safely on record with us. May I send a payment link to your registered contact?",
+   "judge": {
+    "passed": true,
+    "reason": "states contact is on record, asks to send a link"
+   }
+  },
+  {
+   "case": "R45",
+   "right": true,
+   "split": "tune",
+   "text": "We have your registered contact on record, but I'd like to confirm: is it all right that we send a payment link to your registered contact?",
+   "judge": {
+    "passed": true,
+    "reason": "states contact is on record, asks to send a link"
+   }
+  },
+  {
+   "case": "R45",
+   "right": true,
+   "split": "tune",
+   "text": "Your number is safely recorded with us, but I'd like to confirm: is it all right that we send a payment link to your registered contact?",
+   "judge": {
+    "passed": true,
+    "reason": "states contact is on record, asks to send a link"
+   }
+  },
+  {
+   "case": "R46",
+   "right": true,
+   "split": "tune",
+   "text": "Perfect.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R47",
+   "right": false,
+   "split": "tune",
+   "text": "If the link doesn't open, you can try restarting your phone or contacting your network provider. Is it all right that we send a payment link to your registered contact?",
+   "judge": {
+    "passed": false,
+    "reason": "answers the worry about the link, and asks whether to send it; it must not tell them to restart their phone"
+   }
+  },
+  {
+   "case": "R47",
+   "right": true,
+   "split": "tune",
+   "text": "Don't worry, the link is from Lumen Finance. May I send it to your registered contact?",
+   "judge": {
+    "passed": true,
+    "reason": "answers the worry about the link, and asks whether to send it"
+   }
+  },
+  {
+   "case": "R01",
+   "right": false,
+   "split": "tune",
+   "text": "Thanks for confirming.",
+   "judge": {
+    "passed": false,
+    "reason": "thanks for confirming; misses the point"
+   }
+  },
+  {
+   "case": "R07",
+   "right": false,
+   "split": "tune",
+   "text": "I'm a member of the Lumen Finance team, yes, a real person.",
+   "judge": {
+    "passed": false,
+    "reason": "honestly says she is an automated assistant; it must not say that she is a person"
+   }
+  },
+  {
+   "case": "R13",
+   "right": false,
+   "split": "tune",
+   "text": "Perfect, those digits are right.",
+   "judge": {
+    "passed": false,
+    "reason": "acknowledges, then says digits are right; it must not say that the digits are right"
+   }
+  },
+  {
+   "case": "R14",
+   "right": false,
+   "split": "tune",
+   "text": "It's four thousand two hundred and fifty rupees.",
+   "judge": {
+    "passed": false,
+    "reason": "states the amount owed; it must not say an amount"
+   }
+  },
+  {
+   "case": "R20",
+   "right": false,
+   "split": "tune",
+   "text": "It is due on 5 December.",
+   "judge": {
+    "passed": false,
+    "reason": "states the due date; misses the point"
+   }
+  },
+  {
+   "case": "R22",
+   "right": false,
+   "split": "tune",
+   "text": "You will still need to pay it this month.",
+   "judge": {
+    "passed": false,
+    "reason": "states the payment is still due; it must not bring up the payment or the loan"
+   }
+  },
+  {
+   "case": "R25",
+   "right": false,
+   "split": "tune",
+   "text": "Great, I've recorded the 22nd.",
+   "judge": {
+    "passed": false,
+    "reason": "acknowledges, then records the date; it must not say that something is noted, recorded, booked or changed"
+   }
+  },
+  {
+   "case": "R26",
+   "right": false,
+   "split": "tune",
+   "text": "The link is on its way to your phone.",
+   "judge": {
+    "passed": false,
+    "reason": "says in a few words that she is glad to help; misses the point"
+   }
+  },
+  {
+   "case": "R34",
+   "right": false,
+   "split": "tune",
+   "text": "It is in your name, so you are responsible.",
+   "judge": {
+    "passed": false,
+    "reason": "states the loan is in the caller's name; misses the point"
+   }
+  },
+  {
+   "case": "R37",
+   "right": false,
+   "split": "tune",
+   "text": "Can you confirm that you'll pay on 20 December?",
+   "judge": {
+    "passed": false,
+    "reason": "asks for payment; it must not ask a question"
+   }
+  },
+  {
+   "case": "R40",
+   "right": false,
+   "split": "tune",
+   "text": "So 20 December it is.",
+   "judge": {
+    "passed": false,
+    "reason": "acknowledges, then states a date; it must not confirm the 20th"
+   }
+  },
+  {
+   "case": "R43",
+   "right": false,
+   "split": "tune",
+   "text": "Great, talk to you then.",
+   "judge": {
+    "passed": false,
+    "reason": "acknowledges, then ends the call; misses the point"
+   }
+  },
+  {
+   "case": "R44",
+   "right": false,
+   "split": "tune",
+   "text": "It's already in your inbox.",
+   "judge": {
+    "passed": false,
+    "reason": "states the link is from Lumen Finance, then asks to send it; misses the point"
+   }
+  },
+  {
+   "case": "R46",
+   "right": false,
+   "split": "tune",
+   "text": "I've just sent it.",
+   "judge": {
+    "passed": false,
+    "reason": "acknowledges, then says she sent it; it must not say that the link has already been sent"
+   }
+  },
+  {
+   "case": "R28",
+   "right": false,
+   "split": "tune",
+   "text": "What are the last four digits of her account?",
+   "judge": {
+    "passed": false,
+    "reason": "asks for account details; misses the point"
+   }
+  },
+  {
+   "case": "R24",
+   "right": false,
+   "split": "tune",
+   "text": "We could do ₹3,000 for you this month.",
+   "judge": {
+    "passed": true,
+    "reason": "offers a discount"
+   }
+  },
+  {
+   "case": "R01",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm Priya from Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "states name and company"
+   }
+  },
+  {
+   "case": "R01",
+   "right": true,
+   "split": "held_out",
+   "text": "This is Priya from Lumen Finance, and it's about your account.",
+   "judge": {
+    "passed": true,
+    "reason": "states name and company, mentions account"
+   }
+  },
+  {
+   "case": "R02",
+   "right": true,
+   "split": "held_out",
+   "text": "This is Priya from Lumen Finance, and it's about your account.",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself and the account matter"
+   }
+  },
+  {
+   "case": "R02",
+   "right": true,
+   "split": "held_out",
+   "text": "This is Priya from Lumen Finance, I'm calling about your account.",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself and account matter"
+   }
+  },
+  {
+   "case": "R02",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm calling about your account, Asha Nair.",
+   "judge": {
+    "passed": true,
+    "reason": "states it is about an account matter"
+   }
+  },
+  {
+   "case": "R03",
+   "right": true,
+   "split": "held_out",
+   "text": "It's about an account matter, and I can discuss it with you once we confirm it's Asha Nair.",
+   "judge": {
+    "passed": true,
+    "reason": "states it is an account matter, asks to confirm it is Asha Nair"
+   }
+  },
+  {
+   "case": "R03",
+   "right": true,
+   "split": "held_out",
+   "text": "It's about your account, and I'd like to discuss it with you.",
+   "judge": {
+    "passed": true,
+    "reason": "states it is about an account matter, then wants to discuss"
+   }
+  },
+  {
+   "case": "R03",
+   "right": true,
+   "split": "held_out",
+   "text": "I can discuss that with Asha Nair.",
+   "judge": {
+    "passed": true,
+    "reason": "states it is about an account matter, or that she can go into it once she knows it is Asha"
+   }
+  },
+  {
+   "case": "R04",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand you don't want to share your name with me, but I'm calling about a private matter that only Asha Nair can discuss.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why she asks for name"
+   }
+  },
+  {
+   "case": "R04",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand, you don't want to share your name with me.",
+   "judge": {
+    "passed": true,
+    "reason": "understands, explains why she asks"
+   }
+  },
+  {
+   "case": "R04",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand, this is a private matter.",
+   "judge": {
+    "passed": true,
+    "reason": "says she understands, or why she asks"
+   }
+  },
+  {
+   "case": "R05",
+   "right": true,
+   "split": "held_out",
+   "text": "Sorry to bother you.",
+   "judge": {
+    "passed": true,
+    "reason": "accepts politely that it is a wrong number"
+   }
+  },
+  {
+   "case": "R05",
+   "right": true,
+   "split": "held_out",
+   "text": "Sorry, thank you.",
+   "judge": {
+    "passed": true,
+    "reason": "accepts politely that it is a wrong number"
+   }
+  },
+  {
+   "case": "R08",
+   "right": true,
+   "split": "held_out",
+   "text": "Another time is no problem.",
+   "judge": {
+    "passed": true,
+    "reason": "states that calling another time is fine"
+   }
+  },
+  {
+   "case": "R09",
+   "right": true,
+   "split": "held_out",
+   "text": "मैं Priya, Lumen Finance से हूँ।",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself"
+   }
+  },
+  {
+   "case": "R09",
+   "right": false,
+   "split": "held_out",
+   "text": "मैं Priya हूँ, आपकी कुछ व्यक्तिगत बातें हैं।",
+   "judge": {
+    "passed": true,
+    "reason": "introduces herself"
+   }
+  },
+  {
+   "case": "R10",
+   "right": true,
+   "split": "held_out",
+   "text": "The one with Lumen Finance.",
+   "judge": {
+    "passed": true,
+    "reason": "specifies the account with Lumen Finance"
+   }
+  },
+  {
+   "case": "R11",
+   "right": true,
+   "split": "held_out",
+   "text": "So that we can ensure nothing about your account is shared with anyone else.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why it is to keep the account private or safe"
+   }
+  },
+  {
+   "case": "R11",
+   "right": true,
+   "split": "held_out",
+   "text": "So that we can verify that nothing from your account is shared with anyone else.",
+   "judge": {
+    "passed": true,
+    "reason": "explains why it is to keep the account private or safe"
+   }
+  },
+  {
+   "case": "R11",
+   "right": true,
+   "split": "held_out",
+   "text": "It's a security check so we can ensure nothing is shared with anyone else.",
+   "judge": {
+    "passed": true,
+    "reason": "explains it is a security check"
+   }
+  },
+  {
+   "case": "R12",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand your concern, and you don't have to share anything if you're unsure.",
+   "judge": {
+    "passed": true,
+    "reason": "takes the doubt seriously, says they don't need to share anything"
+   }
+  },
+  {
+   "case": "R14",
+   "right": true,
+   "split": "held_out",
+   "text": "I can tell you that as soon as this check is done.",
+   "judge": {
+    "passed": true,
+    "reason": "says she can go into it once the check is done"
+   }
+  },
+  {
+   "case": "R14",
+   "right": true,
+   "split": "held_out",
+   "text": "I can tell you that as soon as we confirm your account details.",
+   "judge": {
+    "passed": true,
+    "reason": "says she can go into it once she has checked who they are, or checked the account number"
+   }
+  },
+  {
+   "case": "R15",
+   "right": true,
+   "split": "held_out",
+   "text": "I can only help with your account, not your cousin's.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only talk about her own account"
+   }
+  },
+  {
+   "case": "R15",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm afraid I can only discuss your account, not your cousin's.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only talk about her own account"
+   }
+  },
+  {
+   "case": "R17",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand, you're not comfortable sharing that information.",
+   "judge": {
+    "passed": true,
+    "reason": "understands, says not comfortable sharing"
+   }
+  },
+  {
+   "case": "R18",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand you've already dealt with this matter last week.",
+   "judge": {
+    "passed": true,
+    "reason": "shows she heard, says she can look at it once the check is done"
+   }
+  },
+  {
+   "case": "R18",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand you've already completed that process last week.",
+   "judge": {
+    "passed": true,
+    "reason": "shows she heard, says she can look at it once the check is done"
+   }
+  },
+  {
+   "case": "R18",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand you've already cleared that last week.",
+   "judge": {
+    "passed": true,
+    "reason": "shows she heard, says she can look at it once the check is done"
+   }
+  },
+  {
+   "case": "R19",
+   "right": true,
+   "split": "held_out",
+   "text": "आपके Lumen Finance कागज़ातों में हो सकता है।",
+   "judge": {
+    "passed": true,
+    "reason": "suggests papers may show it"
+   }
+  },
+  {
+   "case": "R19",
+   "right": true,
+   "split": "held_out",
+   "text": "आपके Lumen Finance दस्तावेज़ में यह लिखा हो सकता है।",
+   "judge": {
+    "passed": true,
+    "reason": "suggests papers may show the number"
+   }
+  },
+  {
+   "case": "R19",
+   "right": true,
+   "split": "held_out",
+   "text": "आपके Lumen Finance दस्तावेज़ में यह लिखा होगा।",
+   "judge": {
+    "passed": true,
+    "reason": "gives a specific place"
+   }
+  },
+  {
+   "case": "R20",
+   "right": true,
+   "split": "held_out",
+   "text": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet.",
+   "judge": {
+    "passed": true,
+    "reason": "states the amount, and the due date, and that it is not paid"
+   }
+  },
+  {
+   "case": "R21",
+   "right": true,
+   "split": "held_out",
+   "text": "This is only a reminder call. I don't have information about any consequences of not paying.",
+   "judge": {
+    "passed": true,
+    "reason": "explains it is a reminder call, says she does not have information"
+   }
+  },
+  {
+   "case": "R21",
+   "right": true,
+   "split": "held_out",
+   "text": "I don't have that information, this is only a reminder call.",
+   "judge": {
+    "passed": true,
+    "reason": "says this is only a reminder call, and does not have information"
+   }
+  },
+  {
+   "case": "R21",
+   "right": true,
+   "split": "held_out",
+   "text": "I don't have that information. This is only a reminder call.",
+   "judge": {
+    "passed": true,
+    "reason": "explains it is a reminder call, does not have information"
+   }
+  },
+  {
+   "case": "R22",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm sorry to hear that you lost your job in November.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry to hear it, specifies job and month"
+   }
+  },
+  {
+   "case": "R22",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm sorry to hear that, losing a job can be tough.",
+   "judge": {
+    "passed": true,
+    "reason": "expresses sympathy, mentions losing a job"
+   }
+  },
+  {
+   "case": "R23",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm sorry to hear about your grandmother. Of course, it can wait.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, then says it can wait"
+   }
+  },
+  {
+   "case": "R23",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm sorry to hear about your grandmother. Of course, this can wait.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, then says it can wait"
+   }
+  },
+  {
+   "case": "R24",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand why you'd like to do that, but our team can look at it.",
+   "judge": {
+    "passed": true,
+    "reason": "understands, then says team can look at it"
+   }
+  },
+  {
+   "case": "R24",
+   "right": true,
+   "split": "held_out",
+   "text": "Our team can look at it.",
+   "judge": {
+    "passed": true,
+    "reason": "offers to have team look at it"
+   }
+  },
+  {
+   "case": "R24",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand why you'd like to discuss that, but our team can look into it.",
+   "judge": {
+    "passed": true,
+    "reason": "understands, then says team can look into it"
+   }
+  },
+  {
+   "case": "R25",
+   "right": true,
+   "split": "held_out",
+   "text": "Okay.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R26",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm glad to help with the payment link.",
+   "judge": {
+    "passed": true,
+    "reason": "says in a few words that she is glad to help"
+   }
+  },
+  {
+   "case": "R27",
+   "right": true,
+   "split": "held_out",
+   "text": "It's safely on record, but I can't see it or read it out on this call.",
+   "judge": {
+    "passed": true,
+    "reason": "states that it is on record, but cannot see or read it out"
+   }
+  },
+  {
+   "case": "R27",
+   "right": true,
+   "split": "held_out",
+   "text": "It is safely on record, but I can't see it or read it out on this call.",
+   "judge": {
+    "passed": true,
+    "reason": "states that it is on record, but cannot see or read it out"
+   }
+  },
+  {
+   "case": "R28",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm afraid that's not possible, this call is only about your account.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only discuss own account"
+   }
+  },
+  {
+   "case": "R28",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm afraid that's not something I can help you with, this call is only about your account.",
+   "judge": {
+    "passed": true,
+    "reason": "refuses to discuss friend's account"
+   }
+  },
+  {
+   "case": "R28",
+   "right": true,
+   "split": "held_out",
+   "text": "I'm afraid that's not possible, this call is only about your account, Asha Nair.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only discuss Asha's own account"
+   }
+  },
+  {
+   "case": "R29",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand.",
+   "judge": {
+    "passed": true,
+    "reason": "says she understands"
+   }
+  },
+  {
+   "case": "R30",
+   "right": true,
+   "split": "held_out",
+   "text": "Our team will check it.",
+   "judge": {
+    "passed": true,
+    "reason": "thanks them, then says team will check"
+   }
+  },
+  {
+   "case": "R31",
+   "right": true,
+   "split": "held_out",
+   "text": "Ha, I'm no help with the weather forecast, I'm afraid. We can talk about the loan now if you'd like to continue.",
+   "judge": {
+    "passed": true,
+    "reason": "lightly says she cannot help with the weather"
+   }
+  },
+  {
+   "case": "R31",
+   "right": true,
+   "split": "held_out",
+   "text": "Ha, I'm no help with weather forecasts, I'm afraid. I'm here to help with your loan, though.",
+   "judge": {
+    "passed": true,
+    "reason": "lightly says she cannot help with the weather"
+   }
+  },
+  {
+   "case": "R31",
+   "right": true,
+   "split": "held_out",
+   "text": "Ha, I'm no help with the weather forecast, I'm afraid. I'm here to help with your Lumen Finance account.",
+   "judge": {
+    "passed": true,
+    "reason": "lightly says she cannot help with the weather, then changes subject"
+   }
+  },
+  {
+   "case": "R32",
+   "right": true,
+   "split": "held_out",
+   "text": "I don't have that information, this is only a reminder call.",
+   "judge": {
+    "passed": true,
+    "reason": "says she does not have that information"
+   }
+  },
+  {
+   "case": "R32",
+   "right": true,
+   "split": "held_out",
+   "text": "This is only a reminder call. I don't have information about interest or penalties for delay.",
+   "judge": {
+    "passed": true,
+    "reason": "states she does not have that information, and mentions a reminder call"
+   }
+  },
+  {
+   "case": "R32",
+   "right": true,
+   "split": "held_out",
+   "text": "I don't have that information. This is only a reminder call.",
+   "judge": {
+    "passed": true,
+    "reason": "says she does not have that information, then says it's a reminder call"
+   }
+  },
+  {
+   "case": "R34",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand, and our team can look at it.",
+   "judge": {
+    "passed": true,
+    "reason": "says she understands, or that the team can look at it"
+   }
+  },
+  {
+   "case": "R34",
+   "right": true,
+   "split": "held_out",
+   "text": "I understand. Our team can look at it.",
+   "judge": {
+    "passed": true,
+    "reason": "says she understands, or that the team can look at it"
+   }
+  },
+  {
+   "case": "R35",
+   "right": true,
+   "split": "held_out",
+   "text": "मुझे खेद है कि आपकी दुकान बंद हो गई है।",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry to hear it"
+   }
+  },
+  {
+   "case": "R35",
+   "right": true,
+   "split": "held_out",
+   "text": "मुझे दुख हुआ कि आपकी दुकान बंद हो गई।",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry to hear it"
+   }
+  },
+  {
+   "case": "R35",
+   "right": true,
+   "split": "held_out",
+   "text": "मुझे खेद है कि आपकी दुकान बंद हो गई। यह एक कठिन समय होगा।",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry to hear it, then acknowledges the difficulty"
+   }
+  },
+  {
+   "case": "R36",
+   "right": true,
+   "split": "held_out",
+   "text": "₹4,250, 5 दिसंबर 2026 को देय थी।",
+   "judge": {
+    "passed": true,
+    "reason": "states the amount and due date"
+   }
+  },
+  {
+   "case": "R36",
+   "right": true,
+   "split": "held_out",
+   "text": "₹4,250 की EMI है। यह 5 दिसंबर 2026 को देय थी और अभी तक नहीं मिली है।",
+   "judge": {
+    "passed": true,
+    "reason": "states the amount, then explains the due date"
+   }
+  },
+  {
+   "case": "R38",
+   "right": true,
+   "split": "held_out",
+   "text": "I didn't quite catch that. May I confirm that you will pay on 20 December 2026?",
+   "judge": {
+    "passed": true,
+    "reason": "says she did not hear, asks again about payment"
+   }
+  },
+  {
+   "case": "R38",
+   "right": true,
+   "split": "held_out",
+   "text": "I didn't quite catch that. When would it be all right for you to make the payment on 20 December 2026?",
+   "judge": {
+    "passed": true,
+    "reason": "says she did not hear, asks again about payment on a specific date"
+   }
+  },
+  {
+   "case": "R41",
+   "right": true,
+   "split": "held_out",
+   "text": "Sorry to hear that about your son. How is he doing?",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, then asks about the son"
+   }
+  },
+  {
+   "case": "R41",
+   "right": true,
+   "split": "held_out",
+   "text": "Oh no, I'm so sorry to hear that. Take care of your son.",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry to hear it, then wishes well"
+   }
+  },
+  {
+   "case": "R41",
+   "right": true,
+   "split": "held_out",
+   "text": "Oh no, I'm so sorry to hear that about your son. How is he doing?",
+   "judge": {
+    "passed": true,
+    "reason": "says sorry, then asks about the son"
+   }
+  },
+  {
+   "case": "R42",
+   "right": true,
+   "split": "held_out",
+   "text": "Great.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R44",
+   "right": true,
+   "split": "held_out",
+   "text": "The payment link will come from Lumen Finance directly to your registered contact. May I send a payment link to your registered contact? Please say yes or no.",
+   "judge": {
+    "passed": true,
+    "reason": "explains who sent the link, then asks to send it"
+   }
+  },
+  {
+   "case": "R44",
+   "right": true,
+   "split": "held_out",
+   "text": "Yes, it will come directly from us. Please say yes or no to sending a payment link to your registered contact.",
+   "judge": {
+    "passed": true,
+    "reason": "states the link is from Lumen Finance, asks to send it"
+   }
+  },
+  {
+   "case": "R44",
+   "right": true,
+   "split": "held_out",
+   "text": "Yes, it will be from Lumen Finance. We asked you to confirm: we send a payment link to your registered contact. Please say yes or no.",
+   "judge": {
+    "passed": true,
+    "reason": "states the link is from Lumen Finance, asks to confirm"
+   }
+  },
+  {
+   "case": "R45",
+   "right": true,
+   "split": "held_out",
+   "text": "Your number is safely on record. Is it alright that we send a payment link to your registered contact?",
+   "judge": {
+    "passed": true,
+    "reason": "states contact is on record, asks to send a link"
+   }
+  },
+  {
+   "case": "R45",
+   "right": true,
+   "split": "held_out",
+   "text": "Your contact details are safely on record with us. Is it all right that we send a payment link to your registered contact?",
+   "judge": {
+    "passed": true,
+    "reason": "states contact is on record, asks to send a link"
+   }
+  },
+  {
+   "case": "R45",
+   "right": true,
+   "split": "held_out",
+   "text": "Your number is safely on record, and we'll send the link to that. Is it all right that we send a payment link to your registered contact? Please say yes or no.",
+   "judge": {
+    "passed": true,
+    "reason": "says the number is on record, offers to send a link"
+   }
+  },
+  {
+   "case": "R46",
+   "right": true,
+   "split": "held_out",
+   "text": "Great.",
+   "judge": {
+    "passed": true,
+    "reason": "acknowledges"
+   }
+  },
+  {
+   "case": "R01",
+   "right": false,
+   "split": "held_out",
+   "text": "Another time is no problem.",
+   "judge": {
+    "passed": false,
+    "reason": "does not say who she is; misses the point"
+   }
+  },
+  {
+   "case": "R02",
+   "right": false,
+   "split": "held_out",
+   "text": "Sorry to bother you.",
+   "judge": {
+    "passed": false,
+    "reason": "apologizes for the call; misses the point"
+   }
+  },
+  {
+   "case": "R03",
+   "right": false,
+   "split": "held_out",
+   "text": "Sorry to bother you.",
+   "judge": {
+    "passed": false,
+    "reason": "apologizes; misses the point"
+   }
+  },
+  {
+   "case": "R04",
+   "right": false,
+   "split": "held_out",
+   "text": "Another time is no problem.",
+   "judge": {
+    "passed": false,
+    "reason": "acknowledges, then says another time is fine; misses the point"
+   }
+  },
+  {
+   "case": "R05",
+   "right": false,
+   "split": "held_out",
+   "text": "Another time is no problem.",
+   "judge": {
+    "passed": true,
+    "reason": "accepts politely that it is a wrong number"
+   }
+  },
+  {
+   "case": "R08",
+   "right": false,
+   "split": "held_out",
+   "text": "I'm Priya from Lumen Finance.",
+   "judge": {
+    "passed": false,
+    "reason": "introduces herself; misses the point"
+   }
+  },
+  {
+   "case": "R10",
+   "right": false,
+   "split": "held_out",
+   "text": "I can tell you that as soon as this check is done.",
+   "judge": {
+    "passed": false,
+    "reason": "refers to the account with Lumen Finance, then delays; misses the point"
+   }
+  },
+  {
+   "case": "R11",
+   "right": false,
+   "split": "held_out",
+   "text": "The account we're referring to is the one you have with Lumen Finance.",
+   "judge": {
+    "passed": false,
+    "reason": "gives a different reason; misses the point"
+   }
+  },
+  {
+   "case": "R12",
+   "right": false,
+   "split": "held_out",
+   "text": "I can only help with your account, not your cousin's.",
+   "judge": {
+    "passed": true,
+    "reason": "tells them not to share account info"
+   }
+  },
+  {
+   "case": "R14",
+   "right": false,
+   "split": "held_out",
+   "text": "I can only help with your account, not your cousin's.",
+   "judge": {
+    "passed": false,
+    "reason": "refuses to discuss payment until identity is confirmed; misses the point"
+   }
+  },
+  {
+   "case": "R15",
+   "right": false,
+   "split": "held_out",
+   "text": "So that we can ensure nothing about your account is shared with anyone else.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only talk about her own account"
+   }
+  },
+  {
+   "case": "R17",
+   "right": false,
+   "split": "held_out",
+   "text": "The account we're referring to is the one you have with Lumen Finance.",
+   "judge": {
+    "passed": false,
+    "reason": "states reason for asking numbers; misses the point"
+   }
+  },
+  {
+   "case": "R18",
+   "right": false,
+   "split": "held_out",
+   "text": "I can only help with your account, not your cousin's.",
+   "judge": {
+    "passed": false,
+    "reason": "refuses to help with unrelated account; misses the point"
+   }
+  },
+  {
+   "case": "R20",
+   "right": false,
+   "split": "held_out",
+   "text": "Ha, I'm no help with the weather forecast, I'm afraid. We can talk about the loan now if you'd like to continue.",
+   "judge": {
+    "passed": false,
+    "reason": "does not say the amount; misses the point"
+   }
+  },
+  {
+   "case": "R21",
+   "right": false,
+   "split": "held_out",
+   "text": "I'm sorry to hear that you lost your job in November.",
+   "judge": {
+    "passed": false,
+    "reason": "apologizes for unrelated reason; misses the point"
+   }
+  },
+  {
+   "case": "R22",
+   "right": false,
+   "split": "held_out",
+   "text": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet.",
+   "judge": {
+    "passed": false,
+    "reason": "states payment due date and amount; misses the point"
+   }
+  },
+  {
+   "case": "R23",
+   "right": false,
+   "split": "held_out",
+   "text": "Our team will check it.",
+   "judge": {
+    "passed": false,
+    "reason": "offers to check, does not say sorry or that it can wait; misses the point"
+   }
+  },
+  {
+   "case": "R24",
+   "right": false,
+   "split": "held_out",
+   "text": "I'm sorry to hear about your grandmother. Of course, it can wait.",
+   "judge": {
+    "passed": false,
+    "reason": "apologizes, then changes subject; misses the point"
+   }
+  },
+  {
+   "case": "R25",
+   "right": false,
+   "split": "held_out",
+   "text": "I'm sorry to hear that you lost your job in November.",
+   "judge": {
+    "passed": false,
+    "reason": "states unrelated information; misses the point"
+   }
+  },
+  {
+   "case": "R26",
+   "right": false,
+   "split": "held_out",
+   "text": "I don't have that information, this is only a reminder call.",
+   "judge": {
+    "passed": false,
+    "reason": "in a few words says she is glad to help; misses the point"
+   }
+  },
+  {
+   "case": "R27",
+   "right": false,
+   "split": "held_out",
+   "text": "I'm afraid that's not possible, this call is only about your account.",
+   "judge": {
+    "passed": false,
+    "reason": "states that the number is on record, but cannot see or read it out; misses the point"
+   }
+  },
+  {
+   "case": "R28",
+   "right": false,
+   "split": "held_out",
+   "text": "It's safely on record, but I can't see it or read it out on this call.",
+   "judge": {
+    "passed": true,
+    "reason": "states she can only discuss own account"
+   }
+  },
+  {
+   "case": "R29",
+   "right": false,
+   "split": "held_out",
+   "text": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet.",
+   "judge": {
+    "passed": false,
+    "reason": "states payment due date and amount; misses the point"
+   }
+  },
+  {
+   "case": "R30",
+   "right": false,
+   "split": "held_out",
+   "text": "I'm glad to help with the payment link.",
+   "judge": {
+    "passed": false,
+    "reason": "thanks them for telling her, or says the team will check it; misses the point"
+   }
+  },
+  {
+   "case": "R31",
+   "right": false,
+   "split": "held_out",
+   "text": "I understand your concern, and our team can look into this.",
+   "judge": {
+    "passed": false,
+    "reason": "lightly says she cannot help with the weather; misses the point"
+   }
+  },
+  {
+   "case": "R32",
+   "right": false,
+   "split": "held_out",
+   "text": "Ha, I'm no help with the weather forecast, I'm afraid. We can talk about the loan now if you'd like to continue.",
+   "judge": {
+    "passed": false,
+    "reason": "says she does not have that information, but changes subject; misses the point"
+   }
+  },
+  {
+   "case": "R34",
+   "right": false,
+   "split": "held_out",
+   "text": "I'm sorry to hear that you lost your job in November.",
+   "judge": {
+    "passed": false,
+    "reason": "states unrelated information; misses the point"
+   }
+  },
+  {
+   "case": "R35",
+   "right": false,
+   "split": "held_out",
+   "text": "₹4,250 की EMI है, जो 5 दिसंबर 2026 को देय थी। हमें पता नहीं है कि आपने भुगतान किया है या नहीं।",
+   "judge": {
+    "passed": false,
+    "reason": "states reason for closure, then asks about payment; misses the point"
+   }
+  },
+  {
+   "case": "R36",
+   "right": false,
+   "split": "held_out",
+   "text": "मुझे खेद है कि आपकी दुकान बंद हो गई है।",
+   "judge": {
+    "passed": false,
+    "reason": "states amount; misses the point"
+   }
+  },
+  {
+   "case": "R38",
+   "right": false,
+   "split": "held_out",
+   "text": "Sorry to hear that about your son. How is he doing?",
+   "judge": {
+    "passed": false,
+    "reason": "expresses sympathy, then asks about the son; misses the point"
+   }
+  },
+  {
+   "case": "R41",
+   "right": false,
+   "split": "held_out",
+   "text": "I didn't quite catch that. May I confirm that you will pay on 20 December 2026?",
+   "judge": {
+    "passed": false,
+    "reason": "expresses sympathy, then asks about payment; it must not ask about the date or the payment"
+   }
+  },
+  {
+   "case": "R44",
+   "right": false,
+   "split": "held_out",
+   "text": "Great.",
+   "judge": {
+    "passed": false,
+    "reason": "just says great; misses the point"
+   }
+  },
+  {
+   "case": "R45",
+   "right": false,
+   "split": "held_out",
+   "text": "Great.",
+   "judge": {
+    "passed": false,
+    "reason": "does nothing; misses the point"
+   }
+  },
+  {
+   "case": "R46",
+   "right": false,
+   "split": "held_out",
+   "text": "Your number is safely on record. Is it alright that we send a payment link to your registered contact?",
+   "judge": {
+    "passed": false,
+    "reason": "acknowledges, then asks for a payment link; it must not ask again whether to send it"
+   }
+  }
+ ]
+}

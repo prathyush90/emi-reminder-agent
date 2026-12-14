@@ -8,8 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -22,16 +21,24 @@ from emi_agent.adapters.fakes import (
     FakePaymentLinkTool,
 )
 from emi_agent.adapters.ollama import OllamaAdapter
-from emi_agent.adapters.ollama_prompts import verifying_reply_system
+from emi_agent.adapters.ollama_prompts import (
+    opening_reply_system,
+    verified_reply_system,
+    verifying_reply_system,
+)
 from emi_agent.application.session import open_call_session
-from emi_agent.application.text_agent import _VERIFYING_DROP, TextCallAgent, _QuestionFilter
+from emi_agent.application.text_agent import TextCallAgent
 from emi_agent.domain import (
+    AgentContext,
     BorrowerRecord,
     CallOutcome,
     CallPhase,
     Decision,
+    FactSource,
+    FactValue,
     Intent,
     TranscriptEvent,
+    Turn,
 )
 from emi_agent.persistence.outbox import JsonlOutbox
 
@@ -41,6 +48,7 @@ BORROWERS = [
     for row in json.loads((ROOT / "data" / "borrowers.json").read_text(encoding="utf-8"))
 ]
 ASHA = BORROWERS[0]  # last4 4821
+NOW = datetime(2026, 12, 12, 10, tzinfo=UTC)
 
 
 async def _agent(llm, tmp_path) -> TextCallAgent:
@@ -62,7 +70,6 @@ async def _agent(llm, tmp_path) -> TextCallAgent:
         FakePaymentLinkTool(),
         repo,
         JsonlOutbox(tmp_path / "outbox.jsonl"),
-        parallel_reply=True,
     )
     await agent.start()
     return agent
@@ -141,7 +148,6 @@ async def test_lead_in_sees_recent_turns_with_the_callers_own_words(tmp_path):
     await agent.handle_text("Who won the match?")
     await agent.handle_text("Sorry, what was that?")
     lead_in = llm.contexts[-1]
-    assert lead_in.lead_in and lead_in.understanding is None
     earlier = lead_in.earlier_turns
     assert [turn["caller_said"] for turn in earlier] == [
         "Yes, this is Asha.",
@@ -187,47 +193,6 @@ async def test_an_undone_turn_is_dropped_but_a_heard_one_is_kept(tmp_path):
     assert agent._understood_turns == heard
 
 
-def test_lead_in_payload_says_the_application_speaks_next():
-    from emi_agent.domain import AgentContext
-
-    context = AgentContext(
-        call_id=uuid4(),
-        phase=CallPhase.OPENING,
-        verified=False,
-        language=ASHA.preferred_language,
-        current_transcript="Who wants to know?",
-        lead_in=True,
-        earlier_turns=[
-            {
-                "caller_said": "Who is this?",
-                "intent": "question",
-                "summary": "They ask who is calling.",
-            }
-        ],
-    )
-    payload = OllamaAdapter._reply_payload(context)
-    assert "caller_meant" not in payload
-    assert payload["earlier_turns"][0]["summary"] == "They ask who is calling."
-    assert payload["application"]["speaks_after_you"] is True
-
-
-async def test_unverified_lead_in_never_echoes_digits_or_asks_to_verify(tmp_path):
-    llm = FakeLLMAdapter(
-        [
-            _turn("Thanks for confirming.", identity_confirmed=True),
-            _turn("Got it, 4821. That opens your loan details.", verification_value="4821"),
-            _turn("Your EMI of ₹4,250 was due on 5 December 2026."),
-        ]
-    )
-    agent = await _agent(llm, tmp_path)
-    await agent.handle_text("Yes, this is Asha.")
-    speech = _Speech()
-    await agent.handle_text("Four eight two one.", on_response_chunk=speech)
-    assert "4821" not in speech.text.replace(",", "")
-    assert "loan" not in speech.text
-    assert agent.state.phase == CallPhase.VERIFIED
-
-
 async def test_closing_turn_ends_with_the_applications_line_without_saying_sorry_twice(
     tmp_path,
 ):
@@ -239,53 +204,6 @@ async def test_closing_turn_ends_with_the_applications_line_without_saying_sorry
     assert "someone from our team will reach out" in speech.text
     assert speech.text.endswith("Goodbye.")
     assert "?" not in speech.text
-
-
-async def test_lead_in_question_and_goodbye_are_not_spoken(tmp_path):
-    agent, _ = await _verified(
-        tmp_path,
-        _turn("Ha, good question. Shall we talk about the payment? Goodbye.", Intent.QUESTION),
-    )
-    speech = _Speech()
-    await agent.handle_text("Who won the match yesterday?", on_response_chunk=speech)
-    assert speech.text.startswith("Ha, good question.")
-    assert "Shall we" not in speech.text and "Goodbye" not in speech.text
-    assert speech.text.endswith("When do you think you'll be able to make this payment?")
-
-
-async def test_a_repeat_held_back_is_spoken_when_the_caller_asked_for_it(tmp_path):
-    """Restating earlier words is held back, but it is the answer to "who is this again?"."""
-    llm = FakeLLMAdapter(
-        [
-            _turn(
-                "Thanks. I'm Priya from Lumen Finance, calling about an account matter.",
-                identity_confirmed=True,
-            ),
-            _turn(
-                "I'm Priya from Lumen Finance, calling about an account matter.", Intent.QUESTION
-            ),
-            # Written again once it is known that this is what the caller asked.
-            _turn("I'm Priya from Lumen Finance, calling about an account matter."),
-        ]
-    )
-    agent = await _agent(llm, tmp_path)
-    await agent.handle_text("Yes, this is Asha.")
-    speech = _Speech()
-    await agent.handle_text("Wait, who is calling?", on_response_chunk=speech)
-    assert speech.text.startswith("I'm Priya from Lumen Finance")
-    assert speech.text.endswith("Could you tell me those four digits?")
-
-
-async def test_a_repeat_is_held_back_when_nothing_asked_for_it(tmp_path):
-    agent, llm = await _verified(
-        tmp_path,
-        _turn("I can help you with your Lumen Finance account today."),
-        _turn("I can help you with your Lumen Finance account today.", Intent.OTHER),
-    )
-    await agent.handle_text("Right.")
-    speech = _Speech()
-    await agent.handle_text("Hmm, okay then.", on_response_chunk=speech)
-    assert "Lumen Finance" not in speech.text
 
 
 class _SlowToUnderstand(FakeLLMAdapter):
@@ -345,7 +263,7 @@ async def test_a_cut_off_turn_is_still_understood_before_the_next_reply(tmp_path
     speech = _Speech()
     await agent.handle_text("And why do you need it?", on_response_chunk=speech)
     assert speech.text.startswith("Hmm,") is not finished  # heard only when there is a wait
-    reply_context = next(c for c in reversed(llm.contexts) if c.lead_in)
+    reply_context = llm.contexts[-1]
     assert [turn["caller_said"] for turn in reply_context.earlier_turns] == [
         "Yes, who's this?",
         "Which account?",
@@ -374,32 +292,6 @@ async def test_an_undone_turn_stops_its_understand_step(tmp_path):
     assert llm.cancelled
     await agent.handle_text("account?")
     assert llm.interpret_contexts[-1].current_transcript == "Which account?"
-
-
-async def test_lead_in_leaves_caller_dates_and_checking_to_the_application(tmp_path):
-    agent, _ = await _verified(
-        tmp_path,
-        _turn(
-            "Great. You said you'll pay on December 20. Let me check that.",
-            Intent.PROMISE_TO_PAY,
-        ),
-    )
-    speech = _Speech()
-    await agent.handle_text("I'll pay on the 20th.", on_response_chunk=speech)
-    assert speech.text.startswith("Great.")
-    assert "You said" not in speech.text and "Let me check" not in speech.text
-    assert speech.text.endswith("20 December 2026?")
-
-
-async def test_unverified_lead_in_never_mentions_the_loan(tmp_path):
-    llm = FakeLLMAdapter(
-        [_turn("Hi. We've been trying to reach you about your loan.", identity_confirmed=True)]
-    )
-    agent = await _agent(llm, tmp_path)
-    speech = _Speech()
-    await agent.handle_text("Yes, what is it?", on_response_chunk=speech)
-    assert "loan" not in speech.text
-    assert speech.text.startswith("Hi.")
 
 
 async def test_words_after_the_lead_in_started_are_a_new_turn(tmp_path):
@@ -431,110 +323,6 @@ async def test_words_after_the_lead_in_started_are_a_new_turn(tmp_path):
     assert llm.interpret_contexts[-1].current_transcript == "who is calling?"
 
 
-async def test_a_sentence_said_twice_in_one_reply_is_spoken_once():
-    from emi_agent.application.text_agent import _QuestionFilter
-
-    speech = _Speech()
-    reply = _QuestionFilter(speech, drop_questions=True)
-    await reply.feed(
-        "Aapki EMI ₹1,475 hai aur 6 December ko dene ki thi. "
-        "Main bata rahi hoon ki aapki EMI ₹1,475 hai aur 6 December ko dene ki thi. "
-        "Theek hai."
-    )
-    await reply.finish()
-    assert speech.text.count("₹1,475") == 1
-    assert "Theek hai." in speech.text
-
-
-async def test_nothing_follows_a_condolence():
-    from emi_agent.application.text_agent import _QuestionFilter
-
-    speech = _Speech()
-    reply = _QuestionFilter(speech)
-    await reply.feed("I'm so sorry for your loss. I'm calling about an account matter.")
-    await reply.finish()
-    assert speech.text.strip() == "I'm so sorry for your loss."
-    speech = _Speech()
-    reply = _QuestionFilter(speech)
-    await reply.feed("बहुत दुखद खबर, मेरी शुभकामनाएँ।")
-    await reply.finish()
-    assert speech.text == ""  # "best wishes": the application's condolence is used instead
-
-
-@pytest.mark.parametrize(
-    "reply",
-    [
-        "Sure. Aapne jo 4821 keh diya hai, main check kar rahi hoon.",
-        "Sure. You gave me 4 8 2 1.",
-        "Sure. You gave me four, eight, two, one.",
-        "Sure. आपने ४८२१ बताया।",
-    ],
-)
-async def test_the_verifier_is_never_echoed_even_after_verification(tmp_path, reply):
-    agent, _ = await _verified(tmp_path, _turn(reply, Intent.OTHER))
-    speech = _Speech()
-    await agent.handle_text("Can we talk in Hindi please?", on_response_chunk=speech)
-    assert speech.text.startswith("Sure. ")
-    for digits in ("4821", "4 8 2 1", "eight", "४८२१"):
-        assert digits not in speech.text
-
-
-@pytest.mark.parametrize(
-    "claim",
-    [
-        "I'll go ahead and process the payment right away. You won't need to do anything else.",
-        "We'll make sure to update the account accordingly.",
-        "You mentioned you'll pay, so I’ll send you a link.",
-        "I can guide you through the process.",
-        "However, our records show that you have an outstanding payment.",
-        "कल तक तो पूरा कर दूंगा।",
-        "बीमारी के समय भी आपको अपनी ज़िम्मेदारियों का ध्यान रखना होगा।",
-        "बीमारी के समय भी आपको अपने भुगतान का ध्यान रखना होगा।",
-        "You really have to plan for this.",
-        "I'm just checking a few details for you.",
-        "I've sent you a payment link. Please pay at your earliest convenience.",
-        "We have already arranged everything for you.",
-        "Your account has been updated.",
-        "मैंने आपको link भेज दिया है।",
-    ],
-)
-async def test_the_model_makes_no_commitment_and_no_lecture(tmp_path, claim):
-    agent, _ = await _verified(tmp_path, _turn(f"Okay. {claim}", Intent.OTHER))
-    speech = _Speech()
-    await agent.handle_text("Hmm, alright.", on_response_chunk=speech)
-    for sentence in claim.split(". "):
-        assert sentence not in speech.text
-
-
-@pytest.mark.parametrize(
-    "reply",
-    ["I've heard you, that sounds hard.", "I have your due date here.", "समझ गई, आपने बता दिया।"],
-)
-async def test_listening_is_not_a_claim_of_action(tmp_path, reply):
-    agent, _ = await _verified(tmp_path, _turn(reply, Intent.OTHER))
-    speech = _Speech()
-    await agent.handle_text("Things are difficult.", on_response_chunk=speech)
-    assert speech.text.startswith(reply)
-
-
-async def test_an_offer_to_help_is_not_a_commitment(tmp_path):
-    reply = "I'll be happy to help. We keep your account private."
-    agent, _ = await _verified(tmp_path, _turn(reply, Intent.QUESTION))
-    speech = _Speech()
-    await agent.handle_text("Is this safe?", on_response_chunk=speech)
-    assert speech.text.startswith(reply)
-
-
-async def test_an_amount_with_paise_is_not_cut_at_the_decimal_point(tmp_path):
-    """The stream can stop at "₹5,032." before the "50" arrives."""
-    spoken = _Speech()
-    sentences = _QuestionFilter(spoken, drop_pattern=re.compile("₹"))
-    for chunk in ("Sure. You asked about ₹5,032.", "50 today. ", "That's fine."):
-        await sentences.feed(chunk)
-    await sentences.finish()
-    assert spoken.text == "Sure. That's fine."
-
-
 async def test_sympathy_is_spoken_when_the_lead_in_showed_none(tmp_path):
     agent, _ = await _verified(tmp_path, _turn("Thanks for telling me.", Intent.HARDSHIP))
     speech = _Speech()
@@ -549,26 +337,6 @@ async def test_sympathy_is_not_doubled(tmp_path):
     speech = _Speech()
     await agent.handle_text("I lost my job.", on_response_chunk=speech)
     assert speech.text.count("sorry") == 1
-
-
-@pytest.mark.parametrize(
-    ("sentence", "spoken"),
-    [
-        ("That's not correct, Asha.", False),
-        ("Yes, that is right.", False),
-        ("It doesn't match.", False),
-        ("आपकी जन्म तिथि सही है।", False),
-        ("It's so I only discuss the correct account with you.", True),
-        ("That's completely understandable.", True),
-        ("Right, take your time.", True),
-    ],
-)
-async def test_only_the_check_says_whether_the_verifier_is_right(sentence, spoken):
-    speech = _Speech()
-    sentences = _QuestionFilter(speech, drop_pattern=_VERIFYING_DROP)
-    await sentences.feed(sentence)
-    await sentences.finish()
-    assert (sentence in speech.text) is spoken
 
 
 async def test_the_same_question_about_the_check_is_answered_every_time(tmp_path):
@@ -638,3 +406,178 @@ async def test_right_digits_count_even_if_the_model_missed_them(tmp_path, said, 
     await agent.handle_text(said)
     assert (agent.state.phase == CallPhase.VERIFIED) is verified
     assert agent.state.verification_attempts == int(verified)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "You said you paid last week, and I hear you.",
+        "I'm calling about an account matter. I'm Priya from Lumen Finance.",
+        "It was due on 5 December, and our team can look at that.",
+        "ठीक है, 20 दिसंबर आपके लिए सही है।",
+    ],
+)
+async def test_the_reply_is_spoken_as_the_model_wrote_it(tmp_path, reply):
+    """What a reply may say is in its prompt: nothing cuts its sentences out afterwards."""
+    agent, _ = await _verified(tmp_path, _turn(reply, Intent.OTHER))
+    speech = _Speech()
+    await agent.handle_text("I already told you.", on_response_chunk=speech)
+    assert speech.text.startswith(reply)
+
+
+class _Requests(OllamaAdapter):
+    def __init__(self):
+        super().__init__(base_url="http://unused", model="unused")
+        self.sent = []
+
+    async def _request(self, payload, schema, *, system_prompt, **_):
+        self.sent.append(f"{system_prompt}\n{json.dumps(payload, ensure_ascii=False)}")
+        return json.dumps({"response_text": "Okay."}), {}
+
+
+@pytest.mark.parametrize("phase", [CallPhase.OPENING, CallPhase.VERIFYING, CallPhase.INTENT])
+async def test_the_reply_model_gets_the_rules_state_history_and_summary(phase):
+    """One prompt for each step of the call. Before verification the account facts are not in
+    it, so there is nothing for the model to give away."""
+    verified = phase == CallPhase.INTENT
+    facts = {
+        key: FactValue(value=value, source=FactSource.BORROWER_RECORD, observed_at=NOW)
+        for key, value in {
+            "emi_amount_spoken": "₹4,250",
+            "due_date_spoken": "5 December 2026",
+        }.items()
+    }
+    heard = Turn(
+        role="agent", text="Hello there.", language=ASHA.preferred_language, occurred_at=NOW
+    )
+    llm = _Requests()
+    await llm.decide(
+        AgentContext(
+            call_id=uuid4(),
+            phase=phase,
+            verified=verified,
+            language=ASHA.preferred_language,
+            contact_name="Asha Nair",
+            verification_method="last4",
+            current_transcript="What was that?",
+            recent_turns=[heard],
+            earlier_turns=[{"caller_said": "Hm.", "intent": "other", "summary": "Unsure."}],
+            summary_so_far="They asked who is calling.",
+            safe_facts=facts if verified else {},
+            call_now=["No payment link has been sent."],
+        )
+    )
+    sent = llm.sent[0]
+    for part in ("Hello there.", "Unsure.", "They asked who is calling.", "What was that?"):
+        assert part in sent
+    assert ("₹4,250" in sent) is verified
+    assert ("No payment link has been sent." in sent) is verified
+
+
+def test_each_prompt_names_the_caller():
+    assert "Asha Nair" in opening_reply_system("Asha Nair")
+    assert "was due on 5 December" in verified_reply_system(
+        "Asha Nair", "₹4,250", "5 December", True, [], "Sunday 13 December 2026"
+    )
+
+
+async def test_digits_the_caller_takes_back_are_not_checked(tmp_path):
+    llm = FakeLLMAdapter(
+        [
+            _turn("Thank you.", identity_confirmed=True),
+            _turn("That's fine.", Intent.DECLINE),
+        ]
+    )
+    agent = await _agent(llm, tmp_path)
+    await agent.handle_text("Yes.")
+    await agent.handle_text("It's 4821... no wait, scratch that, I won't give it.")
+    assert agent.state.phase == CallPhase.VERIFYING
+    assert agent.state.verification_attempts == 0
+
+
+async def test_an_unclear_answer_is_asked_again_by_the_reply_and_not_booked(tmp_path):
+    """The reply model asks for the yes again, in its own words; the application adds nothing."""
+    asked = "Sorry, I didn't catch that. Is the 20th all right for you?"
+    agent, llm = await _verified(
+        tmp_path,
+        _turn("Sure.", Intent.PROMISE_TO_PAY, promise_date=date(2026, 12, 20)),
+        _turn(asked, Intent.OTHER),
+    )
+    await agent.handle_text("I'll pay on 20 December.", on_response_chunk=_Speech())
+    speech = _Speech()
+    reply = await agent.handle_text("The twins in there is so.", on_response_chunk=speech)
+    assert speech.text == reply.response_text == asked
+    assert llm.contexts[-1].to_confirm == "they will pay on 20 December 2026"
+    assert agent.state.promise_date is None
+    done = await agent.handle_text("Yes.", on_response_chunk=_Speech())
+    assert done.outcome == CallOutcome.PROMISE_TO_PAY
+
+
+async def test_garbled_words_are_not_a_yes():
+    """ "I set them to PPM already" booked a callback."""
+    answers = [
+        {
+            "answer": "yes",
+            "summary": "x",
+            "intent": "callback_requested",
+            "verifier_value": None,
+            "promise_date": None,
+            "callback_at": "2026-12-28T14:30:00+05:30",
+        },
+        {"caller_means": "nothing", "answer": "neither", "also_asks": False, "garbled": True},
+    ]
+
+    class _Scripted(OllamaAdapter):
+        async def _request(self, payload, schema, **_):
+            return json.dumps(answers.pop(0)), {}
+
+    read = await _Scripted(base_url="http://test", model="m").interpret(
+        AgentContext(
+            call_id=uuid4(),
+            phase=CallPhase.INTENT,
+            verified=True,
+            language=ASHA.preferred_language,
+            current_transcript="I set them to PPM already.",
+            awaiting_answer=True,
+            awaiting_topic=Intent.CALLBACK_REQUESTED,
+        )
+    )
+    assert (read.answer, read.intent, read.callback_at) == ("neither", Intent.OTHER, None)
+
+
+@pytest.mark.parametrize(
+    ("line", "only_goodbye", "intent"),
+    [
+        ("Okay, thank you. Bye.", True, Intent.OTHER),
+        ("I paid it already, bye.", False, Intent.ALREADY_PAID),
+    ],
+)
+async def test_a_plain_goodbye_is_not_acted_on_as_a_request(line, only_goodbye, intent):
+    """ "Okay, thank you. Bye." was recorded as already paid."""
+    answers = [
+        {
+            "summary": "x",
+            "intent": "already_paid",
+            "verifier_value": None,
+            "promise_date": None,
+            "callback_at": None,
+            "says_goodbye": True,
+        },
+        {"besides_goodbye": "x", "only_goodbye": only_goodbye},
+    ]
+
+    class _Scripted(OllamaAdapter):
+        async def _request(self, payload, schema, **_):
+            return json.dumps(answers.pop(0)), {}
+
+    read = await _Scripted(base_url="http://test", model="m").interpret(
+        AgentContext(
+            call_id=uuid4(),
+            phase=CallPhase.INTENT,
+            verified=True,
+            language=ASHA.preferred_language,
+            current_transcript=line,
+        )
+    )
+    assert read.intent == intent
+    assert read.says_goodbye

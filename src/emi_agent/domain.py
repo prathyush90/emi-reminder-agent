@@ -202,25 +202,23 @@ class AgentContext(Contract):
     current_transcript: str
     # Call day in Asia/Kolkata, so the model can resolve relative dates.
     today_date: date | None = None
-    # Set on caller turns once the caller has been understood; the reply is written for it.
-    understanding: Understanding | None = None
-    # Ready-to-speak renderings of the understanding (e.g. promise_date_spoken).
-    spoken_hints: dict[str, str] = Field(default_factory=dict)
-    # True when the application ends the call after this reply.
-    call_ending: bool = False
-    # The question the application asks right after the model's reply, if any.
-    app_question: str | None = None
     # True when agent_said ends with a yes/no question the call is waiting on.
     awaiting_answer: bool = False
-    # Set only on a regeneration: the earlier agent reply the model was about to repeat.
-    avoid_repeating: str | None = None
-    # Parallel turn: the reply is written while the caller's words are still being
-    # understood, so it gets the previous turn's understanding and the application always
-    # speaks after it.
-    lead_in: bool = False
+    # That question as it was first asked, for when our last reply did not repeat it.
+    open_question: str | None = None
+    # The intent that question is about (a promise, a callback, the payment link).
+    awaiting_topic: Intent | None = None
+    # Set for the first reply after verification, the one that tells the amount and due date.
+    tell_account_facts: bool = False
     # What the caller said and meant in recent turns, oldest first (caller_said, summary,
-    # intent): context for the lead-in, never a turn to reply to.
+    # intent): context for the reply, never a turn to reply to.
     earlier_turns: list[dict[str, str]] = Field(default_factory=list)
+    # What is true in the call right now, for the reply: what the application has just asked
+    # and is waiting for, and what has (not) been done yet.
+    call_now: list[str] = Field(default_factory=list)
+    # What the call waits for a clear yes to ("a callback on ..."), when the reply should ask
+    # for it once more if the caller did not answer clearly.
+    to_confirm: str | None = None
     # Running summary of the turns before recent_turns; None while the call is short.
     summary_so_far: str | None = None
 
@@ -271,18 +269,14 @@ class CallSessionState(Contract):
     ) = None
     pending_date_candidate: date | None = None
     pending_callback_candidate: datetime | None = None
-    payment_link_consent_confirmed: bool = False
     unrecognized_turns: int = Field(default=0, ge=0)
     refusals: int = Field(default=0, ge=0)
     goodbyes: int = Field(default=0, ge=0)
     # The read-back (date or callback time) already repeated once after an unclear answer.
-    repeated_readback: date | datetime | None = None
+    repeated_readback: date | datetime | str | None = None
     verification_declines: int = Field(default=0, ge=0)
     payment_link_status: PaymentLinkStatus = PaymentLinkStatus.NOT_REQUESTED
-    handoff_status: HandoffStatus = HandoffStatus.NOT_REQUESTED
     handoff_id: UUID | None = None
-    stop_requested: bool = False
-    response_generation_id: int = Field(default=0, ge=0)
     recent_turns: list[Turn] = Field(default_factory=list, max_length=20)
     started_at: datetime
     ended_at: datetime | None = None

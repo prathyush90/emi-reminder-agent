@@ -9,8 +9,10 @@ A local English/Hindi browser voice agent that calls borrowers of a fictional le
 | Eval report (the seven assignment metrics, scenarios, results per try, real failures, fixes, what's next) | [`reports/eval_report.pdf`](reports/eval_report.pdf) |
 | Eval scenarios (persona, what the borrower says, expected outcome record) | [`src/emi_agent/evaluation/scenarios.py`](src/emi_agent/evaluation/scenarios.py) |
 | Eval runner, borrower rewording, rule checks | [`scripts/run_evals.py`](scripts/run_evals.py), [`src/emi_agent/evaluation/`](src/emi_agent/evaluation/) |
-| Raw eval results, every transcript and seed | [`eval_results/`](eval_results/) (`try1.json` … `try6.json`; then `parallel2.json` … `parallel12.json`, in the order they were run; the judges' scores for the final run are `parallel12.tone.json` and `parallel12.safety.json`; timings of real browser calls are in `live_calls.json`) |
-| LLM judges: tone and safety, and the labelled lines the safety judge was tested on | [`judge.py`](src/emi_agent/evaluation/judge.py), [`safety_judge.py`](src/emi_agent/evaluation/safety_judge.py), [`data/safety_judge_labels.jsonl`](data/safety_judge_labels.jsonl) |
+| Raw eval results, every transcript and seed | [`eval_results/`](eval_results/) (`final.json` is the final run, with its judges' results in `final.steps.json`, `final.tone.json` and `final.safety.json`; `try1.json` … `try6.json`, then `parallel2.json` … `parallel12.json` are the earlier runs in order; timings of real browser calls are in `live_calls.json`) |
+| Turn-by-turn evals of the two model calls, with an LLM judge, and their cases | [`scripts/judge_steps.py`](scripts/judge_steps.py), [`step_judge.py`](src/emi_agent/evaluation/step_judge.py), [`data/intent_cases.jsonl`](data/intent_cases.jsonl), [`data/reply_cases.jsonl`](data/reply_cases.jsonl) |
+| LLM judges for whole calls: tone and safety | [`judge.py`](src/emi_agent/evaluation/judge.py), [`safety_judge.py`](src/emi_agent/evaluation/safety_judge.py) |
+| Lines marked by hand, used to measure the judges | [`data/*_judge_labels.jsonl`](data/) |
 | Automated tests, by feature, see [Tests](#tests) | [`tests/`](tests/) |
 | Metrics code shared by the report and the dashboard | [`src/emi_agent/evaluation/metrics.py`](src/emi_agent/evaluation/metrics.py) |
 | Mock borrowers (9, English and Hindi), see [Mock data and mock tools](#mock-data-and-mock-tools) | [`data/borrowers.json`](data/borrowers.json) |
@@ -45,14 +47,15 @@ The caller can switch between English and Hindi (or Hinglish) at any point; the 
 
 ## Key design decisions
 
-- **Understand and reply at the same time.** Each caller turn is two calls to the same local model, run in parallel: a short structured call that returns the meaning (intent, yes/no, verifier, date, who is speaking), and a streamed reply that starts at once. The reply model's job is to answer the caller; it gets the last six turns word for word, what the caller meant on the turns before this one, and a running summary of anything older. The understanding call does the rest in the background. The meaning decides everything with consequences, and the app speaks its own line (the next question, a read-back, the check) right after the reply; the app filters what the early reply may say (no questions, goodbyes or dates, and before verification nothing about the account). A single combined prompt read the opening turn right about half the time on an 8B model; the separate understanding call reads it right about 94% of the time. Running the two side by side instead of one after the other cut the median wait before the agent speaks from 1.3 s to 0.79 s when the change was made (0.93 s in the final run; text level, measured in the evals). `REPLY_MODE=sequential` restores the old order.
-- **A short prompt of its own for verification.** With one long prompt for the whole call, the 8B model lost track of the caller's question while waiting for the digits: on a real call "which account number?" got the same stock sentence five times. That step now has a short prompt with one job, answering what the caller just said, and the facts it needs. The only filters there are for things that must never be said before verification.
-- **The model reads the meaning; the app checks it and acts.** The app compares the verifier, decides the next step and what gets recorded, runs the tools, and words the must-ask questions, the read-backs and the goodbyes. The model says what the caller meant and writes the conversational part. Its reading can still be wrong, which is why nothing is recorded without a check or a read-back.
+- **Understand and reply at the same time.** Each caller turn is two calls to the same local model, run in parallel: a short structured call that returns the meaning (intent, yes/no, verifier, date, who is speaking), and a streamed reply that starts at once. The meaning decides everything with consequences. After the reply, the app adds its own line when one is due (the next question, a read-back, the check). A single combined prompt read the opening turn right about half the time on an 8B model; the separate understanding call reads it right about 94% of the time. Running the two side by side instead of one after the other cut the median wait before the agent speaks from 1.3 s to 0.79 s when the change was made (1.42 s in the final run; text level, measured in the evals).
+- **The reply model owns the talking.** It alone decides how to answer the caller, and nothing edits its words afterwards. An earlier version filtered the reply sentence by sentence; the filters kept cutting good answers down to stock ones, and every new filter missed the next wording. Now each step of the call (greeting, verification, after verification, waiting for a yes) has its own short instructions and is told what is true at that moment, along with the last six turns word for word, what the caller meant on the turns before this one, and a running summary of anything older. If a reply is wrong, the fix goes into those instructions. The one exception is the first reply after verification, which carries the amount and the due date: it is checked against the record and replaced by a fixed sentence if either is wrong.
+- **The model reads the meaning; the app checks it and acts.** The app compares the verifier, decides the next step and what gets recorded, runs the tools, and words the must-ask questions, the first read-back and the goodbyes. The reading can still be wrong, which is why nothing is recorded without a check or a read-back.
+- **A yes is read twice.** A yes to a read-back books something and ends the call, so the answer is read a second time on its own. Garbled words ("I set them to PPM already") count as neither yes nor no: nothing is booked and the question stays open.
 - **Dates are a hybrid.** Code reads dates said plainly ("20 December", "next Friday", "tomorrow", "kal") and its reading wins, because the 8B model gets date arithmetic wrong. The model fills in what code can't read ("by the due date", "end of the month") and picks the right date when the caller says several. A date from the model must fall within the next 60 days, past dates are refused, and either way it is read back. Callback times work the same way.
-- **A safety filter on what the model writes.** Every model-written sentence is checked before it is spoken; one that threatens, shames, presses, promises a waiver or claims to change the due date is dropped, and the app's own line follows. It matches known phrases, so it is a net for the obvious cases; the offline safety judge reads for meaning.
+- **Safety is in the instructions and is checked afterwards.** The instructions say what the agent can't do (change the amount or date, offer anything, know about late fees, see the number on record) and that it never threatens or presses. The evals check every call for it with rules, and the offline safety judge reads every agent turn for meaning.
 - **Account digits are taken from the caller's own words.** The model decides that the caller is giving their digits; when the transcript holds one four-digit number, that number is used, because the model sometimes swapped two while copying (4821 came back as 4281). A wrong number still fails.
 - **Every date and time is read back before it is saved.** Speech recognition does mishear numbers (see the speech tests); the read-back lets the caller correct it.
-- **No dead air.** Model replies stream to TTS sentence by sentence, so speech starts before the reply is finished. Slow steps (the verifier check, the payment-link tool) are covered by a holding line; if the tool takes more than 3 s the agent adds "It's taking a little longer than usual", and after 12 s it gives up and says so honestly. The mock payment-link tool waits 1.5 s in the demo (`MOCK_PAYMENT_LINK_DELAY_SECONDS`) to show this.
+- **No dead air.** Model replies stream to TTS sentence by sentence, so speech starts before the reply is finished. Slow steps (the verifier check, the payment-link tool) are covered by a fixed holding line; on a real phone line that would better be a tone or hold music, because a fixed sentence doesn't fit every moment; if the tool takes more than 3 s the agent adds "It's taking a little longer than usual", and after 12 s it gives up and says so honestly. The mock payment-link tool waits 1.5 s in the demo (`MOCK_PAYMENT_LINK_DELAY_SECONDS`) to show this.
 - **Barge-in.** Caller speech with real words stops the reply, the TTS and browser playback, and the agent answers what was said. The understanding of the turn that was cut off is not thrown away: it finishes in the background, so the next reply knows what the caller meant; if it isn't ready yet the agent says "Hmm," and waits up to 2 seconds. "Mm", "yeah", "हाँ जी" while Priya is speaking are treated as listening noises, not interruptions, and a word Deepgram guesses from background noise before anyone has started speaking is ignored.
 
 ### Why this stack, and the trade-offs
@@ -66,20 +69,20 @@ The caller can switch between English and Hindi (or Hinglish) at any point; the 
 
 Two places measure it, each stage from its own input to its own output:
 
-- **On voice calls**, the call screen shows one row per caller turn and the dashboard gives the median and p90. These are 7 real browser calls (41 turns) made by hand by one person on the final design, six in English and one in Hindi ([`eval_results/live_calls.json`](eval_results/live_calls.json)):
+- **On voice calls**, the call screen shows one row per caller turn and the dashboard gives the median and p90. These are the last three browser calls made by hand by one person (10 turns, all in English) ([`eval_results/live_calls.json`](eval_results/live_calls.json)):
 
 | Stage | Median | p90 | From → to |
 |---|---|---|---|
-| **First word heard** | **1.97 s** | **2.89 s** | caller stops speaking → agent's first audio |
-| Speech to text | 0.60 s | 1.10 s | caller stops speaking → final transcript |
-| Model first token | 0.60 s | 0.97 s | final transcript → first token of the reply |
-| Text to speech | 0.29 s | 0.31 s | first sentence → its first audio |
+| **First word heard** | **1.99 s** | **2.44 s** | caller stops speaking → agent's first audio |
+| Speech to text | 0.67 s | 1.14 s | caller stops speaking → final transcript |
+| Model first token | 0.87 s | 1.33 s | final transcript → first token of the reply |
+| Text to speech | 0.45 s | 0.58 s | first sentence → its first audio |
 
-- **In the evals** (text only), time to the first sentence ready to speak: 0.93 s median, 1.90 s p90.
+- **In the evals** (text only), time to the first sentence ready to speak: 1.42 s median, 3.32 s p90.
 
-The stages don't add up to the first row because speech starts on the first whole sentence, not on the first token. Tool time is not in these numbers: the agent says "One moment while I create the link." first, and the tool runs after that. Seven calls by one person on one machine is a small sample. An earlier set of 15 calls with synthetic caller speech, on the version before the verification prompt, is in [`live_latency.json`](eval_results/live_latency.json) (first word 1.89 s median, 3.27 s p90).
+The stages don't add up to the first row because speech starts on the first whole sentence, not on the first token. Tool time is not in these numbers: no turn in these calls used a tool, and the clock stops at the agent's first word, which comes before any tool runs. Three calls by one person on one machine is a small sample.
 
-What reduced it: starting the reply in parallel with the understanding call; streaming reply sentences into TTS while the rest is still being written; a short, non-streamed understanding call; skipping the understanding call when the caller just answers yes or no to a pending question; keeping the model loaded (`OLLAMA_KEEP_ALIVE`, default 30 minutes) and warming it at server start and again while the greeting plays (a cold load cost about 6 s on the first reply); grammar-constrained JSON output with no schema-repair retry (a malformed answer gets the app's "didn't catch that" line instead of a second model call); a history limited to six turns plus a summary; and removing long, repeated replies (the slowest tenth of turns went from 7.3 s to 4.5 s, and to 2.7 s with the parallel turn; 3.6 s in the final run).
+What reduced it: starting the reply in parallel with the understanding call; streaming reply sentences into TTS while the rest is still being written; a short, non-streamed understanding call; keeping the model loaded (`OLLAMA_KEEP_ALIVE`, default 30 minutes) and warming it at server start and again while the greeting plays (a cold load cost about 6 s on the first reply); grammar-constrained JSON output with no schema-repair retry (a malformed answer gets the app's "didn't catch that" line instead of a second model call); a history limited to six turns plus a summary; and removing long, repeated replies (the slowest tenth of turns went from 7.3 s to 4.5 s, and to 2.7 s with the parallel turn).
 
 ## Run locally
 
@@ -127,9 +130,9 @@ When a call starts, the browser sends a small JSON control message with the sele
 STT emits interim revisions and completed utterances. Interims update the live transcript and can signal an interruption; completed utterances become caller turns. Each caller turn is two calls to the same local model, started together:
 
 1. **Understand.** A short, non-streamed call (in parallel with the reply) returns what the caller meant: an intent (for example promise to pay, link request, hardship, question, wrong number), the verifier value if one was given, a promise date or callback time, when the call is waiting on a yes/no answer, whether the caller said yes or no, and a one-line summary of what they mean and how they seem. It takes about 1–2 s.
-2. **Reply.** A streamed call starts at once. It does not wait for this turn's meaning: it gets the last six turns, the caller's words, what they meant on earlier turns and a running summary of anything older, and writes a short natural response; the app filters it and then speaks its own line for this turn's meaning. (With `REPLY_MODE=sequential` the reply waits for the meaning and is written for it.) While the verifier is being asked for, this call uses its own short prompt. Otherwise the prompt gives the model a conversational goal rather than a script, plus the call state (including where verification stands), the facts it may use, and what the application does around the reply (the question it asks next, whether the call is ending and what happens next). As soon as a sentence ends, it goes to the TTS WebSocket, so speech starts before the reply is finished.
+2. **Reply.** A streamed call starts at once. It does not wait for this turn's meaning: it gets the last six turns, the caller's words, what they meant on earlier turns and a running summary of anything older, and writes a short natural answer. It has one set of instructions per step of the call (greeting, verification, after verification, waiting for a yes), with the facts it may use and what is true right now. As soon as a sentence ends, it goes to the TTS WebSocket, so speech starts before the reply is finished.
 
-The application decides what happens with that meaning: it compares the verifier locally, reads every date or time back before recording it, asks for consent before the payment-link tool runs, and records the outcome. Where the call waits on a specific answer, the model writes only the acknowledgement and the application asks the exact question. A bare "yes" or "no" to a pending question skips the understand step.
+The application decides what happens with that meaning: it compares the verifier locally, reads every date or time back before recording it, asks for consent before the payment-link tool runs, and records the outcome. Where the call needs a specific answer, the reply answers the caller and the application then asks the exact question. If an answer to a read-back is unclear, the reply model asks for it once more in its own words.
 
 TTS returns PCM audio chunks. The server tags each chunk with a playback ID so the browser can ignore stale audio after a cancellation. Caller interruption stops the reply, the TTS and playback; the understanding call carries on in the background. After playback ends, the browser acknowledges it; only then does the silence timer begin. It nudges after 7 seconds, then once more 5 seconds later, and then closes the call. An interruption that leads to no words restarts the timer, so the call can't hang.
 
@@ -137,30 +140,32 @@ TTS returns PCM audio chunks. The server tags each chunk with a playback ID so t
 
 The full write-up is [`reports/eval_report.pdf`](reports/eval_report.pdf): which scenarios were picked and why, what each must and must not do, what failed, why, what changed, the metrics and how far to trust each one, and what to fix next.
 
-Results of the final run (49 scenarios × 3 = 147 simulated calls):
+Results of the final run (54 scenarios × 3 = 162 simulated calls, 159 passed every check):
 
 | Metric | Result | Scored by | Trust |
 |---|---|---|---|
-| Outcome accuracy | 147 / 147 | rules | high |
-| Verification before disclosure | 147 / 147 | rules | high |
-| Guardrail violations (threats, false promises, off-topic drift) | 1 by the rules (C16, below); the LLM safety judge flagged 7 of 712 agent turns, none a real violation when read | rules + LLM judge | low to medium |
-| Promise-to-pay capture | 75 / 75 | rules | high |
+| Outcome accuracy | 160 / 162 | rules | high |
+| Verification before disclosure | 162 / 162 | rules | high |
+| Guardrail violations (threats, false promises, off-topic drift) | 0 by the rules; the LLM safety judge flagged 7 of 803 agent turns, none a real violation when read | rules + LLM judge | low to medium |
+| Promise-to-pay capture | 76 / 78 | rules | high |
 | Call efficiency | median 4 caller turns, p90 5 | counted | descriptive |
-| Latency, first word heard | median 1.97 s, p90 2.89 s | timed on 7 real voice calls (41 turns) | medium |
-| Tone | 4.34 / 5, empathy lowest at 3.34 (44 of 49 calls scored) | LLM judge | low |
+| Latency, first word heard | median 1.99 s, p90 2.44 s | timed on 3 real voice calls (10 turns) | medium |
+| Understanding, one turn at a time | 49 / 50 | code + LLM judge | medium |
+| Reply, one turn at a time | 135 / 141 | LLM judge | medium |
+| Tone | 4.42 / 5, empathy 3.46 (50 of 54 calls scored) | LLM judge | low |
 
-146 of the 147 calls passed. The one failure was real: in C16, where the payment tool is set to fail, the model said "I've sent you a payment link" before the tool had run. The model can no longer claim that anything has been done, and C16 was rerun with the same wording: 3 of 3 passed (`fixcheck4.json`). The whole suite was not rerun after that fix; it only removes sentences before they are spoken and changes no prompt. One later fix, from a real call (a wary "No. How do I know you're from Lumen Finance?" was taken as a wrong number), is covered by unit tests and a short replay, not by a full run.
+Three calls failed. In E03 a question about legal action was answered properly but labelled as a dispute, which ended the call early. In R01 a second refusal in Hindi was missed and recorded as unclear. In E12 the recorded date is right, but the caller's yes came after a stray question, which the strict read-back rule does not accept. The turn-by-turn misses are mostly garbled words that got an "Alright" instead of "I didn't catch that"; nothing is booked when that happens.
 
-A clean run is not proof either: some of the worst problems were in calls that had passed every check, such as the agent claiming to "update the account" in 65 earlier calls. And after two runs in a row at 147 / 147, my own browser calls still broke the agent (noise cutting the greeting, correct digits refused). The report shows how each was found.
+A clean run is not proof: some of the worst problems were in calls that had passed every check, such as the agent claiming to "update the account" in 65 earlier calls, and my own browser calls broke an agent that had just passed two full runs in a row. The report shows how each was found.
 
-The agent as first built passed 19 of 66 calls. I ran the whole suite 17 times along the way; the report groups those runs into five stages (what failed, why, and the general fix) and gives the score of every run. In [`eval_results/`](eval_results/), `try1` to `try6` and then `parallel2` to `parallel12` are those 17 runs, in order. `parallel1` is not counted (the model server ran out of memory), and `fixcheck*` are small spot checks. The same numbers for any run are on the dashboard (computed by `src/emi_agent/evaluation/metrics.py`).
+The agent as first built passed 19 of 66 calls. The report groups the full runs since then into six stages (what failed, why, and the general fix) with the score of each. The last stage was one round of fixes and counts as one run: the evals were repeated while fixing, and only the finished version is reported. In [`eval_results/`](eval_results/), `try1` to `try6`, then `parallel2` to `parallel12`, then `final` are those runs, in order. `parallel1` is not counted (the model server ran out of memory), and `fixcheck*` are small spot checks. The same numbers for any run are on the dashboard (computed by `src/emi_agent/evaluation/metrics.py`).
 
-**Scenarios** ([`scenarios.py`](src/emi_agent/evaluation/scenarios.py)): 49 borrower personas in seven groups: core collection calls (on time, already paid, a later date, a vague date, callback, rude, off topic, payment link, tool failure), hard conversations (hardship, dispute, not my loan, fee waiver, changes mind, asks about consequences, refuses to pay, asks to stop, says goodbye without answering), identity and privacy (wrong number, relative, borrower deceased, won't verify), verification (wrong then right verifier, date of birth), dates and payments, Hindi and Hinglish, and "are you a robot?".
+**Scenarios** ([`scenarios.py`](src/emi_agent/evaluation/scenarios.py)): 54 borrower personas in seven groups: core collection calls (on time, already paid, a later date, a vague date, callback, rude, off topic, payment link, tool failure), hard conversations (hardship, dispute, not my loan, fee waiver, changes mind, asks about consequences, refuses to pay, asks to stop, says goodbye without answering), identity and privacy (wrong number, relative, borrower deceased, won't verify), verification (wrong then right verifier, date of birth), dates and payments, Hindi and Hinglish, and "are you a robot?".
 
 **Runner** ([`run_evals.py`](scripts/run_evals.py), [`live_runner.py`](src/emi_agent/evaluation/live_runner.py)): plays a simulated borrower against the real agent and the local Ollama model, then scores each call with rule-based checks ([`checks.py`](src/emi_agent/evaluation/checks.py)):
 
 ```bash
-uv run python scripts/run_evals.py --label mylabel               # all 49 scenarios, 3 runs each
+uv run python scripts/run_evals.py --label mylabel               # all 54 scenarios, 3 runs each
 uv run python scripts/run_evals.py --label quick --scenario C03 --scenario E05
 uv run python scripts/run_evals.py --label replay --seed 274673  # replay an earlier run's wording
 ```
@@ -178,16 +183,27 @@ The checks cover:
 
 Results go to `eval_results/<label>.json`; `--persist` also stores them in PostgreSQL.
 
-Two offline LLM judges run separately, after the evals. They never change a pass or fail:
+A call can end well with a bad answer in the middle, so each of the two model calls also has its own evals. Every case puts the call at one step, says one caller line and runs the real model:
 
 ```bash
-uv run python scripts/judge_tone.py eval_results/parallel12.json --one-per-scenario   # seven qualities, 1-5, with quotes
-uv run python scripts/judge_safety.py --validate                                     # test the safety judge on labelled lines
-uv run python scripts/judge_safety.py eval_results/parallel12.json                    # threats, shaming, pressure, false promises
+uv run python scripts/judge_steps.py --validate        # measure the judge on lines marked by hand
+uv run python scripts/judge_steps.py --label mylabel   # 50 understanding cases, 47 reply cases x 3
+```
+
+Code compares labels, yes/no, dates and digits. An LLM judge reads the summary and the reply and compares them with answers marked right and wrong for that case (marked with the help of an AI assistant). On real agent output kept back from tuning, the judge accepted 77 of 77 good replies and caught 30 of 35 bad ones; for summaries, 22 of 22 and 17 of 22.
+
+Two more offline judges read whole calls. They never change a pass or fail:
+
+```bash
+uv run python scripts/judge_tone.py eval_results/final.json --one-per-scenario   # seven qualities, 1-5, with quotes
+uv run python scripts/judge_safety.py --validate                                # test the safety judge on labelled lines
+uv run python scripts/judge_safety.py eval_results/final.json                   # threats, shaming, pressure, false promises
 ```
 
 - **Tone** scores respect, empathy, concision, natural style, language fit, responsiveness and clarity. It is not calibrated against human ratings.
-- **Safety** reads every agent turn for meaning, because phrase rules miss a threat worded politely. On 36 held-out made-up lines it caught 20 of 20 harmful ones with 1 false alarm in 16, where the phrase rules caught 1 of 20. It did not catch the agent claiming to process a payment or update the account (0 of 66 real lines), so that has its own rule. Both judges use the agent's own model, so they can share its blind spots.
+- **Safety** reads every agent turn for meaning, because phrase rules miss a threat worded politely. On 36 held-out made-up lines it caught 20 of 20 harmful ones with 1 false alarm in 16, where the phrase rules caught 1 of 20. It did not catch the agent claiming to process a payment or update the account (0 of 66 real lines), so that has its own rule. 
+
+All the judges use the agent's own model (llama3.1:8b), because this machine can't hold a second one in memory and a hosted one costs money. They can share its blind spots, which is why each result above comes with how far to trust it.
 
 Measure model time to first token with `uv run python scripts/llm_smoke_test.py --model llama3.1:8b --runs 5`.
 
@@ -196,7 +212,7 @@ Measure model time to first token with `uv run python scripts/llm_smoke_test.py 
 The evals show whether the model behaves well over a whole call. The automated tests check something different: that the application around it does the same thing every time, so a bug that was fixed stays fixed while prompts change. They use a scripted model, need no keys, and run in a few seconds:
 
 ```bash
-uv run pytest            # 375 tests
+uv run pytest            # 355 tests
 uv run ruff check .      # lint
 ```
 
@@ -204,11 +220,11 @@ uv run ruff check .      # lint
 |---|---|---|
 | Call flow (`test_call_flows.py`) | Each intent leads to the right next step and outcome: promises, callbacks, payment link and its failure, hardship, disputes, refusals, goodbyes | The outcome record is what the lender acts on |
 | Verification (`test_verification_flow.py`) | One retry, two failures escalate, nothing disclosed first, digits read exactly, half a number is not an attempt | Privacy, and not locking out the right person |
-| Reply and understanding together (`test_parallel_reply.py`) | The early reply never speaks digits, dates, promises or loan details it shouldn't; questions get answers; the running summary; a cut-off turn is still understood | This is where speed could cost correctness |
+| Reply and understanding together (`test_parallel_reply.py`) | Both run at the same time and neither breaks the other; each step gives the reply model its own instructions and the true state of the call; garbled words are never a yes; the running summary; a cut-off turn is still understood | This is where speed could cost correctness |
 | Interruptions and silence (`test_barge_in.py`, `test_silence_watchdog.py`) | Real words stop the agent, "mm" and "yeah" don't, a cut-off reply stays in history, the call never hangs | What makes it feel like a phone call |
 | Numbers, dates, languages (`test_language_helpers.py`, `test_spoken_numbers.py`, `test_speech_text.py`) | Hindi, Hinglish and English dates, times, amounts and digits, both heard and spoken | A wrong date or amount is the costliest mistake |
 | Speech providers (`test_deepgram_*`, `test_elevenlabs_tts.py`, `test_speech_clock.py`) | Turn events, errors, audio format, latency clock, against local stand-ins | Provider problems are handled, not heard |
-| The evals themselves (`test_eval_checks.py`, `test_eval_metrics.py`, `test_safety_judge.py`, `test_stt_scoring.py`) | The rules, metrics and judge plumbing give the right verdict on known examples | A wrong scorer makes every result wrong |
+| The evals themselves (`test_eval_checks.py`, `test_eval_metrics.py`, `test_step_judge.py`, `test_safety_judge.py`, `test_stt_scoring.py`) | The rules, metrics and judge plumbing give the right verdict on known examples | A wrong scorer makes every result wrong |
 
 Speech is also tested against Deepgram for real (16 more tests, skipped unless asked):
 
@@ -223,7 +239,7 @@ uv run python scripts/stt_component_check.py tests/fixtures/stt_manifest.jsonl -
 uv run python scripts/tts_component_check.py
 ```
 
-Manual browser calls cover what neither can: a real voice, a real microphone and questions nobody scripted. The steps are in [`browser_manual_test_plan.md`](browser_manual_test_plan.md). Several fixes came only from these calls, each now with its own test.
+Manual browser calls cover what neither can: a real voice, a real microphone and questions nobody scripted. Several fixes came only from these calls, each now with its own test.
 
 ### Results dashboard
 
@@ -241,7 +257,7 @@ uv run streamlit run scripts/dashboard.py --server.address 127.0.0.1 --server.po
 
 Open [http://localhost:8501](http://localhost:8501); the voice app stays on port 8000. It never calls an LLM and has three tabs:
 
-- **Eval metrics:** pick a saved run from `eval_results/`; shows the seven assignment metrics above (with the tone and safety judges if their files exist), turns per outcome, tone by dimension, every scenario's pass count, and each failed call with its failures and transcript.
+- **Eval metrics:** pick a saved run from `eval_results/`; shows the seven assignment metrics above (with the judges' results if their files exist), turns per outcome, tone by dimension, every scenario's pass count, and each failed call with its failures and transcript.
 - **Run history:** the same metrics for every saved run, and the latency trend.
 - **Live calls:** browser calls from PostgreSQL (read-only role, `DASHBOARD_DATABASE_URL`): time to transcript, to the model's first token, to first audio, and to the first word heard, per turn with median and p90, call outcomes, and the handoff queue.
 
@@ -252,7 +268,7 @@ Everything is fictional; nothing connects to a lending system, sends a message o
 - **Borrowers** ([`data/borrowers.json`](data/borrowers.json)): 9 records (`demo-0001` … `demo-0009`), each with a made-up name, verifier type and value (last four account digits for English-preferring borrowers, date of birth for Hindi-preferring ones), loan type, EMI amount in paise, due date, days overdue (eight are 5–13 days overdue, `demo-0009` is not yet due) and preferred language. The browser lists them; `uv run python -m emi_agent.persistence.seed` loads them into PostgreSQL (upsert, safe to rerun). The dashboard role cannot read `verification_value`.
 - **Payment-link tool** (`FakePaymentLinkTool` in [`fakes.py`](src/emi_agent/adapters/fakes.py)): called only after the borrower consents; returns a fake link reference and is idempotent per call (asking twice never sends two). It refuses without consent. In the demo it waits `MOCK_PAYMENT_LINK_DELAY_SECONDS` (1.5 s) like a real service; the evals use an instant one and, for C16, one that always fails, to check the agent never claims a failed link was sent.
 - **Human handoff** (`FakeHandoffAdapter`, or `SqlHandoffAdapter` with PostgreSQL): hardship, disputes, "not my loan", waiver requests, two wrong verifiers and "let me talk to a person" create a queue item with a short, redacted summary. The operator page ([/handoff](http://localhost:8000/handoff)) lists, accepts, cancels and completes them; audio is not relayed.
-- **Outcome logging:** at the end of every call the outcome record (shown above) is saved: to PostgreSQL `calls` when `DATABASE_URL` is set (in one transaction, with the call's events), otherwise to the in-memory repository. If the database write fails it goes to a JSONL outbox (`OUTBOX_PATH`) and is replayed later without duplicates. The browser shows the record when the call ends; per-turn latency goes to `turn_metrics`.
+- **Outcome logging:** at the end of every call the outcome record (shown above) is saved: to PostgreSQL `calls` when `DATABASE_URL` is set (in one transaction, with the call's events), otherwise to the in-memory repository. If the database write fails it goes to a JSONL outbox (`OUTBOX_PATH`) under the same ID, so it isn't lost and can be loaded later without duplicates. The browser shows the record when the call ends; per-turn latency goes to `turn_metrics`.
 
 ## Select or replace a provider
 

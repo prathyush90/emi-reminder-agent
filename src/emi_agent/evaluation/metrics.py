@@ -35,9 +35,11 @@ TONE_DIMENSIONS = (
 
 
 def percentile(values: list[float], pct: float) -> float | None:
-    """Nearest-rank percentile (the value at or above pct of the samples)."""
+    """Nearest-rank percentile (the value at or above pct of the samples); 50 is the median."""
     if not values:
         return None
+    if pct == 50:
+        return statistics.median(values)
     ordered = sorted(values)
     return ordered[max(0, math.ceil(pct / 100 * len(ordered)) - 1)]
 

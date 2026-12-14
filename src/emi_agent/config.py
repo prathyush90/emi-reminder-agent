@@ -52,18 +52,10 @@ class Settings(BaseSettings):
     elevenlabs_style: float = 0.0
     elevenlabs_use_speaker_boost: bool = True
     elevenlabs_speed: float = 1.0
-    tone_judge_enabled: bool = False
-    tone_judge_model: str = "llama3.1:8b"
-    tone_judge_provider: Literal["ollama"] = "ollama"
-    tone_judge_timeout_seconds: float = 30.0
-
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "llama3.1:8b"
     # How long Ollama keeps the model in GPU memory after a request ("30m", "-1" = always).
     ollama_keep_alive: str = "30m"
-    # parallel: the reply starts at once, alongside the understand step, from the previous
-    # turn's understanding; sequential: understand first, then reply (one more model wait).
-    reply_mode: Literal["parallel", "sequential"] = "parallel"
     # Live calls: the verifier check commits only after this pause, so a caller who cuts in
     # ("…actually, it's 4821") leaves verification untouched and is heard as a new turn.
     verifier_grace_seconds: float = 1.0
@@ -73,9 +65,6 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     dashboard_database_url: SecretStr | None = None
     outbox_path: Path = Path("artifacts/outbox.jsonl")
-    human_tone_ratings_path: Path = Path("../artifacts/tone_ratings.jsonl")
-    tts_human_ratings_path: Path = Path("../artifacts/tts_human_ratings.jsonl")
-
     # The browser demo's mock payment-link tool waits this long, like a real service would.
     mock_payment_link_delay_seconds: float = 1.5
 
@@ -108,7 +97,6 @@ class Settings(BaseSettings):
                 self.llm_timeout_seconds,
                 self.stt_timeout_seconds,
                 self.tts_timeout_seconds,
-                self.tone_judge_timeout_seconds,
             )
             <= 0
         ):

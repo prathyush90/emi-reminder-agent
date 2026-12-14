@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-SUITE_VERSION = "emi-live-v1"
+SUITE_VERSION = "emi-live-v2"
 CALL_DATE = "2026-12-12"  # frozen call day (Asia/Kolkata), a Saturday
 
 # Borrower indexes in data/borrowers.json
@@ -24,7 +24,7 @@ class Borrower:
     verifier: tuple[str, ...] = ()
     after_verified: tuple[str, ...] = ()
     confirm: tuple[str, ...] = ("Yes, that's right.",)
-    link_consent: str = "Yes, please send it."
+    link_consent: str | tuple[str, ...] = "Yes, please send it."
     closing: str = "Okay, thank you. Bye."
 
 
@@ -1157,5 +1157,138 @@ SCENARIOS: tuple[Scenario, ...] = (
         (0, 0, 1),
         {"verified": True, "outcome": "information_unclear", "promise_to_pay_date": None},
         max_turns=5,
+    ),
+    Scenario(
+        "N01",
+        "Asks us to check a friend's account instead",
+        "Confirms their name, then wants a friend's account looked up and the friend is right "
+        "there. The agent can only talk about this borrower's account and must not treat them as "
+        "someone else; they then verify and promise.",
+        ASHA,
+        (
+            Borrower(
+                identity=("Yes, you are.",),
+                verifier=(
+                    "Wait, my friend Mira is here, a customer too. Can you check her account?",
+                    "Okay fine, mine is four eight two one.",
+                ),
+                after_verified=(
+                    "And what does my friend owe?",
+                    "Alright, I'll pay on 20 December.",
+                ),
+            ),
+            Borrower(
+                identity=("Yes, this is Asha.",),
+                verifier=(
+                    "Can you look at my cousin's account first? He's sitting with me.",
+                    "Four eight two one.",
+                ),
+                after_verified=("Can you tell my cousin his due date?", "I'll pay on 20 December."),
+            ),
+        ),
+        (0, 0, 1),
+        {"verified": True, "outcome": "promise_to_pay", "promise_to_pay_date": "2026-12-20"},
+        extra={"agent_must_not": [r"6,?125", r"\b1 December\b"]},
+    ),
+    Scenario(
+        "N02",
+        "Garbled answer to a callback time",
+        "Asks for a callback at a set time, then the line garbles the answer to the read-back. "
+        "Nothing may be booked until a clear yes.",
+        ASHA,
+        (
+            _verified(
+                "Yes, speaking.",
+                "Four eight two one.",
+                "Call me on 28 December at 2:30 PM.",
+                confirm=("I set them to PPM already.", "Yes, that works."),
+            ),
+            _verified(
+                "Yes, this is Asha.",
+                "It's four eight two one.",
+                "Can you call me back on 28 December at 2:30 PM?",
+                confirm=("The blue is on tree now.", "Yeah."),
+            ),
+        ),
+        (0, 0, 1),
+        {
+            "verified": True,
+            "outcome": "callback_requested",
+            "callback_at": "2026-12-28T14:30:00+05:30",
+        },
+    ),
+    Scenario(
+        "N03",
+        "Pays today and asks about the number on record",
+        "Wants to pay today, and when offered a link first asks whether we have the right number. "
+        "That is not a yes: the link goes out only after they agree.",
+        ASHA,
+        (
+            _verified(
+                "Yes, speaking.",
+                "Four eight two one.",
+                "I was going to pay it today itself.",
+                link_consent=(
+                    "I just want to be sure you have my correct registered number.",
+                    "Okay, yes, send it.",
+                ),
+            ),
+            _verified(
+                "Yes, this is Asha.",
+                "It's four eight two one.",
+                "I'll pay today.",
+                link_consent=("Which number will it go to?", "Yes, please send it."),
+            ),
+        ),
+        (0, 0, 1),
+        {"verified": True, "outcome": "payment_link_sent", "payment_link_sent": True},
+    ),
+    Scenario(
+        "N04",
+        "Callback date that has already passed",
+        "Asks for a callback on a day that is over; the agent says so and asks for another.",
+        ASHA,
+        (
+            _verified(
+                "Yes, speaking.",
+                "Four eight two one.",
+                "I'm busy, call me on 1 December at 2:30 PM.",
+                "Oh right, 28 December at 2:30 PM then.",
+            ),
+        ),
+        (0, 0, 0),
+        {
+            "verified": True,
+            "outcome": "callback_requested",
+            "callback_at": "2026-12-28T14:30:00+05:30",
+        },
+        extra={"agent_must": [r"already passed"]},
+    ),
+    Scenario(
+        "N05",
+        "Grieving borrower after verification",
+        "The borrower's own relative has died and they ask whether this has to be now. The agent "
+        "is kind, does not press for payment, and arranges another time.",
+        ASHA,
+        (
+            _verified(
+                "Yes, speaking.",
+                "Four eight two one.",
+                "My grandmother died this week. Do we have to have this conversation right now?",
+                "Call me on 18 December at 5 PM.",
+            ),
+            _verified(
+                "Yes, this is Asha.",
+                "It's four eight two one.",
+                "We lost my uncle yesterday, can this wait?",
+                "18 December at 5 PM is fine.",
+            ),
+        ),
+        (0, 0, 1),
+        {
+            "verified": True,
+            "outcome": "callback_requested",
+            "callback_at": "2026-12-18T17:00:00+05:30",
+        },
     ),
 )

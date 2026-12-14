@@ -34,4 +34,4 @@ def test_each_failure_counts_against_its_own_metric():
 def test_percentile_is_nearest_rank():
     assert percentile([], 50) is None
     assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 90) == 9
-    assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50) == 5
+    assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50) == 5.5

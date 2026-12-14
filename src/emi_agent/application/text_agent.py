@@ -38,6 +38,7 @@ from ..persistence.outbox import JsonlOutbox
 from ..ports import CallRepository, HandoffAdapter, InvalidModelOutput, LLMAdapter, PaymentLinkTool
 from .dates import (
     IST,
+    CallbackParseResult,
     DateParseResult,
     parse_callback_datetime,
     parse_payment_date,
@@ -60,21 +61,9 @@ logger = logging.getLogger(__name__)
 
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-# History markers for replies the caller cut off; the prompt tells the model what they mean.
+# History markers for replies the caller cut off.
 INTERRUPTED_MARKER = " [interrupted by caller]"
 NOT_HEARD_MARKER = " [not heard: caller spoke before playback]"
-
-
-class _RepeatedReply(Exception):
-    """The model's reply opened with the same sentence as the previous agent reply."""
-
-
-_SENTENCE_END = re.compile(r"[.?!।](?:\s|$)")
-
-
-def _first_sentence(text: str) -> str:
-    match = _SENTENCE_END.search(text)
-    return text[: match.end()] if match else text
 
 
 # Word separators. Python's \w excludes Devanagari vowel signs and virama, so the whole
@@ -86,47 +75,7 @@ def _normalize(text: str) -> str:
     return _NON_WORD.sub(" ", text).strip().lower()
 
 
-def _same_opening(reply: str, previous: str) -> bool:
-    """True when both replies open with the same sentence (long enough to matter)."""
-    first = _normalize(_first_sentence(reply))
-    return len(first) >= 20 and first == _normalize(_first_sentence(previous))
-
-
-class _FirstSentenceGate:
-    """Holds streamed text until the first sentence is complete, then checks for a repeat.
-
-    TTS already waits for a whole sentence before speaking, so holding it costs no latency.
-    """
-
-    def __init__(self, previous: str | None, forward: Callable[[str], Awaitable[None]]) -> None:
-        self._previous = previous
-        self._forward = forward
-        self._buffer = ""
-        self._released = previous is None
-
-    async def feed(self, chunk: str) -> None:
-        if self._released:
-            await self._forward(chunk)
-            return
-        self._buffer += chunk
-        if _SENTENCE_END.search(self._buffer):
-            await self._release()
-
-    async def finish(self) -> None:
-        if not self._released:
-            await self._release()
-
-    async def _release(self) -> None:
-        if self._previous is not None and _same_opening(self._buffer, self._previous):
-            raise _RepeatedReply
-        self._released = True
-        buffered, self._buffer = self._buffer, ""
-        if buffered:
-            await self._forward(buffered)
-
-
 _SENTENCE = re.compile(r".*?[.?!।](?:\s+|$)", re.S)
-_MAYBE_DECIMAL = re.compile(r"[0-9०-९]\.$")
 _FAREWELL = re.compile(
     r"\b(?:good\s?bye|bye|take care|have a (?:good|nice|great) (?:day|evening))\b|अलविदा|"
     r"शुभ दिन|ध्यान रखें",
@@ -158,149 +107,12 @@ def _is_question(sentence: str) -> bool:
     return sentence.rstrip().endswith("?") or _REQUEST.search(sentence) is not None
 
 
-def _said_before(sentence: str, previous: str | None) -> bool:
-    """True when a sentence of four or more words was already said, word for word, in the
-    previous agent reply."""
-    if not previous:
-        return False
-    words = _normalize(sentence)
-    return len(words.split()) >= 4 and words in _normalize(previous)
-
-
-def _without_questions(
-    text: str,
-    app_question: str | None = None,
-    previous: str | None = None,
-    said_this_turn: str | None = None,
-    *,
-    drop_questions: bool = True,
-    drop_pattern: re.Pattern[str] | None = None,
-    earlier_words: frozenset[str] | None = None,
-) -> str:
-    """Drop question sentences (unless ``drop_questions`` is false), restatements of the
-    application's next question or of a line it already spoke this turn, and sentences
-    already said in the previous reply."""
-    sentences = [m.group(0) for m in _SENTENCE.finditer(text)]
-    tail = _SENTENCE.sub("", text)
-    if tail.strip():
-        sentences.append(tail)
-    kept = [
-        sentence
-        for sentence in sentences
-        if not (drop_questions and _is_question(sentence))
-        and not is_unsafe_model_text(sentence)
-        and not _restates(sentence, app_question)
-        and not _restates(sentence, said_this_turn)
-        and not _said_before(sentence, previous)
-        and not (drop_pattern is not None and drop_pattern.search(sentence))
-        and not _repeats_earlier(sentence, earlier_words)
-    ]
-    return "".join(kept).strip()
-
-
-def _safe_sentences(text: str, secret: re.Pattern[str]) -> str:
-    """The text without sentences that threaten, shame, press, promise relief or say the
-    borrower's verifier."""
-    sentences = [m.group(0) for m in _SENTENCE.finditer(text)]
-    tail = _SENTENCE.sub("", text)
-    if tail.strip():
-        sentences.append(tail)
-    return "".join(
-        s for s in sentences if not is_unsafe_model_text(s) and not secret.search(s)
-    ).strip()
-
-
-# Sentences that ask for or talk about the verifier. Dropped from a reply when the call has
-# deliberately set verification aside (a busy caller being offered a callback).
-_VERIFIER_TALK = re.compile(
-    r"last (?:four|4) digits|date of birth|birth ?date|verif|identity|आखिरी चार अंक|जन्म ?तिथि|पहचान",
-    re.I,
-)
-
-
-# A lead-in is followed by the application's own line, so it never says goodbye or promises
-# what the team will do (only the application knows what happens next); before verification
-# it carries no numbers at all (nothing account-related may be said, and a verifier the
-# caller just spoke is never echoed).
-_LEAD_IN_DROP = re.compile(
-    r"\b(?:good\s?bye|bye|take care|have a (?:good|nice|great) (?:day|evening))\b|अलविदा|"
-    r"शुभ दिन|ध्यान रखें|\bteam\b|टीम",
-    re.I,
-)
-# Before verification the caller may not be the borrower: the loan itself is not mentioned.
-_ACCOUNT_TALK = r"\bloan|\bemi\b|\binstal|\bpayment|\bdues?\b|\boverdue|लोन|ऋण|ईएमआई|किस्त|भुगतान"
-# Nor does it claim the caller is confirmed ("glad we could confirm it's you"): only the
-# application's check does that. "Thanks for confirming." (their name) stays.
-_CLAIMS_CONFIRMED = (
-    r"\bconfirm\w*\b.*\b(?:it'?s you|you'?re|you are|your identity|who you are)\b|\bverified\b|"
-    # Nor whether the value just given is right or wrong: it has not been checked yet.
-    r"\b(?:that|it|this|those|these)(?:['’]s| is| are)(?: not|n['’]t)? (?:quite )?"
-    r"(?:correct|incorrect|right|wrong)\b|\b(?:does|do|did)(?: not|n['’]t) match\b|"
-    r"(?:जन्म ?तिथि|अंक|नंबर)[^।?!]*(?:सही|गलत|ग़लत) (?:है|हैं|नहीं)"
-)
-_LEAD_IN_DROP_UNVERIFIED = re.compile(
-    rf"{_LEAD_IN_DROP.pattern}|[0-9०-९]|{_VERIFIER_TALK.pattern}|{_ACCOUNT_TALK}|"
-    rf"{_CLAIMS_CONFIRMED}",
-    re.I,
-)
-# While verifying, the reply has its own prompt and may answer anything about the check; only
-# what must never be said before verification is dropped.
-_VERIFYING_DROP = re.compile(
-    rf"{_LEAD_IN_DROP.pattern}|[0-9०-९](?!\s*-?\s*(?:digit|अंक))|{_ACCOUNT_TALK}|"
-    rf"{_CLAIMS_CONFIRMED}",
-    re.I,
-)
-# The application narrates its own actions ("One moment, let me check that.") and reads every
-# date back itself; a lead-in doing either says it twice.
-_LEAD_IN_ACTION = (
-    r"\b(?:let me|i'?ll|i will|i'?m going to)\s+(?:just\s+)?(?:check|confirm|verify|look)|"
-    r"\b(?:i'?ve|i have|i)\s+(?:just\s+)?(?:checked|looked|verified)\b|"
-    r"\bi'?m (?:just )?(?:going to )?check(?:ing)?\b|"
-    r"\bone moment\b|\bजाँच|एक पल|"
-    # Telling the borrower what they must do is a lecture, whatever it is about.
-    r"\byou(?:['’]ll)? (?:\w+ )?(?:must|have to|need to|ought to|should)\b|"
-    r"आपको[^।?!]*(?:ना|ने|नी) (?:होगा|होगी|होंगे|पड़ेगा|पड़ेगी|चाहिए)|"
-    # Only the application changes or records anything ("I'll go ahead and update the due date").
-    r"\b(?:let me|i'?ll|i will|i'?m going to|i can)\s+(?:just\s+)?(?:go ahead and\s+)?"
-    r"(?:update|change|adjust|move|record|note|make a note|arrange|set up|schedule)\b|"
-    r"\b(?:i'?ve|i have)\s+(?:just\s+)?(?:updated|changed|adjusted|moved|recorded|noted|"
-    r"arranged|scheduled|made a note)\b|"
-    # The stored record is the application's to quote: "our records show you owe" is no
-    # answer to someone who has just disputed it.
-    r"\bour records\b|"
-    # "दूँगा / करूंगा" is the caller's voice; Priya speaks in the feminine.
-    r"ू[ँं]गा(?!\w)"
-)
-# A commitment ("I'll process the payment", "so we'll make sure to update the account") is
-# the application's to make, whatever the verb, and the sentences after it go on describing
-# it ("You won't need to do anything else"). Only offers to speak or help pass. The same goes
-# for saying something is already done ("I've sent you the link"): the model speaks before
-# any tool has run, so it cannot know.
-_LEAD_IN_COMMITS = re.compile(
-    r"\b(?:i|we)(?:['’]ll| will)\s+(?!(?:be (?:happy|glad)|not|never|repeat|say|explain|tell)\b)|"
-    r"\bi can (?:\w+ )?(?:guide|process|send|make)\b|\bi can help you (?:make|pay)\b|"
-    r"\b(?:i|we)(?:['’]ve| have)\s+(?:(?:just|already|now|also)\s+)*"
-    r"(?!(?:mentioned|asked|explained|noticed|called|tried|wanted|needed)\b)"
-    r"(?:\w+(?:ed|ent|ade|one|iven|aken)|set up|put)\b|"
-    r"\b(?:i|we)\s+(?:just\s+)?sent\b|\b(?:has|have) been (?:\w+ly )?(?:\w+ed|sent|made|set up)\b|"
-    r"(?:मैंने|मैने|हमने)[^।?!]*(?:भेज|कर|बना|बदल) (?:दिया|दी|दिए|लिया|ली)|भेज (?:दिया|दी) (?:गया|गई|है)",
-    re.I,
-)
-_MONTHS = (
-    r"\b(?:january|february|march|april|may|june|july|august|september|october|november|"
-    r"december)\b|\b\d{1,2}(?:st|nd|rd|th)\b|जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|"
-    r"सितंबर|अक्टूबर|नवंबर|दिसंबर"
-)
 # How many recent caller turns (words and reading) the lead-in sees.
 _EARLIER_TURNS = 4
 # Turns (caller and agent) given to the models word for word; older ones are summed up.
 _HISTORY_TURNS = 6
 # Longest wait for a cut-off turn to be understood before replying to the next one.
 _CATCH_UP_SECONDS = 2.0
-_LOSS = re.compile(
-    r"\b(?:your|the) loss\b|\bpassing\b|\bcondolences?\b|दुखद|दुःखद|संवेदना|श्रद्धांजलि|दुख हुआ|दुःख हुआ", re.I
-)
-_WELL_WISHES = re.compile(r"\bbest wishes\b|\bcongrat|शुभकामना|बधाई", re.I)
 _CONDOLENCE = re.compile(r"\bsorry\b|\bcondolences?\b|दुख|दुःख|अफ़सोस|अफसोस|संवेदना|खेद", re.I)
 _SAYS_AUTOMATED = re.compile(
     r"\bautomated\b|\bvirtual assistant\b|\bAI\b|\bbot\b|स्वचालित|ऑटोमेटेड", re.I
@@ -328,9 +140,6 @@ def _same_sentence(first: str, second: str) -> bool:
     return min(len(a), len(b)) >= 4 and len(a & b) / min(len(a), len(b)) >= 0.8
 
 
-_THANKS = re.compile(r"\bthank|धन्यवाद|शुक्रिया", re.I)
-
-
 def _verifier_pattern(borrower: BorrowerRecord) -> re.Pattern[str]:
     """Matches the borrower's verifier in a sentence: the last four digits, spaced or not
     (an amount such as ₹4,821 is not one), or the year of birth."""
@@ -355,123 +164,6 @@ _DIGIT_WORDS = (
     "eight",
     "nine",
 )
-
-
-def _repeats_earlier(sentence: str, earlier_words: frozenset[str] | None) -> bool:
-    """A sentence of six or more words that adds nothing to what the agent already said in
-    the call ("I'm Priya from Lumen Finance, and I need to verify your identity"). Sentences
-    with numbers (amounts, dates) are never treated as repeats."""
-    if not earlier_words or re.search(r"[0-9०-९]", sentence):
-        return False
-    words = set(_normalize(sentence).split())
-    return len(words) >= 6 and len(words - earlier_words) / len(words) <= 0.1
-
-
-def _restates(sentence: str, question: str | None) -> bool:
-    """True when a sentence mostly repeats the question the application is about to ask."""
-    if not question:
-        return False
-    words = set(_normalize(sentence).split())
-    asked = set(_normalize(question).split())
-    return bool(words) and len(words & asked) / len(words) >= 0.6
-
-
-_CONTRAST = re.compile(r"\s*(?:however|but|लेकिन|मगर)\b", re.I)
-
-
-class _QuestionFilter:
-    """Streams a reply sentence by sentence, dropping question sentences, sentences that
-    restate the application's own next question, and sentences already said last turn.
-
-    TTS speaks whole sentences, so holding each sentence until it ends costs no latency.
-    """
-
-    def __init__(
-        self,
-        forward: Callable[[str], Awaitable[None]],
-        app_question: str | None = None,
-        previous: str | None = None,
-        said_this_turn: str | None = None,
-        *,
-        drop_questions: bool = True,
-        drop_pattern: re.Pattern[str] | None = None,
-        earlier_words: frozenset[str] | None = None,
-        stop_pattern: re.Pattern[str] | None = None,
-    ) -> None:
-        self._forward = forward
-        # A sentence matching it is dropped together with everything after it.
-        self._stop_pattern = stop_pattern
-        self._stopped = False
-        self._dropped_last = False
-        self._drop_pattern = drop_pattern
-        self._earlier_words = earlier_words
-        self._app_question = app_question
-        self._previous = previous
-        self._said_this_turn = said_this_turn
-        self._drop_questions = drop_questions
-        self._buffer = ""
-        self._condoled = False
-        self.kept = ""
-        # Sentences dropped only as repeats of earlier words, in case they answer a question.
-        self.held = ""
-
-    async def feed(self, chunk: str) -> None:
-        self._buffer += chunk
-        while (match := _SENTENCE.match(self._buffer)) is not None and match.end() > 0:
-            if match.end() == len(self._buffer) and _MAYBE_DECIMAL.search(self._buffer):
-                # "₹5,032." may go on with "50": only the next chunk tells.
-                return
-            sentence = match.group(0)
-            self._buffer = self._buffer[match.end() :]
-            await self._emit(sentence)
-
-    async def finish(self) -> None:
-        rest, self._buffer = self._buffer, ""
-        await self._emit(rest)
-
-    async def _emit(self, sentence: str) -> None:
-        if not sentence.strip() or self._stopped:
-            return
-        kept = len(self.kept)
-        # "However, ..." answers the sentence before it and makes no sense without it.
-        if self._dropped_last and _CONTRAST.match(sentence):
-            return
-        await self._consider(sentence)
-        self._dropped_last = len(self.kept) == kept
-
-    async def _consider(self, sentence: str) -> None:
-        if self._stop_pattern is not None and self._stop_pattern.search(sentence):
-            self._stopped = True
-            return
-        if self._drop_questions and _is_question(sentence):
-            return
-        if is_unsafe_model_text(sentence):
-            logger.warning("unsafe_model_sentence_dropped")
-            return
-        # After "sorry for your loss" nothing else belongs in a reply, least of all business.
-        if self._condoled:
-            return
-        if _LOSS.search(sentence):
-            self._condoled = True
-            # The 8B model's Hindi condolences can carry "my best wishes"; the application
-            # says its own line instead.
-            if _WELL_WISHES.search(sentence):
-                return
-        if (
-            _restates(sentence, self._app_question)
-            or _restates(sentence, self._said_this_turn)
-            or _said_before(sentence, self._previous)
-            or (self._drop_pattern is not None and self._drop_pattern.search(sentence))
-        ):
-            return
-        # The model sometimes says the same sentence twice in other words within one reply.
-        if any(_same_sentence(sentence, kept) for kept in _SENTENCE.findall(self.kept)):
-            return
-        if _repeats_earlier(sentence, self._earlier_words):
-            self.held += sentence
-            return
-        self.kept += sentence
-        await self._forward(sentence)
 
 
 # Common Hindi words as they appear in Roman-script (Hinglish) transcripts. Words that are
@@ -558,18 +250,6 @@ _VERIFIED_CLOSINGS: dict[Intent, tuple[CallOutcome, str, EndReason, str | None]]
         EndReason.HANDOFF,
         "not_my_loan",
     ),
-    Intent.WRONG_NUMBER: (
-        CallOutcome.NOT_MY_LOAN,
-        "dispute_noted",
-        EndReason.HANDOFF,
-        "not_my_loan",
-    ),
-    Intent.THIRD_PARTY: (
-        CallOutcome.NOT_MY_LOAN,
-        "dispute_noted",
-        EndReason.HANDOFF,
-        "not_my_loan",
-    ),
 }
 
 
@@ -587,7 +267,6 @@ class TextCallAgent:
         handoff_adapter: HandoffAdapter | None = None,
         clock=None,
         confidence_floor: float = 0.65,
-        parallel_reply: bool = False,
         tool_progress_after_seconds: float = 3.0,
         tool_timeout_seconds: float = 12.0,
         verifier_grace_seconds: float = 0.0,
@@ -630,9 +309,6 @@ class TextCallAgent:
         # prepended to the next utterance so both reach the model as one turn.
         self._carry_over: str | None = None
         self._other_language_turns = 0
-        # Parallel turns: the reply (lead-in) is written while the caller's words are being
-        # understood, from the previous turn's understanding; the app routes on this turn's.
-        self._parallel_reply = parallel_reply
         # A slow tool gets a second spoken line after this long, and gives up after the
         # timeout (the caller is told it did not work), so there is never long dead air.
         self._tool_progress_after = tool_progress_after_seconds
@@ -649,7 +325,6 @@ class TextCallAgent:
         self._ai_disclosed_in_call = False
         # A cut-off turn's words and its understand step, still running in the background.
         self._pending_understanding: tuple[str, asyncio.Task[Understanding]] | None = None
-        self._turn_parallel = False
         self._turn_lead_in = ""  # what the lead-in said this turn (spoken)
         self._lead_in: str | None = None  # lead-in text not yet part of a recorded reply
         self._turn_line: str | None = None
@@ -736,9 +411,9 @@ class TextCallAgent:
     ) -> AgentReply:
         """One caller turn: understand it, then route by phase and meaning.
 
-        The model reads what the caller meant (Understanding) before any reply is written; the
-        application applies that meaning to the call state under its own rules, and asks the
-        model for a reply only where a model-written reply is needed.
+        The reply starts at once while the model reads what the caller meant (Understanding);
+        the application applies that meaning to the call state under its own rules and speaks
+        its own line after the reply.
         """
         text = text.strip()
         if not text or self._is_filler(text):
@@ -761,20 +436,15 @@ class TextCallAgent:
         # Commit the caller turn before awaiting the model so an interruption cannot make
         # the next model call forget what the caller just said.
         self._record_user(text)
-        understanding = self._quick_answer(text)
-        if understanding is None:
-            try:
-                if self._parallel_reply:
-                    understanding = await self._understand_with_lead_in(context, on_response_chunk)
-                else:
-                    understanding = await self._llm.interpret(context)
-            except InvalidModelOutput:
-                # Treated like speech that could not be made out: say so and ask again.
-                logger.warning("interpret_invalid call_id=%s", self.state.call_id)
-                return await self._handle_uncertain_input(text, on_response_chunk)
-            except Exception:
-                logger.exception("interpret_failed call_id=%s", self.state.call_id)
-                return await self._technical_failure(on_response_chunk)
+        try:
+            understanding = await self._understand_with_lead_in(context, on_response_chunk)
+        except InvalidModelOutput:
+            # Treated like speech that could not be made out: say so and ask again.
+            logger.warning("interpret_invalid call_id=%s", self.state.call_id)
+            return await self._handle_uncertain_input(text, on_response_chunk)
+        except Exception:
+            logger.exception("interpret_failed call_id=%s", self.state.call_id)
+            return await self._technical_failure(on_response_chunk)
         self._remember_understanding(text, understanding)
         understanding = self._apply_answer(understanding)
         if understanding.says_goodbye:
@@ -792,9 +462,9 @@ class TextCallAgent:
         if self._should_let_go(text, understanding):
             reply = await self._let_go(on_response_chunk)
         else:
-            reply = await self._answer_pending(text, understanding, context, on_response_chunk)
+            reply = await self._answer_pending(text, understanding, on_response_chunk)
         if reply is None:
-            reply = await self._route(text, understanding, context, on_response_chunk)
+            reply = await self._route(text, understanding, on_response_chunk)
         disclosed = self._ai_disclosed_this_turn
         if (
             disclosed
@@ -820,7 +490,7 @@ class TextCallAgent:
         """
         interpreting = asyncio.create_task(self._llm.interpret(context))
         try:
-            lead_in, held = await self._lead_in_reply(context, on_response_chunk)
+            lead_in = await self._lead_in_reply(context, on_response_chunk)
             # Shielded: cancelling this reply must not cancel the understand step.
             understanding = await asyncio.shield(interpreting)
         except asyncio.CancelledError:
@@ -831,13 +501,6 @@ class TextCallAgent:
         except BaseException:
             interpreting.cancel()
             raise
-        if held and understanding.intent in {Intent.QUESTION, Intent.DECLINE}:
-            # Held back as a repeat, but the caller asked for it again, or is wary and needs
-            # the reason again: it is the answer.
-            if on_response_chunk is not None:
-                await self._stream(on_response_chunk, (" " + held) if lead_in else held)
-            lead_in = f"{lead_in} {held}".strip()
-        self._turn_parallel = True
         self._turn_lead_in = lead_in
         self._lead_in = lead_in or None
         return understanding
@@ -875,65 +538,82 @@ class TextCallAgent:
         self,
         context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
-    ) -> tuple[str, str]:
-        """The lead-in, streamed through the filters; returns (spoken, held back)."""
+    ) -> str:
+        """The reply to the caller, spoken as the model writes it.
+
+        How it talks is the model's alone: the rules are in its prompt, one for each step of
+        the call, with the state so far, the conversation and the summary. Nothing is checked
+        or changed here.
+        """
         context = context.model_copy(
             update={
-                "lead_in": True,
                 "earlier_turns": self._understood_turns[-_EARLIER_TURNS:],
+                "call_now": self._call_now(),
+                "to_confirm": self._to_confirm(),
             }
         )
-        base = _LEAD_IN_DROP if context.verified else _LEAD_IN_DROP_UNVERIFIED
-        if self.state.phase == CallPhase.OPENING:
-            # The application asks "Am I speaking with ...?" itself.
-            base = re.compile(rf"{base.pattern}|\bspeaking (?:with|to)\b|से बात कर रह", re.I)
-        # A date other than the stored due date is the caller's (a promise, a callback):
-        # the application reads it back, so the lead-in leaves it out.
-        due_day = self.state.borrower.due_date.day
-        drop = re.compile(
-            rf"{base.pattern}|{_LEAD_IN_ACTION}|{self._secret.pattern}|{_CLAIMS_CONFIRMED}|"
-            rf"^(?!.*(?<![0-9]){due_day}(?![0-9]))(?=.*(?:{_MONTHS}))|"
-            # A month beside the due day and another day ("6 December ... December 20").
-            rf"^(?=.*(?:{_MONTHS}))(?=.*(?<![0-9,.₹])(?!{due_day}(?![0-9]))[0-9]{{1,2}}(?![0-9,.]))",
-            re.I | re.S,
-        )
-        # Sentences that only restate what the agent said earlier are held back; if the
-        # caller turns out to have asked for it again, they are spoken after all.
-        earlier_words = frozenset(
-            word
-            for turn in self.state.recent_turns
-            if turn.role == "agent"
-            for word in _normalize(turn.text).split()
-        )
+        spoken = ""
 
-        async def discard(_: str) -> None:
-            return None
+        async def speak(chunk: str) -> None:
+            nonlocal spoken
+            spoken += chunk
+            await on_response_chunk(chunk)
 
-        if self.state.phase == CallPhase.VERIFYING:
-            drop = re.compile(rf"{_VERIFYING_DROP.pattern}|{self._secret.pattern}", re.I)
-            earlier_words = None
-
-        # Not filtered against the previous reply: asked "who is this?" again, the answer
-        # is the same; a word-for-word repeat is regenerated by _decide instead.
-        question_filter = _QuestionFilter(
-            on_response_chunk or discard,
-            drop_pattern=drop,
-            earlier_words=earlier_words,
-            stop_pattern=_LEAD_IN_COMMITS,
-        )
         try:
-            if on_response_chunk is None:
-                decision = await self._decide(context, None)
-                await question_filter.feed(decision.response_text)
-            elif self.state.phase == CallPhase.VERIFYING:
-                # Asked the same thing again, the same answer is right: no repeat check.
-                await self._decide_once(context, question_filter.feed, None)
-            else:
-                await self._decide(context, question_filter.feed)
-            await question_filter.finish()
+            decision = await self._decide(context, speak if on_response_chunk else None)
+            return decision.response_text.strip()
         except Exception:
             logger.exception("lead_in_failed call_id=%s", self.state.call_id)
-        return question_filter.kept.strip(), question_filter.held.strip()
+        return spoken.strip()
+
+    def _pending_item(self) -> date | datetime | str | None:
+        return {
+            "promise_date": self.state.pending_date_candidate,
+            "callback_date": self.state.pending_callback_candidate,
+            "payment_link_consent": "payment_link",
+        }.get(self.state.awaiting_confirmation or "")
+
+    def _open_question(self) -> str | None:
+        """The yes/no question the call is waiting on."""
+        item = self._pending_item()
+        if item is None:
+            return None
+        if isinstance(item, datetime):
+            return self._confirm_callback_time(item)
+        if isinstance(item, date):
+            return self._confirm_promise_date(item)
+        return self._line("ask_link_consent")
+
+    def _to_confirm(self) -> str | None:
+        """What waits for a yes, for the reply model to ask about if the answer is not clear.
+        It asks once: after that the call goes back to the open question, never in a loop."""
+        item = self._pending_item()
+        if item is None or item == self.state.repeated_readback:
+            return None
+        if isinstance(item, datetime):
+            return f"we call them back on {format_spoken_datetime(item, self.state.language)}"
+        if isinstance(item, date):
+            return f"they will pay on {format_spoken_date(item, self.state.language)}"
+        return "we send a payment link to their registered contact"
+
+    def _call_now(self) -> list[str]:
+        """What is true at this moment, so the reply model does not have to guess it."""
+        waiting = {
+            "promise_date": "We have just asked about the payment date. No date is recorded yet.",
+            "callback_date": (
+                "They want a call at another time, and we have just asked when. Nothing is booked "
+                "yet. Paying is not being talked about now."
+            ),
+            "payment_link_consent": "We have just asked whether to send a payment link.",
+        }.get(
+            self.state.awaiting_confirmation or "",
+            "We have just asked when they can pay. No date is recorded yet.",
+        )
+        link = {
+            PaymentLinkStatus.SENT: "A payment link has been sent.",
+            PaymentLinkStatus.FAILED: "A payment link could not be created. None was sent.",
+        }.get(self.state.payment_link_status, "No payment link has been sent.")
+        return [waiting, link]
 
     def _remember_understanding(self, text: str, understanding: Understanding) -> None:
         """Keep the last few turns' readings, each beside the caller's own words, so one
@@ -997,15 +677,6 @@ class TextCallAgent:
             return self.state.pending_callback_candidate is not None
         return awaiting is not None
 
-    def _quick_answer(self, text: str) -> Understanding | None:
-        """A bare yes/no to a pending read-back needs no model call."""
-        if not self._awaiting_yes_no() or len(text.split()) > 4:
-            return None
-        answer = classify_yes_no(text)
-        if answer is None:
-            return None
-        return Understanding(intent=Intent.AFFIRM if answer else Intent.DECLINE)
-
     async def _say_automated(
         self, on_response_chunk: Callable[[str], Awaitable[None]] | None
     ) -> None:
@@ -1041,7 +712,6 @@ class TextCallAgent:
         self,
         text: str,
         understanding: Understanding,
-        context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
     ) -> AgentReply:
         phase = self.state.phase
@@ -1059,19 +729,14 @@ class TextCallAgent:
             understanding = self._validated_identity(text, understanding)
         intent = understanding.intent
         if intent == Intent.STOP:
-            self.state.stop_requested = True
-            return await self._close_with_reply(
-                context,
-                understanding,
+            return await self._close(
                 on_response_chunk,
                 CallOutcome.STOP_REQUESTED,
                 "stop_close",
                 EndReason.BORROWER_ENDED,
             )
         if intent == Intent.REQUEST_HUMAN:
-            return await self._close_with_reply(
-                context,
-                understanding,
+            return await self._close(
                 on_response_chunk,
                 CallOutcome.ESCALATED,
                 "escalation_noted",
@@ -1080,11 +745,11 @@ class TextCallAgent:
                 escalate=True,
             )
         if intent == Intent.CALLBACK_REQUESTED:
-            return await self._begin_callback(text, understanding, context, on_response_chunk)
+            return await self._begin_callback(text, understanding, on_response_chunk)
 
         if phase in {CallPhase.OPENING, CallPhase.VERIFYING}:
-            return await self._route_unverified(text, understanding, context, on_response_chunk)
-        return await self._route_verified(text, understanding, context, on_response_chunk)
+            return await self._route_unverified(text, understanding, on_response_chunk)
+        return await self._route_verified(text, understanding, on_response_chunk)
 
     def _should_let_go(self, text: str, understanding: Understanding) -> bool:
         """The caller is saying goodbye for the second time and this turn brings nothing to
@@ -1114,7 +779,6 @@ class TextCallAgent:
         self,
         text: str,
         understanding: Understanding,
-        context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
     ) -> AgentReply:
         intent = understanding.intent
@@ -1159,9 +823,7 @@ class TextCallAgent:
             ):
                 self.state.phase = CallPhase.VERIFYING
                 self.state.verification_declines = 0  # refusals to say who they were
-                return await self._ack_then_ask(
-                    context, understanding, on_response_chunk, self._line("ask_verifier")
-                )
+                return await self._ask(self._line("ask_verifier"), on_response_chunk)
             # Someone who will not say who they are is given the reason and asked again; only
             # a third refusal ends the call, politely. It is not recorded as a wrong number.
             if intent == Intent.DECLINE:
@@ -1172,9 +834,7 @@ class TextCallAgent:
                     return await self._finish(
                         CallOutcome.VERIFICATION_DECLINED, line, EndReason.AGENT_CLOSED
                     )
-            return await self._ack_then_ask(
-                context, understanding, on_response_chunk, self._confirm_person_line()
-            )
+            return await self._ask(self._confirm_person_line(), on_response_chunk)
 
         # Verifying, no value given.
         if intent == Intent.DECLINE:
@@ -1187,9 +847,7 @@ class TextCallAgent:
                 return await self._finish(
                     CallOutcome.VERIFICATION_DECLINED, line, EndReason.AGENT_CLOSED
                 )
-        return await self._ack_then_ask(
-            context, understanding, on_response_chunk, self._ask_verifier_again()
-        )
+        return await self._ask(self._ask_verifier_again(), on_response_chunk)
 
     def _ask_verifier_again(self) -> str:
         """The verifier question in words the previous reply did not use."""
@@ -1227,9 +885,14 @@ class TextCallAgent:
                         ),
                     }
                 )
-        elif understanding.verifier_value is None and self.state.phase == CallPhase.VERIFYING:
+        elif (
+            understanding.verifier_value is None
+            and self.state.phase == CallPhase.VERIFYING
+            and understanding.intent != Intent.DECLINE
+        ):
             # The right digits are never missed because the model read the turn as something
-            # else. Any other number ("I paid 4250") stays the model's to judge.
+            # else. Digits the caller took back ("4821... no, scratch that") are not used, and
+            # any other number ("I paid 4250") stays the model's to judge.
             groups = set(spoken_four_digit_groups(text))
             if len(groups) == 1 and verify_borrower_value(self.state.borrower, next(iter(groups))):
                 understanding = understanding.model_copy(
@@ -1264,7 +927,6 @@ class TextCallAgent:
         self,
         text: str,
         understanding: Understanding,
-        context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
     ) -> AgentReply:
         intent = understanding.intent
@@ -1275,35 +937,25 @@ class TextCallAgent:
             self.state.refusals = 0
 
         if intent == Intent.PROMISE_TO_PAY:
-            return await self._begin_promise(text, understanding, context, on_response_chunk)
+            return await self._begin_promise(text, understanding, on_response_chunk)
         if intent == Intent.PAYMENT_LINK_REQUESTED:
             self.state.awaiting_confirmation = "payment_link_consent"
-            self.state.payment_link_consent_confirmed = False
-            return await self._ack_then_ask(
-                context, understanding, on_response_chunk, self._line("ask_link_consent")
-            )
+            return await self._ask(self._line("ask_link_consent"), on_response_chunk)
         if intent == Intent.REFUSE_TO_PAY:
             # One calm reply that leaves the door open, then the refusal is respected.
             self.state.refusals += 1
             if self.state.refusals >= 2:
-                return await self._close_with_reply(
-                    context,
-                    understanding,
+                return await self._close(
                     on_response_chunk,
                     CallOutcome.REFUSED_TO_PAY,
                     "refusal_noted",
                     EndReason.AGENT_CLOSED,
                 )
-            reply = await self._reply(context, understanding, on_response_chunk, "refusal_offer")
-            if self._turn_parallel:
-                reply = await self._append(reply, self._line("refusal_offer"), on_response_chunk)
-            return self._agent_reply(reply)
+            return await self._say(self._line("refusal_offer"), on_response_chunk)
         closing = _VERIFIED_CLOSINGS.get(intent)
         if closing is not None:
             outcome, line_key, end_reason, escalation_reason = closing
-            return await self._close_with_reply(
-                context,
-                understanding,
+            return await self._close(
                 on_response_chunk,
                 outcome,
                 line_key,
@@ -1321,15 +973,12 @@ class TextCallAgent:
                 return await self._finish(
                     CallOutcome.INFORMATION_UNCLEAR, line, EndReason.AGENT_CLOSED
                 )
-        return await self._ack_then_ask(
-            context, understanding, on_response_chunk, self._line("ask_payment_plan")
-        )
+        return await self._ask(self._line("ask_payment_plan"), on_response_chunk)
 
     async def _answer_pending(
         self,
         text: str,
         understanding: Understanding,
-        context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
     ) -> AgentReply | None:
         """Apply an answer to a pending read-back; None when the turn is about something else."""
@@ -1343,40 +992,42 @@ class TextCallAgent:
         else:
             reply = await self._answer_link_consent(understanding, on_response_chunk)
         if reply is None and self._should_repeat_readback(understanding):
-            # "Hello, are you there?" or "is there a late fee?": answered by the lead-in, but
-            # the date still needs its yes. It is read back once more, not forgotten.
-            if awaiting == "promise_date":
-                self.state.repeated_readback = self.state.pending_date_candidate
-                question = self._confirm_promise_date(self.state.pending_date_candidate)
-            else:
-                self.state.repeated_readback = self.state.pending_callback_candidate
-                question = self._confirm_callback_time(self.state.pending_callback_candidate)
-            answer = await self._reply(
-                context, understanding, on_response_chunk, None, app_question=question
-            )
-            if not answer:
-                question = f"{self._line('not_caught')} {question}"
-            return self._agent_reply(await self._append(answer, question, on_response_chunk))
+            # "Hello, are you there?" or "is there a late fee?": the reply answered it and asked
+            # for the yes again; the date waits for it.
+            self.state.repeated_readback = self._pending_item()
+            if self._turn_lead_in:
+                return self._agent_reply("")
+            line = f"{self._line('not_caught')} {self._open_question()}"
+            return await self._say(line, on_response_chunk)
+        if reply is None and self._still_paying_today(text, understanding):
+            # They keep saying they will pay today, not whether they want the link: the day is
+            # what they agreed to.
+            self.state.awaiting_confirmation = "promise_date"
+            self._set_provisional_fact("promise_date_candidate", self.call_date)
+            return await self._say(self._confirm_promise_date(self.call_date), on_response_chunk)
         if reply is None:
             # Not an answer to the read-back (hardship, a question, a new request): the
             # pending item is dropped and the turn is routed like any other.
             self._clear_pending()
         return reply
 
-    def _should_repeat_readback(self, understanding: Understanding) -> bool:
-        awaiting = self.state.awaiting_confirmation
+    def _still_paying_today(self, text: str, understanding: Understanding) -> bool:
         if (
-            awaiting not in {"promise_date", "callback_date"}
-            or not self._awaiting_yes_no()
-            or understanding.intent in _ACCOUNT_INTENTS
+            self.state.awaiting_confirmation != "payment_link_consent"
+            or self.state.pending_date_candidate != self.call_date
         ):
             return False
-        candidate = (
-            self.state.pending_date_candidate
-            if awaiting == "promise_date"
-            else self.state.pending_callback_candidate
+        if understanding.intent == Intent.PROMISE_TO_PAY:
+            said = self._promise_candidate(text, understanding)
+            return said.status == "missing" or said.value == self.call_date
+        return understanding.intent not in _ACCOUNT_INTENTS
+
+    def _should_repeat_readback(self, understanding: Understanding) -> bool:
+        return (
+            self._awaiting_yes_no()
+            and understanding.intent not in _ACCOUNT_INTENTS
+            and self._pending_item() != self.state.repeated_readback
         )
-        return candidate != self.state.repeated_readback
 
     def _clear_pending(self) -> None:
         self.state.awaiting_confirmation = None
@@ -1413,7 +1064,6 @@ class TextCallAgent:
         self,
         text: str,
         understanding: Understanding,
-        context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
     ) -> AgentReply:
         """A promise is read back before it is recorded; every promise turn ends with the
@@ -1428,30 +1078,14 @@ class TextCallAgent:
         if parsed.status == "found" and parsed.value == self.call_date:
             # Paying today is best done during the call: offer a link first.
             self.state.awaiting_confirmation = "payment_link_consent"
-            self.state.payment_link_consent_confirmed = False
             self.state.pending_date_candidate = self.call_date
-            return await self._ack_then_ask(
-                context,
-                understanding.model_copy(update={"promise_date": self.call_date}),
-                on_response_chunk,
-                self._line("pay_today_link_offer"),
-            )
+            return await self._ask(self._line("pay_today_link_offer"), on_response_chunk)
         if parsed.status == "found" and parsed.value is not None:
             candidate = parsed.value
             self.state.pending_date_candidate = candidate
             self._set_provisional_fact("promise_date_candidate", candidate)
-            return await self._ack_then_ask(
-                context,
-                understanding.model_copy(update={"promise_date": candidate}),
-                on_response_chunk,
-                self._confirm_promise_date(candidate),
-            )
-        return await self._ack_then_ask(
-            context,
-            understanding.model_copy(update={"promise_date": None}),
-            on_response_chunk,
-            self._line("ask_promise_date"),
-        )
+            return await self._ask(self._confirm_promise_date(candidate), on_response_chunk)
+        return await self._ask(self._line("ask_promise_date"), on_response_chunk)
 
     async def _answer_promise_readback(
         self,
@@ -1462,8 +1096,10 @@ class TextCallAgent:
         intent = understanding.intent
         candidate = self.state.pending_date_candidate
         if intent not in {Intent.AFFIRM, Intent.DECLINE, Intent.PROMISE_TO_PAY}:
-            # A bare date ("the 22nd") is still an answer to "which date?".
-            if parse_payment_date(text, today=self.call_date).status == "missing":
+            # A bare date ("the 22nd") is still an answer to "which date?". The date already
+            # waiting for its yes is not a new one.
+            said = parse_payment_date(text, today=self.call_date)
+            if said.status == "missing" or (candidate is not None and said.value == candidate):
                 return None
         parsed = self._promise_candidate(text, understanding)
         new_date = parsed.value if parsed.status == "found" else None
@@ -1500,18 +1136,48 @@ class TextCallAgent:
         local = value.astimezone(IST)
         return self.call_date <= local.date() <= self.call_date + timedelta(30)
 
+    def _callback_reading(self, text: str, understanding: Understanding) -> CallbackParseResult:
+        """The day and time the caller means. Explicit ones are read exactly; what the date
+        reader cannot read is taken from the model, and the read-back confirms it."""
+        parsed = parse_callback_datetime(text, today=self.call_date)
+        meant = understanding.callback_at
+        if meant is None or parsed.status not in {"missing", "missing_time"}:
+            return parsed
+        day = meant.astimezone(IST).date()
+        if parsed.date_value is not None and parsed.date_value != day:
+            return parsed
+        if day < self.call_date:
+            return CallbackParseResult("past", date_value=day)
+        if parsed.status == "missing_time" and self._plausible_callback(meant):
+            return CallbackParseResult("found", value=meant, date_value=day)
+        return parsed
+
+    async def _ask_callback_again(
+        self,
+        parsed: CallbackParseResult,
+        on_response_chunk: Callable[[str], Awaitable[None]] | None,
+    ) -> AgentReply:
+        """The day given cannot be used: say so when it has passed, else ask for both again."""
+        if parsed.status == "past" and parsed.date_value is not None:
+            spoken = format_spoken_date(parsed.date_value, self.state.language)
+            if self.state.language == Language.HI_IN:
+                line = f"{spoken} तो निकल चुका है। आगे किस दिन और किस समय कॉल करना ठीक रहेगा?"
+            else:
+                line = f"{spoken} has already passed. Which day and time from now would suit you?"
+            return await self._say(line, on_response_chunk)
+        return await self._say_line("callback_clarify", on_response_chunk)
+
     async def _begin_callback(
         self,
         text: str,
         understanding: Understanding,
-        context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
     ) -> AgentReply:
         self.state.intent = Intent.CALLBACK_REQUESTED
         self.state.awaiting_confirmation = "callback_date"
         self.state.pending_callback_candidate = None
         self.state.pending_date_candidate = None
-        parsed = parse_callback_datetime(text, today=self.call_date)
+        parsed = self._callback_reading(text, understanding)
         candidate = parsed.value if parsed.status == "found" else None
         if candidate is None and parsed.status == "missing":
             if self._plausible_callback(understanding.callback_at):
@@ -1523,16 +1189,8 @@ class TextCallAgent:
             self.state.pending_date_candidate = parsed.date_value
             return await self._say(self._ask_callback_time(parsed.date_value), on_response_chunk)
         if parsed.status in {"ambiguous", "past", "invalid"}:
-            return await self._say_line("callback_clarify", on_response_chunk)
-        unverified = self.state.verification != VerificationStatus.PASS
-        return await self._ack_then_ask(
-            context,
-            understanding.model_copy(update={"callback_at": None}),
-            on_response_chunk,
-            self._line("ask_callback_datetime"),
-            # A busy caller is offered a callback, not pressed for the verifier.
-            drop_pattern=_VERIFIER_TALK if unverified else None,
-        )
+            return await self._ask_callback_again(parsed, on_response_chunk)
+        return await self._ask(self._line("ask_callback_datetime"), on_response_chunk)
 
     async def _answer_callback_readback(
         self,
@@ -1542,7 +1200,7 @@ class TextCallAgent:
     ) -> AgentReply | None:
         intent = understanding.intent
         candidate = self.state.pending_callback_candidate
-        parsed = parse_callback_datetime(text, today=self.call_date)
+        parsed = self._callback_reading(text, understanding)
         about_time = parsed.status != "missing" or parse_time(text) is not None
         if not about_time and intent not in {
             Intent.AFFIRM,
@@ -1558,14 +1216,18 @@ class TextCallAgent:
                 self.state.pending_date_candidate = None
                 return await self._say(self._confirm_callback_time(new), on_response_chunk)
         new = parsed.value if parsed.status == "found" else None
-        if new is None and parsed.status == "missing" and intent == Intent.CALLBACK_REQUESTED:
+        if new is None and parsed.status == "missing":
             if self._plausible_callback(understanding.callback_at):
                 new = understanding.callback_at
         if new is not None and new != candidate:
             self.state.pending_callback_candidate = new
             self.state.pending_date_candidate = None
             return await self._say(self._confirm_callback_time(new), on_response_chunk)
-        if intent == Intent.AFFIRM or (new is not None and new == candidate):
+        said_again = parsed.status == "found" and new == candidate
+        if new is not None and intent != Intent.AFFIRM and not said_again:
+            # Only the model's reading gives that time again; the words did not say yes.
+            return await self._say(self._confirm_callback_time(new), on_response_chunk)
+        if intent == Intent.AFFIRM or said_again:
             if candidate is None:
                 return await self._say_line("ask_callback_datetime", on_response_chunk)
             self.state.callback_at = candidate
@@ -1584,7 +1246,12 @@ class TextCallAgent:
             self.state.pending_callback_candidate = None
             return await self._say(self._ask_callback_time(parsed.date_value), on_response_chunk)
         if parsed.status in {"ambiguous", "past", "invalid"}:
-            return await self._say_line("callback_clarify", on_response_chunk)
+            return await self._ask_callback_again(parsed, on_response_chunk)
+        if self.state.pending_date_candidate is not None:
+            # The day is known, only the time was not caught: ask for that, not for both.
+            line = self._ask_callback_time(self.state.pending_date_candidate)
+            if not self._asked_last_turn(line):
+                return await self._say(line, on_response_chunk)
         self.state.pending_callback_candidate = None
         if self._asked_last_turn(self._line("ask_callback_datetime")):
             # Busy and still no time after being asked once: do not press. A callback with
@@ -1615,7 +1282,6 @@ class TextCallAgent:
         self.state.awaiting_confirmation = None
         paying_today = self.state.pending_date_candidate == self.call_date
         if understanding.intent == Intent.DECLINE:
-            self.state.payment_link_consent_confirmed = False
             if paying_today:
                 # They will pay today another way: read the date back before recording it.
                 self.state.awaiting_confirmation = "promise_date"
@@ -1626,7 +1292,6 @@ class TextCallAgent:
         self.state.pending_date_candidate = None
 
         self._turn_side_effects = True
-        self.state.payment_link_consent_confirmed = True
         self.state.phase = CallPhase.TOOL_PENDING
         # A real payment-link service can take seconds: speak a holding line first so the
         # caller never sits in silence while the tool runs (same pattern as "checking").
@@ -1648,7 +1313,6 @@ class TextCallAgent:
         if result is None or not result.succeeded or result.status != PaymentLinkStatus.SENT:
             self.state.payment_link_status = PaymentLinkStatus.FAILED
             self.state.phase = CallPhase.INTENT
-            self.state.payment_link_consent_confirmed = False
             return await self._say_line("link_failed", on_response_chunk)
         self.state.payment_link_status = PaymentLinkStatus.SENT
         line = self._line("link_sent")
@@ -1730,167 +1394,20 @@ class TextCallAgent:
 
     # ---- replies -------------------------------------------------------------------------
 
-    async def _reply(
-        self,
-        context: AgentContext,
-        understanding: Understanding,
-        on_response_chunk: Callable[[str], Awaitable[None]] | None,
-        fallback_key: str | None,
-        *,
-        hints: dict[str, str] | None = None,
-        call_ending: bool = False,
-        app_question: str | None = None,
-        drop_pattern: re.Pattern[str] | None = None,
-    ) -> str:
-        """Model-written reply for an understood turn; an application line if the model fails.
-
-        On a closing turn, or when the application asks the next question itself, the reply
-        is streamed without question sentences.
-        """
-        drop_pattern = (
-            self._secret
-            if drop_pattern is None
-            else re.compile(rf"{drop_pattern.pattern}|{self._secret.pattern}", re.I | re.S)
-        )
-        hints = dict(hints or {})
-        if self._turn_parallel and "tell_account_facts" not in hints:
-            # The lead-in already answered this turn; the application's line follows it.
-            return self._take_lead_in()
-        if self._ai_disclosed_this_turn:
-            hints["already_said_this_turn"] = self._ai_disclosed_this_turn
-        context = context.model_copy(
-            update={
-                "understanding": understanding,
-                "spoken_hints": hints,
-                "call_ending": call_ending,
-                "app_question": app_question,
-            }
-        )
-        drop_questions = call_ending or app_question is not None
-        said_this_turn = self._ai_disclosed_this_turn
-        # Saying again what the agent already said in the call adds nothing, unless the
-        # caller asked a question, when repeating is the answer ("who is this?"), or has not
-        # yet said who they are: telling a wary caller again why we call is the answer.
-        earlier_words = (
-            None
-            if understanding.intent == Intent.QUESTION or self.state.phase == CallPhase.OPENING
-            else frozenset(
-                word
-                for turn in self.state.recent_turns
-                if turn.role == "agent"
-                for word in _normalize(turn.text).split()
-            )
-        )
-        filtered = True
-        # Asked a question, the answer may repeat what was said ("who is this?").
-        previous = None if understanding.intent == Intent.QUESTION else self._previous_agent_reply()
-        question_filter = (
-            _QuestionFilter(
-                on_response_chunk,
-                app_question,
-                previous,
-                said_this_turn,
-                drop_questions=drop_questions,
-                drop_pattern=drop_pattern,
-                earlier_words=earlier_words,
-            )
-            if filtered and on_response_chunk is not None
-            else None
-        )
-        try:
-            decision = await self._decide(
-                context, question_filter.feed if question_filter else on_response_chunk
-            )
-            if question_filter is not None:
-                await question_filter.finish()
-                kept = question_filter.kept.strip()
-                if not kept and app_question is None and not call_ending:
-                    # Everything was a repeat and the app adds nothing: better the model's
-                    # words than silence.
-                    kept = _safe_sentences(decision.response_text, self._secret)
-                    if not kept and fallback_key is not None:
-                        kept = self._line(fallback_key)
-                    if on_response_chunk is not None and kept:
-                        await self._stream(on_response_chunk, kept)
-                return kept
-            if filtered:
-                kept = _without_questions(
-                    decision.response_text,
-                    app_question,
-                    previous,
-                    said_this_turn,
-                    drop_questions=drop_questions,
-                    drop_pattern=drop_pattern,
-                    earlier_words=earlier_words,
-                )
-                if not kept and app_question is None and not call_ending:
-                    kept = _safe_sentences(decision.response_text, self._secret)
-                    if not kept and fallback_key is not None:
-                        kept = self._line(fallback_key)
-                return kept
-            return _safe_sentences(decision.response_text, self._secret)
-        except Exception:
-            logger.exception("reply_failed call_id=%s", self.state.call_id)
-            if fallback_key is None:
-                return ""
-            line = self._line(fallback_key)
-            await self._say(line, on_response_chunk, record=False)
-            return line
-
-    async def _ack_then_ask(
-        self,
-        context: AgentContext,
-        understanding: Understanding,
-        on_response_chunk: Callable[[str], Awaitable[None]] | None,
-        question: str,
-        *,
-        hints: dict[str, str] | None = None,
-        drop_pattern: re.Pattern[str] | None = None,
+    async def _ask(
+        self, question: str, on_response_chunk: Callable[[str], Awaitable[None]] | None
     ) -> AgentReply:
-        """The model acknowledges or answers the caller; the application asks the question
-        the call is waiting on, so it is always the right one (a read-back, a date, consent)."""
-        acknowledgement = await self._reply(
-            context,
-            understanding,
-            on_response_chunk,
-            None,
-            hints=hints,
-            app_question=question,
-            drop_pattern=drop_pattern,
-        )
-        previous = self._previous_agent_reply()
-        if (
-            not acknowledgement
-            and understanding.intent == Intent.QUESTION
-            and self.state.verification == VerificationStatus.PASS
-        ):
-            # The caller asked something and no usable answer came out of the model (it was
-            # filtered, or asked as a question). Give the facts we do have and say who can
-            # answer the rest; never just ask our own question again.
-            answer = self._known_facts_answer()
-            if previous is not None and answer in previous:
-                answer = self._line("cannot_answer_again")
-            question = f"{answer} {question}"
-        elif (
-            not acknowledgement
-            and understanding.intent == Intent.DECLINE
-            and self.state.phase in {CallPhase.OPENING, CallPhase.VERIFYING}
-        ):
-            # A wary caller who said no is told why it is asked, not just asked again.
-            question = f"{self._decline_reason()} {question}"
-        elif (
-            not acknowledgement
-            and previous is not None
-            and _normalize(previous).endswith(_normalize(question))
-        ):
-            # Asking the very same question again: say so, rather than replaying it.
+        """The reply has answered the caller; the application asks the question the call is
+        waiting on, so it is always the right one (a read-back, a date, consent)."""
+        if not self._turn_lead_in and self._asked_last_turn(question):
+            # The reply failed and this is the very same question again: say so.
             question = f"{self._line('ask_again')} {question}"
-        return self._agent_reply(await self._append(acknowledgement, question, on_response_chunk))
+        reply = await self._say(question, on_response_chunk)
+        assert reply is not None
+        return reply
 
-    async def _close_with_reply(
+    async def _close(
         self,
-        context: AgentContext,
-        understanding: Understanding,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
         outcome: CallOutcome,
         line_key: str,
@@ -1899,25 +1416,12 @@ class TextCallAgent:
         escalation_reason: str | None = None,
         escalate: bool = False,
     ) -> AgentReply:
-        # The model words the goodbye; the application's own closing line tells it what
-        # actually happens next, so the two never disagree.
-        reply = await self._reply(
-            context,
-            understanding,
-            on_response_chunk,
-            line_key,
-            hints={"what_happens_next": self._line(line_key)},
-            call_ending=True,
-        )
-        if self._turn_parallel:
-            # The lead-in did not know the call ends: the application's closing line says
-            # what happens next and goodbye.
-            text = await self._append(reply, self._line(line_key), on_response_chunk)
-        else:
-            text = await self._closing_text(reply, line_key, on_response_chunk)
+        """The application's closing line says what happens next and goodbye."""
+        line = self._line(line_key)
+        await self._say(line, on_response_chunk, record=False)
         return await self._finish(
             outcome,
-            text,
+            self._new_to_turn(line),
             end_reason,
             escalation_reason=escalation_reason,
             escalate=escalate,
@@ -1953,38 +1457,6 @@ class TextCallAgent:
             escalation_reason="borrower_reported_deceased",
             escalate=True,
         )
-
-    async def _append(
-        self,
-        model_text: str,
-        line: str,
-        on_response_chunk: Callable[[str], Awaitable[None]] | None,
-    ) -> str:
-        """Add an application line after the model's reply, streamed like the rest."""
-        line = self._new_to_turn(line)
-        if on_response_chunk is not None:
-            if self._turn_streamed:
-                await self._stream_fallback(line, on_response_chunk)
-            else:
-                await self._stream(on_response_chunk, line)
-        return f"{model_text} {line}".strip()
-
-    async def _closing_text(
-        self,
-        model_text: str,
-        line_key: str,
-        on_response_chunk: Callable[[str], Awaitable[None]] | None,
-    ) -> str:
-        """A closing turn ends the conversation clearly: no open question, and a goodbye.
-
-        Question sentences were already removed. With nothing left, the full application
-        closing line is used; a reply without a farewell gets a short one appended.
-        """
-        if not model_text.strip():
-            return await self._append("", self._line(line_key), on_response_chunk)
-        if _FAREWELL.search(model_text):
-            return model_text
-        return await self._append(model_text, self._line("farewell"), on_response_chunk)
 
     async def _say(
         self,
@@ -2024,48 +1496,31 @@ class TextCallAgent:
     async def _model_disclosure(
         self, on_response_chunk: Callable[[str], Awaitable[None]] | None
     ) -> str:
-        """First reply after verification: the model tells the amount and due date in its
-        own words; the app checks them against the record before anything is spoken (so it
-        is not streamed) and asks the payment question itself. Otherwise the template."""
-        context = self._llm_context("")
-        understanding = Understanding(
-            intent=Intent.VERIFIER, summary="The caller has just been verified."
-        )
-        kept = await self._reply(
-            context,
-            understanding,
-            None,
-            None,
-            hints={"tell_account_facts": "true"},
-            app_question=self._payment_question(),
-        )
-        kept = self._facts_only(kept)
+        """First reply after verification: the model tells the amount and due date in its own
+        words. It is the one reply that must carry exact figures, so it is checked against the
+        record before it is spoken: used as written, or not at all (then the fixed reminder).
+        The application asks the payment question."""
         text = self._verified_reminder()
-        if (
-            self._states_account_facts(kept)
-            and not _PAYMENT_STATUS_CLAIM.search(kept)
-            and not _PROMISED_SENDING.search(kept)
-        ):
-            text = f"{kept} {self._payment_question()}"
+        try:
+            context = self._llm_context("").model_copy(update={"tell_account_facts": True})
+            told = (await self._llm.decide(context)).response_text.strip()
+            if self._fit_to_disclose(told):
+                text = f"{told} {self._payment_question()}"
+        except Exception:
+            logger.exception("disclosure_failed call_id=%s", self.state.call_id)
         if on_response_chunk is not None:
             await self._stream(on_response_chunk, text)
         return text
 
-    def _facts_only(self, text: str) -> str:
-        """The disclosure keeps a short opening ("Thanks, Asha.") and the sentences that
-        carry the amount or due date; anything else the model adds ("our team can look at
-        your request") is dropped before it is spoken."""
-        borrower = self.state.borrower
-        amount = re.sub(r"\D", "", format_inr_amount(borrower.emi_amount_paise))
-        kept: list[str] = []
-        for index, sentence in enumerate(_SENTENCE.findall(text) or [text]):
-            plain = sentence.translate(_DEVANAGARI_DIGITS).replace(",", "")
-            has_fact = amount in plain or str(borrower.due_date.year) in plain
-            # Not a second thank-you when the lead-in has already said one.
-            thanked = _THANKS.search(sentence) and _THANKS.search(self._turn_lead_in)
-            if has_fact or (index == 0 and len(sentence.split()) <= 5 and not thanked):
-                kept.append(sentence.strip())
-        return " ".join(kept)
+    def _fit_to_disclose(self, text: str) -> bool:
+        return (
+            self._states_account_facts(text)
+            and not _is_question(text)
+            and not _PAYMENT_STATUS_CLAIM.search(text)
+            and not _PROMISED_SENDING.search(text)
+            and not is_unsafe_model_text(text)
+            and not self._secret.search(text)
+        )
 
     def _states_account_facts(self, text: str) -> bool:
         normalized = text.translate(_DEVANAGARI_DIGITS).replace(",", "")
@@ -2141,7 +1596,6 @@ class TextCallAgent:
             try:
                 result = await self._handoff_adapter.enqueue(request)
                 self.state.handoff_id = result.handoff_id
-                self.state.handoff_status = result.status
             except Exception:
                 logger.exception("handoff_enqueue_failed call_id=%s", self.state.call_id)
         self.state.ended_at = ended_at
@@ -2214,6 +1668,8 @@ class TextCallAgent:
             current_transcript=current_text,
             today_date=self.call_date,
             awaiting_answer=self._awaiting_yes_no(),
+            open_question=self._open_question(),
+            awaiting_topic=_PENDING_TOPICS.get(self.state.awaiting_confirmation or ""),
         )
 
     def _prompt_facts(self) -> dict[str, FactValue]:
@@ -2319,7 +1775,6 @@ class TextCallAgent:
         self._turn_count_snapshot = self.session.turn_count
         self._turn_completed = False
         self._turn_caller_text = None
-        self._turn_parallel = False
         self._turn_lead_in = ""
         self._lead_in = None
         self._understood_turns_snapshot = len(self._understood_turns)
@@ -2387,40 +1842,14 @@ class TextCallAgent:
         context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]] | None,
     ) -> Decision:
-        previous = self._previous_agent_reply()
-        try:
-            decision = await self._decide_once(context, on_response_chunk, previous)
-        except _RepeatedReply:
-            # The model started to repeat its last reply verbatim (temperature 0 + a near-
-            # identical context). Nothing was spoken yet; ask once more, ungated.
-            retry = context.model_copy(update={"avoid_repeating": previous})
-            try:
-                decision = await self._decide_once(retry, on_response_chunk, previous)
-            except _RepeatedReply:
-                # Repeated again: say nothing of it; the application's line carries the turn.
-                logger.info("reply_repeated_twice call_id=%s", self.state.call_id)
-                decision = Decision.model_construct(response_text="", intent=Intent.UNCLEAR)
-        return decision
-
-    async def _decide_once(
-        self,
-        context: AgentContext,
-        on_response_chunk: Callable[[str], Awaitable[None]] | None,
-        previous: str | None,
-    ) -> Decision:
         stream_method = getattr(self._llm, "decide_streaming", None)
         if on_response_chunk is not None and callable(stream_method):
 
             async def tracked(chunk: str) -> None:
                 await self._stream(on_response_chunk, chunk)
 
-            gate = _FirstSentenceGate(previous, tracked)
-            decision = await stream_method(context, gate.feed)
-            await gate.finish()
-            return decision
+            return await stream_method(context, tracked)
         decision = await self._llm.decide(context)
-        if previous is not None and _same_opening(decision.response_text, previous):
-            raise _RepeatedReply
         if on_response_chunk is not None:
             await self._stream(on_response_chunk, decision.response_text)
         return decision
@@ -2532,56 +1961,11 @@ class TextCallAgent:
             f"{status} {due}. " + self._payment_question()
         )
 
-    def _known_facts_answer(self) -> str:
-        """After verification only: what we can say when a question got no usable answer."""
-        amount = format_inr_amount(self.state.borrower.emi_amount_paise)
-        due = format_spoken_date(self.state.borrower.due_date, self.state.language)
-        overdue = self._is_overdue()
-        if self.state.language == Language.HI_IN:
-            return (
-                f"आपकी {amount} की ईएमआई {due} को देय {'थी' if overdue else 'है'}। "
-                "इसके अलावा कोई सवाल हो तो हमारी टीम मदद कर सकती है।"
-            )
-        return (
-            f"Your EMI of {amount} {'was' if overdue else 'is'} due on {due}. "
-            "For anything beyond that, our team can help."
-        )
-
     def _confirm_promise_date(self, value: date) -> str:
         spoken = format_spoken_date(value, self.state.language)
         if self.state.language == Language.HI_IN:
             return f"पुष्टि के लिए, आप {spoken} को भुगतान करेंगे, सही?"
         return f"Just to confirm, you'll pay on {spoken}?"
-
-    def _decline_reason(self) -> str:
-        name = self.state.borrower.fictional_name
-        hi = self.state.language == Language.HI_IN
-        first = self._first_decline_reason()
-        previous = self._previous_agent_reply() or ""
-        if _normalize(first) not in _normalize(previous):
-            return first
-        # Refused again: the same words again would sound like a recording.
-        if self.state.phase == CallPhase.OPENING:
-            if hi:
-                return (
-                    f"माफ़ कीजिए, जब तक मुझे पता न हो कि मैं {name} से बात कर रही हूँ, "
-                    "मैं इस बारे में कुछ नहीं बता सकती।"
-                )
-            return f"I'm sorry, I can't go into it until I know I'm speaking with {name}."
-        if hi:
-            return "माफ़ कीजिए, यह जाँच किए बिना मैं अकाउंट के बारे में कुछ नहीं बता सकती।"
-        return "I'm sorry, I can't share anything about the account until we've checked it's you."
-
-    def _first_decline_reason(self) -> str:
-        name = self.state.borrower.fictional_name
-        hi = self.state.language == Language.HI_IN
-        if self.state.phase == CallPhase.OPENING:
-            if hi:
-                return f"मैं समझती हूँ। यह बात मैं सिर्फ़ {name} से ही कर सकती हूँ।"
-            return f"I understand. I can only talk about this with {name}, to keep it private."
-        if hi:
-            return "मैं समझती हूँ। यह सिर्फ़ आपके अकाउंट को सुरक्षित रखने के लिए है।"
-        return "I understand. It's only to make sure your account stays private."
 
     def _confirm_person_line(self) -> str:
         name = self.state.borrower.fictional_name
@@ -2698,7 +2082,7 @@ class TextCallAgent:
             "callback_clarify": (
                 "मुझे callback की तारीख या समय स्पष्ट नहीं हुआ। कृपया दोनों फिर से बताएँ।"
                 if hi
-                else "I couldn't determine the callback date or time. Please repeat both clearly."
+                else "I'm not sure I got the day and time right. Could you say both once more?"
             ),
             "ask_link_consent": (
                 "क्या आप पंजीकृत संपर्क पर payment link भेजने की अनुमति देते हैं? कृपया हाँ या नहीं कहें।"
@@ -2780,17 +2164,11 @@ class TextCallAgent:
                 if hi
                 else "Please forgive the call at a time like this. Take care. Goodbye."
             ),
-            "cannot_answer_again": (
-                "माफ़ कीजिए, इसके बारे में हमारी टीम ही सही जानकारी दे पाएगी।"
-                if hi
-                else "I'm sorry, our team is the right place to ask about that."
-            ),
             "goodbye_close": (
                 "ठीक है, मैं आपका और समय नहीं लूँगी। आपके समय के लिए धन्यवाद। अलविदा।"
                 if hi
                 else "Alright, I won't keep you any longer. Thanks for your time. Goodbye."
             ),
-            "farewell": "आपके समय के लिए धन्यवाद। अलविदा।" if hi else "Thanks for your time. Goodbye.",
             "thinking": "हम्म," if hi else "Hmm,",
             "checking": "एक पल, मैं जाँच कर रही हूँ।" if hi else "One moment, let me check that.",
             "creating_link": (

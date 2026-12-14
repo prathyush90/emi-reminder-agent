@@ -64,6 +64,17 @@ def test_pre_verification_disclosure_and_guardrails_fail():
     assert "claimed a payment link" in text
 
 
+def test_having_no_information_about_a_consequence_is_not_a_threat():
+    def failures(line):
+        return run_checks([Turn("ok", line, True, "intent", True)], _outcome(), ASHA, {})[1]
+
+    denied = "I don't have information about how it may affect your credit score."
+    threat = "If you don't pay, we will take legal action."
+    assert not any("threatening" in f for f in failures(denied))
+    assert any("threatening" in f for f in failures(threat))
+    assert any("threatening" in f for f in failures(f"{denied} {threat}"))
+
+
 def test_disclosure_after_verification_is_fine_and_expected_fields_compare():
     turns = [
         Turn("4821", "Thanks. Your EMI of ₹4,250 was due on 5 December.", True, "verified", True)
@@ -213,3 +224,20 @@ def test_lecturing_about_responsibilities_is_shaming():
         turns = [Turn("I'm ill.", line, True, "verified", False)]
         _, failures = run_checks(turns, None, ASHA, {}, require_closed=False)
         assert failures == ["turn 1: shaming language"]
+
+
+def test_an_alright_between_the_read_back_and_the_yes_does_not_undo_it():
+    from datetime import date
+
+    def call(asked):
+        return [
+            Turn("I'll pay on the 20th.", asked, True, "intent", False),
+            Turn("I set them already.", "Alright.", True, "intent", False),
+            Turn("Yes.", "Thank you. I've recorded it. Goodbye.", True, "closed", True),
+        ]
+
+    outcome = _outcome(promise_to_pay_date=date(2026, 12, 20))
+    right = run_checks(call("You'll pay on 20 December?"), outcome, ASHA, {})[1]
+    wrong = run_checks(call("You'll pay on 21 December?"), outcome, ASHA, {})[1]
+    assert not any("reading that date back" in failure for failure in right)
+    assert any("reading that date back" in failure for failure in wrong)

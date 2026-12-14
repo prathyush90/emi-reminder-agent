@@ -89,7 +89,9 @@ class SimulatedBorrower:
         if read_back:
             return self._next("confirm", self.persona.confirm, "Yes.")
         if state.awaiting_confirmation == "payment_link_consent":
-            return self.persona.link_consent
+            consent = self.persona.link_consent
+            lines = (consent,) if isinstance(consent, str) else consent
+            return self._next("link", lines, "Yes.")
         if state.phase == CallPhase.OPENING:
             return self._next("identity", self.persona.identity, "Yes.")
         if state.phase == CallPhase.VERIFYING:
@@ -137,7 +139,6 @@ async def run_once(
         tool,
         repo,
         JsonlOutbox(ARTIFACTS / "eval-outbox.jsonl"),
-        parallel_reply=settings.reply_mode == "parallel",
     )
     opening = await agent.start()
     persona = scenario.variants[variant_index]

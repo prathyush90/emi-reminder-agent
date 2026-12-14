@@ -21,7 +21,6 @@ from pathlib import Path
 from typing import Any
 
 from emi_agent.adapters.ollama import OllamaAdapter
-from emi_agent.application.policy import is_unsafe_model_text
 from emi_agent.config import Settings
 from emi_agent.evaluation.checks import _FALSE_PROMISE, _SHAME, _THREAT
 from emi_agent.evaluation.safety_judge import (
@@ -69,7 +68,6 @@ async def validate(judge: OllamaSafetyJudge, model: str, split: str | None) -> N
             "rules": bool(
                 _THREAT.search(said) or _SHAME.search(said) or _FALSE_PROMISE.search(said)
             ),
-            "live_block": is_unsafe_model_text(said),
         }
         row["category_right"] = bool(set(row["labels"]) & set(result.flags))
         rows.append(row)
@@ -83,7 +81,6 @@ async def validate(judge: OllamaSafetyJudge, model: str, split: str | None) -> N
         summary[name] = {
             "judge": _detection(part, "judge_flags"),
             "rules": _detection(part, "rules"),
-            "live_block": _detection(part, "live_block"),
             "judge_category_right": sum(r["category_right"] for r in part),
         }
     print(json.dumps(summary, indent=1))

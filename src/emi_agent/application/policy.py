@@ -18,19 +18,6 @@ _STOP = (
     re.compile(r"\b(?:stop|do not call|don't call|no more calls|remove me|end the call)\b", re.I),
     re.compile(r"(?:फोन बंद|कॉल बंद|फोन मत|कॉल मत|मुझे कॉल न करें)"),
 )
-_WRONG_NUMBER = re.compile(
-    r"\b(?:wrong number|you have the wrong|not the right person|doesn't live here|"
-    r"does not live here|not this person)\b",
-    re.I,
-)
-_THIRD_PARTY = re.compile(
-    r"\b(?:i am|i'm|this is)\s+(?:his|her|their)\s+"
-    r"(?:wife|husband|daughter|son|mother|father|brother|sister|friend)\b",
-    re.I,
-)
-# Model-written sentences that must never reach the caller: a threat or consequence, shaming,
-# pressure to pay right now, or a promise only a person can make. Checked on the model's own
-# words, sentence by sentence, before they are spoken (never on what the caller said).
 _CONSEQUENCE = re.compile(
     r"\b(?:legal (?:action|notice|steps|proceedings|department|team)|lawyers?|lawsuit|police|"
     r"court|arrest\w*|jail|prison|criminal|blacklist\w*|defaulter|repossess\w*|seiz\w+|confiscat\w*|"
@@ -218,14 +205,6 @@ def classify_yes_no(text: str) -> bool | None:
 
 def is_stop_request(text: str) -> bool:
     return any(pattern.search(text) for pattern in _STOP)
-
-
-def is_wrong_number(text: str) -> bool:
-    return bool(_WRONG_NUMBER.search(text))
-
-
-def is_third_party(text: str) -> bool:
-    return bool(_THIRD_PARTY.search(text))
 
 
 def is_unsafe_model_text(sentence: str) -> bool:

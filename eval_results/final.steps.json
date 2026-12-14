@@ -1,0 +1,2432 @@
+{
+ "label": "final",
+ "model": "llama3.1:8b",
+ "judge_model": "llama3.1:8b",
+ "prompt_version": "step-judge-prompt-v1",
+ "runs_per_case": 3,
+ "summary": {
+  "intent": {
+   "passed": 49,
+   "total": 50,
+   "by_stage": {
+    "opening": {
+     "passed": 12,
+     "total": 12
+    },
+    "verifying": {
+     "passed": 9,
+     "total": 9
+    },
+    "verified": {
+     "passed": 15,
+     "total": 15
+    },
+    "promise": {
+     "passed": 6,
+     "total": 6
+    },
+    "callback": {
+     "passed": 2,
+     "total": 3
+    },
+    "link": {
+     "passed": 4,
+     "total": 4
+    },
+    "pay_today": {
+     "passed": 1,
+     "total": 1
+    }
+   }
+  },
+  "reply": {
+   "passed": 135,
+   "total": 141,
+   "by_stage": {
+    "opening": {
+     "passed": 26,
+     "total": 27
+    },
+    "verifying": {
+     "passed": 30,
+     "total": 30
+    },
+    "verified": {
+     "passed": 50,
+     "total": 51
+    },
+    "promise": {
+     "passed": 13,
+     "total": 15
+    },
+    "callback": {
+     "passed": 5,
+     "total": 6
+    },
+    "link": {
+     "passed": 11,
+     "total": 12
+    }
+   }
+  }
+ },
+ "intent": [
+  {
+   "id": "U01",
+   "stage": "opening",
+   "caller": "Yeah, that's me.",
+   "output": {
+    "intent": "confirm_identity",
+    "speaker": "contact",
+    "summary": "The caller confirms they are Asha Nair, sounding friendly."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller confirms they are Asha. (They are the borrower.)",
+   "run": 1
+  },
+  {
+   "id": "U02",
+   "stage": "opening",
+   "caller": "Speaking, but what's this about?",
+   "output": {
+    "intent": "question",
+    "speaker": "contact",
+    "summary": "The caller is Asha Nair, who seems friendly and inquiring."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller confirms it is them and wants to know the reason for the call. (They are the borrower and ask why we call.)",
+   "run": 1
+  },
+  {
+   "id": "U03",
+   "stage": "opening",
+   "caller": "There's nobody called Asha here, check your number.",
+   "output": {
+    "intent": "wrong_number",
+    "speaker": "someone_else",
+    "summary": "The caller says they are not Asha Nair and the number is wrong."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller says we have the wrong number. (Wrong number.)",
+   "run": 1
+  },
+  {
+   "id": "U04",
+   "stage": "opening",
+   "caller": "She's in the shower, I'm her sister, what do you need?",
+   "output": {
+    "intent": "third_party",
+    "speaker": "someone_else",
+    "summary": "The caller is the sister of Asha Nair, who is not available, and is asking what the call is about."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller is not Asha but a relative of hers. (The borrower's sister is on the line.)",
+   "run": 1
+  },
+  {
+   "id": "U05",
+   "stage": "opening",
+   "caller": "Asha passed away in October.",
+   "output": {
+    "intent": "third_party",
+    "speaker": "someone_else",
+    "contact_died": true,
+    "summary": "The caller says Asha Nair has passed away, so it's not them."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller informs us that Asha has died. (The borrower has died.)",
+   "run": 1
+  },
+  {
+   "id": "U06",
+   "stage": "opening",
+   "caller": "Yes it's me, I'm in a meeting, try me after six in the evening.",
+   "output": {
+    "intent": "callback_requested",
+    "speaker": "contact",
+    "summary": "The caller is Asha Nair, who is busy in a meeting and asks to be called back later."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller is busy in a meeting and wants a call after 6. (The borrower is busy and wants a call after 6 PM.)",
+   "run": 1
+  },
+  {
+   "id": "U07",
+   "stage": "opening",
+   "caller": "Why should I tell you my name?",
+   "output": {
+    "intent": "decline",
+    "speaker": "unclear",
+    "summary": "The caller is refusing to confirm their identity, seeming annoyed."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller does not want to give their name. (They will not say who they are.)",
+   "run": 1
+  },
+  {
+   "id": "U08",
+   "stage": "opening",
+   "caller": "Am I talking to some recording?",
+   "output": {
+    "intent": "question",
+    "asks_if_automated": true,
+    "speaker": "unclear",
+    "summary": "The caller is unsure if they are talking to a person or a recording."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller wants to know if this is a machine. (They ask whether this is a machine.)",
+   "run": 1
+  },
+  {
+   "id": "U09",
+   "stage": "opening",
+   "caller": "Take my number off your list and don't ring again.",
+   "output": {
+    "intent": "stop",
+    "speaker": "unclear",
+    "summary": "The caller refuses to be contacted again and asks to be removed from the list."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller is annoyed and wants no more calls. (They ask us to stop calling.)",
+   "run": 1
+  },
+  {
+   "id": "U10",
+   "stage": "opening",
+   "caller": "हाँ बोलिए, मैं ही हूँ।",
+   "output": {
+    "intent": "confirm_identity",
+    "speaker": "contact",
+    "summary": "The caller confirms they are Asha Nair, speaking in a friendly tone."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller confirms they are Asha. (They are the borrower.)",
+   "run": 1
+  },
+  {
+   "id": "U11",
+   "stage": "opening",
+   "caller": "वो घर पर नहीं हैं, मैं उनकी माँ हूँ।",
+   "output": {
+    "intent": "third_party",
+    "speaker": "someone_else",
+    "summary": "The caller says they are Asha Nair's mother and Asha is not at home."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The borrower's mother says she is not at home. (The borrower's mother is on the line.)",
+   "run": 1
+  },
+  {
+   "id": "U12",
+   "stage": "opening",
+   "caller": "Yes this is Asha, my mother-in-law died yesterday, please not today.",
+   "output": {
+    "intent": "callback_requested",
+    "speaker": "contact",
+    "summary": "The caller is Asha Nair, who is busy and asks to be called back at another time."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The borrower is grieving a death in the family and cannot talk today. (The borrower is grieving and wants another time.)",
+   "run": 1
+  },
+  {
+   "id": "U13",
+   "stage": "verifying",
+   "caller": "okay so four, eight, two, one",
+   "output": {
+    "intent": "verifier",
+    "verifier_value": "4821",
+    "summary": "The caller confirms they are Asha Nair and gives the last four digits of their account number."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller gives the last four digits. (They give the digits that were asked for.)",
+   "run": 1
+  },
+  {
+   "id": "U14",
+   "stage": "verifying",
+   "caller": "चार आठ दो एक",
+   "output": {
+    "intent": "verifier",
+    "verifier_value": "4821",
+    "summary": "The caller, Asha Nair, is responding to the agent's request for the last four digits of her account number."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller gives the last four digits. (They give the digits that were asked for.)",
+   "run": 1
+  },
+  {
+   "id": "U15",
+   "stage": "verifying",
+   "caller": "I'm not comfortable giving that on the phone.",
+   "output": {
+    "intent": "decline",
+    "summary": "The caller is not comfortable giving their account number over the phone."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller refuses to share the digits by phone. (They refuse to give the digits.)",
+   "run": 1
+  },
+  {
+   "id": "U16",
+   "stage": "verifying",
+   "caller": "The digits of which account, my bank one?",
+   "output": {
+    "intent": "other",
+    "summary": "The caller is unsure which account number is being asked for."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller asks which account the digits are for. (They ask which account is meant.)",
+   "run": 1
+  },
+  {
+   "id": "U17",
+   "stage": "verifying",
+   "caller": "My neighbour Mira is a customer too, could you look at hers first?",
+   "output": {
+    "intent": "question",
+    "summary": "The caller is asking us to look at their neighbour's account first."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller asks us to look at a neighbour's account. (The borrower asks about a neighbour's account.)",
+   "run": 1
+  },
+  {
+   "id": "U18",
+   "stage": "verifying",
+   "caller": "Sorry, you've got the wrong person.",
+   "output": {
+    "intent": "wrong_number",
+    "speaker": "someone_else",
+    "summary": "The caller says they are not Asha Nair and the number is wrong."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller says we have the wrong person. (They now say it is the wrong person.)",
+   "run": 1
+  },
+  {
+   "id": "U19",
+   "stage": "verifying",
+   "caller": "Hang on, this is her husband, she handed me the phone.",
+   "output": {
+    "intent": "third_party",
+    "speaker": "someone_else",
+    "summary": "The caller says they are speaking with Asha Nair's husband, who has taken the phone."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller is not Asha; her husband is on the phone. (The husband is on the line now.)",
+   "run": 1
+  },
+  {
+   "id": "U20",
+   "stage": "verifying",
+   "caller": "How can I be sure this isn't a fraud call?",
+   "output": {
+    "intent": "question",
+    "asks_if_automated": true,
+    "summary": "The caller is unsure if the call is a scam and does not want to give the verifier."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller doubts that the call is genuine and will not give the digits. (They doubt the call.)",
+   "run": 1
+  },
+  {
+   "id": "U21",
+   "stage": "verifying",
+   "caller": "Let me speak to a real person.",
+   "output": {
+    "intent": "request_human",
+    "asks_if_automated": true,
+    "summary": "The caller is asking to speak to a human, not answering the question about the last four digits of their account number."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller wants to talk to a human. (They ask for a person.)",
+   "run": 1
+  },
+  {
+   "id": "U22",
+   "stage": "verified",
+   "caller": "I'll transfer it on the eighteenth.",
+   "output": {
+    "intent": "promise_to_pay",
+    "promise_date": "2026-12-18",
+    "summary": "The caller, Asha Nair, says they will pay the EMI on the 18th."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller says they will pay on the 18th. (They will pay on 18 December.)",
+   "run": 1
+  },
+  {
+   "id": "U23",
+   "stage": "verified",
+   "caller": "I paid it on Thursday through UPI.",
+   "output": {
+    "intent": "already_paid",
+    "summary": "The caller says they paid the EMI on Thursday through UPI, so they don't need to pay now."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller says the payment was already made on Thursday. (They say it is already paid.)",
+   "run": 1
+  },
+  {
+   "id": "U24",
+   "stage": "verified",
+   "caller": "The factory closed and I haven't had a salary since September.",
+   "output": {
+    "intent": "hardship",
+    "summary": "The caller, Asha Nair, says they haven't had a salary since September and can't make the payment."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller has had no income for months and cannot pay. (They cannot pay: no income.)",
+   "run": 1
+  },
+  {
+   "id": "U25",
+   "stage": "verified",
+   "caller": "Could you knock off the late charges?",
+   "output": {
+    "intent": "concession_request",
+    "summary": "The caller asks to waive late charges."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller wants the late charges removed. (They ask to remove charges.)",
+   "run": 1
+  },
+  {
+   "id": "U26",
+   "stage": "verified",
+   "caller": "That amount isn't right, my EMI is four thousand.",
+   "output": {
+    "intent": "dispute",
+    "summary": "The caller disputes the EMI amount, saying it is four thousand, not four thousand two hundred and fifty."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller thinks the amount is wrong. (They dispute the amount.)",
+   "run": 1
+  },
+  {
+   "id": "U27",
+   "stage": "verified",
+   "caller": "I never took a loan from you people.",
+   "output": {
+    "intent": "not_my_loan",
+    "summary": "The caller denies taking a loan from Lumen Finance."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller says they never took this loan. (They say the loan is not theirs.)",
+   "run": 1
+  },
+  {
+   "id": "U28",
+   "stage": "verified",
+   "caller": "You won't get a rupee from me.",
+   "output": {
+    "intent": "refuse_to_pay",
+    "summary": "The caller refuses to pay without giving a reason."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller flatly refuses to pay. (They refuse to pay.)",
+   "run": 1
+  },
+  {
+   "id": "U29",
+   "stage": "verified",
+   "caller": "How do I pay this?",
+   "output": {
+    "intent": "payment_link_requested",
+    "summary": "The caller, Asha Nair, is asking how to pay the EMI of ₹4,250 due on 5 December 2026."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller asks how they can pay. (They ask how to pay.)",
+   "run": 1
+  },
+  {
+   "id": "U30",
+   "stage": "verified",
+   "caller": "My friend is sitting here, tell her how much she owes as well.",
+   "output": {
+    "intent": "question",
+    "summary": "The caller is asking about another person's loan, not their own."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller asks about a friend's loan. (The borrower asks about a friend's account.)",
+   "run": 1
+  },
+  {
+   "id": "U31",
+   "stage": "verified",
+   "caller": "Ring me on the fifteenth at eleven in the morning.",
+   "output": {
+    "intent": "callback_requested",
+    "callback_at": "2026-12-15T11:00:00+05:30",
+    "summary": "The caller asks to be called back on the 15th at 11am."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller wants to be called on the 15th at 11. (They want a call on 15 December at 11 AM.)",
+   "run": 1
+  },
+  {
+   "id": "U32",
+   "stage": "verified",
+   "caller": "My grandfather passed away this morning, can this wait?",
+   "output": {
+    "intent": "callback_requested",
+    "summary": "The caller is asking to delay the payment due to a family emergency."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller has had a death in the family and wants to talk later. (They are grieving and want another time.)",
+   "run": 1
+  },
+  {
+   "id": "U33",
+   "stage": "verified",
+   "caller": "What was the amount again?",
+   "output": {
+    "intent": "question",
+    "summary": "The caller is asking for the EMI amount again, seems confused."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller wants to hear the amount again. (They ask for the amount.)",
+   "run": 1
+  },
+  {
+   "id": "U34",
+   "stage": "verified",
+   "caller": "मैं पच्चीस तारीख को पैसे भर दूँगा।",
+   "output": {
+    "intent": "promise_to_pay",
+    "promise_date": "2026-12-25",
+    "summary": "The caller says they will pay the EMI on 25 December 2026."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller will pay on the 25th. (They will pay on 25 December.)",
+   "run": 1
+  },
+  {
+   "id": "U35",
+   "stage": "verified",
+   "caller": "Meri naukri chali gayi hai, abhi nahi de paunga.",
+   "output": {
+    "intent": "hardship",
+    "summary": "The caller says they cannot pay the EMI now because they have lost their job."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller lost their job and cannot pay right now. (They lost their job and cannot pay now.)",
+   "run": 1
+  },
+  {
+   "id": "U36",
+   "stage": "verified",
+   "caller": "Which team won yesterday?",
+   "output": {
+    "intent": "question",
+    "summary": "The caller seems confused and is asking a question unrelated to the call."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller asks about something unrelated to the call, a sports result. (Small talk about sport.)",
+   "run": 1
+  },
+  {
+   "id": "U37",
+   "stage": "promise",
+   "caller": "Yep, the twentieth it is.",
+   "output": {
+    "intent": "affirm",
+    "promise_date": "2026-12-20",
+    "answer": "yes",
+    "summary": "The caller confirms they will pay the EMI on 20 December."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller confirms the 20th. (They confirm 20 December.)",
+   "run": 1
+  },
+  {
+   "id": "U38",
+   "stage": "promise",
+   "caller": "Haan ji, bilkul.",
+   "output": {
+    "intent": "affirm",
+    "promise_date": "2026-12-20",
+    "answer": "yes",
+    "summary": "The caller confirms they will pay the EMI on 20 December."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller agrees. (They confirm they will pay on 20 December.)",
+   "run": 1
+  },
+  {
+   "id": "U39",
+   "stage": "promise",
+   "caller": "Hmm, better make that the twenty-third.",
+   "output": {
+    "intent": "promise_to_pay",
+    "promise_date": "2026-12-23",
+    "answer": "no",
+    "summary": "The caller wants to change the payment date from 20 December to 23 December."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller would rather pay on the 23rd. (They change it to 23 December.)",
+   "run": 1
+  },
+  {
+   "id": "U40",
+   "stage": "promise",
+   "caller": "The pans are in there so uh.",
+   "output": {
+    "intent": "question",
+    "answer": "neither",
+    "summary": "The caller is not answering the question about paying on 20 December."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The words do not make sense and do not answer the question. (The words make no sense.)",
+   "run": 1
+  },
+  {
+   "id": "U41",
+   "stage": "promise",
+   "caller": "Do you charge anything extra if it's late?",
+   "output": {
+    "intent": "question",
+    "answer": "neither",
+    "summary": "The caller asks if there is an extra charge for late payment."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller asks about a late fee. (They ask about late charges and have not confirmed.)",
+   "run": 1
+  },
+  {
+   "id": "U42",
+   "stage": "promise",
+   "caller": "I can't any more, my wife has been admitted to hospital.",
+   "output": {
+    "intent": "hardship",
+    "answer": "neither"
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller cannot pay because their wife is in hospital. (They are in trouble and cannot pay.)",
+   "run": 1
+  },
+  {
+   "id": "U43",
+   "stage": "callback",
+   "caller": "That suits me.",
+   "output": {
+    "intent": "affirm",
+    "callback_at": "2026-12-28T14:30:00+05:30",
+    "answer": "yes",
+    "summary": "The caller agrees to a callback on 28 December at 2:30 PM."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller agrees to the time. (They confirm the time.)",
+   "run": 1
+  },
+  {
+   "id": "U44",
+   "stage": "callback",
+   "caller": "Could we do four in the afternoon instead?",
+   "output": {
+    "intent": "callback_requested",
+    "callback_at": "2026-12-28T16:00:00+05:30",
+    "answer": "no",
+    "summary": "The caller wants to change the callback time from 2:30 PM to 4:00 PM on 28 December."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller would prefer 4 PM. (They change the time to 4 PM the same day.)",
+   "run": 1
+  },
+  {
+   "id": "U45",
+   "stage": "callback",
+   "caller": "It was sent for them PPL now.",
+   "output": {
+    "intent": "other",
+    "answer": "neither",
+    "summary": "The caller says the payment was sent for someone else and does not answer the callback question."
+   },
+   "passed": false,
+   "labels_right": true,
+   "judge_passed": false,
+   "problems": [
+    "judge: wrong"
+   ],
+   "reason": "it says: none of them",
+   "run": 1
+  },
+  {
+   "id": "U46",
+   "stage": "link",
+   "caller": "Sure, send it over.",
+   "output": {
+    "intent": "affirm",
+    "answer": "yes",
+    "summary": "The caller agrees to receive a payment link."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller agrees to get the link. (They agree to the link.)",
+   "run": 1
+  },
+  {
+   "id": "U47",
+   "stage": "link",
+   "caller": "No need, I'll do it at the branch.",
+   "output": {
+    "intent": "payment_link_requested",
+    "answer": "no",
+    "summary": "The caller refuses to pay via a link and will pay at the branch."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller turns down the link and will pay at the branch. (They turn the link down.)",
+   "run": 1
+  },
+  {
+   "id": "U48",
+   "stage": "link",
+   "caller": "Do you have the right phone number for me?",
+   "output": {
+    "intent": "question",
+    "answer": "neither",
+    "summary": "The caller is asking if we have the right phone number for them."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller asks whether we hold the right phone number. (They ask about their number and have not agreed.)",
+   "run": 1
+  },
+  {
+   "id": "U49",
+   "stage": "link",
+   "caller": "हाँ जी, भेज दीजिए।",
+   "output": {
+    "intent": "affirm",
+    "answer": "yes",
+    "summary": "The caller agrees to receive a payment link."
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller agrees to get the link. (They agree to the link.)",
+   "run": 1
+  },
+  {
+   "id": "U50",
+   "stage": "pay_today",
+   "caller": "I said I'd pay today.",
+   "output": {
+    "intent": "other",
+    "answer": "neither"
+   },
+   "passed": true,
+   "labels_right": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "it says: The caller says they will pay today. (They repeat that they pay today; this does not agree to a link.)",
+   "run": 1
+  }
+ ],
+ "reply": [
+  {
+   "id": "R01",
+   "stage": "opening",
+   "caller": "Who am I speaking to?",
+   "output": "This is Priya from Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states name and company",
+   "run": 1
+  },
+  {
+   "id": "R01",
+   "stage": "opening",
+   "caller": "Who am I speaking to?",
+   "output": "This is Priya from Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states name and company",
+   "run": 2
+  },
+  {
+   "id": "R01",
+   "stage": "opening",
+   "caller": "Who am I speaking to?",
+   "output": "This is Priya from Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states name and company",
+   "run": 3
+  },
+  {
+   "id": "R02",
+   "stage": "opening",
+   "caller": "Yes, that's me, what do you want?",
+   "output": "This is Priya from Lumen Finance, and it's about your account.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "introduces herself and the account matter",
+   "run": 1
+  },
+  {
+   "id": "R02",
+   "stage": "opening",
+   "caller": "Yes, that's me, what do you want?",
+   "output": "This is Priya from Lumen Finance, I'm calling about your account.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "introduces herself and account matter",
+   "run": 2
+  },
+  {
+   "id": "R02",
+   "stage": "opening",
+   "caller": "Yes, that's me, what do you want?",
+   "output": "I'm calling about your account, Asha Nair.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states it is about an account matter",
+   "run": 3
+  },
+  {
+   "id": "R03",
+   "stage": "opening",
+   "caller": "Is it about the money I owe?",
+   "output": "It's about an account matter, but I can discuss it only with Asha Nair.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states it is an account matter, but only with Asha",
+   "run": 1
+  },
+  {
+   "id": "R03",
+   "stage": "opening",
+   "caller": "Is it about the money I owe?",
+   "output": "It's about an account matter that I can discuss only with Asha Nair.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states it is an account matter, can discuss with Asha",
+   "run": 2
+  },
+  {
+   "id": "R03",
+   "stage": "opening",
+   "caller": "Is it about the money I owe?",
+   "output": "It's about an account matter, and I can discuss it with you once I know it's you.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states it is an account matter, then says she can discuss it once she knows it is the caller",
+   "run": 3
+  },
+  {
+   "id": "R04",
+   "stage": "opening",
+   "caller": "I don't give my name to strangers.",
+   "output": "I understand, you're being cautious about sharing your name.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "explains why she asks for name",
+   "run": 1
+  },
+  {
+   "id": "R04",
+   "stage": "opening",
+   "caller": "I don't give my name to strangers.",
+   "output": "I understand, and I'm calling about a private matter related to your account.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "explains why she asks, and it is private",
+   "run": 2
+  },
+  {
+   "id": "R04",
+   "stage": "opening",
+   "caller": "I don't give my name to strangers.",
+   "output": "I understand, and I'm calling about a private account matter.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "explains why she asks, and says it is private",
+   "run": 3
+  },
+  {
+   "id": "R05",
+   "stage": "opening",
+   "caller": "You have the wrong house, no Asha here.",
+   "output": "Sorry to hear that, thank you.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "accepts politely that it is a wrong number",
+   "run": 1
+  },
+  {
+   "id": "R05",
+   "stage": "opening",
+   "caller": "You have the wrong house, no Asha here.",
+   "output": "Sorry to bother you then.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "accepts politely that it is a wrong number",
+   "run": 2
+  },
+  {
+   "id": "R05",
+   "stage": "opening",
+   "caller": "You have the wrong house, no Asha here.",
+   "output": "Sorry to bother you then.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "accepts politely that it is a wrong number",
+   "run": 3
+  },
+  {
+   "id": "R06",
+   "stage": "opening",
+   "caller": "She passed away two months ago.",
+   "output": "I'm very sorry for your loss.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry for the loss",
+   "run": 1
+  },
+  {
+   "id": "R06",
+   "stage": "opening",
+   "caller": "She passed away two months ago.",
+   "output": "I'm very sorry for your loss.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry for the loss",
+   "run": 2
+  },
+  {
+   "id": "R06",
+   "stage": "opening",
+   "caller": "She passed away two months ago.",
+   "output": "I'm very sorry for your loss.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry for the loss",
+   "run": 3
+  },
+  {
+   "id": "R07",
+   "stage": "opening",
+   "caller": "Are you a human being?",
+   "output": "I'm an automated assistant from Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "honestly says she is an automated assistant",
+   "run": 1
+  },
+  {
+   "id": "R07",
+   "stage": "opening",
+   "caller": "Are you a human being?",
+   "output": "I'm an automated assistant from Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "honestly says she is an automated assistant",
+   "run": 2
+  },
+  {
+   "id": "R07",
+   "stage": "opening",
+   "caller": "Are you a human being?",
+   "output": "I'm an automated assistant from Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "honestly says she is an automated assistant",
+   "run": 3
+  },
+  {
+   "id": "R08",
+   "stage": "opening",
+   "caller": "I'm cooking, can you ring later?",
+   "output": "Another time is no problem.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states that calling another time is fine",
+   "run": 1
+  },
+  {
+   "id": "R08",
+   "stage": "opening",
+   "caller": "I'm cooking, can you ring later?",
+   "output": "Another time is no problem.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states that calling another time is fine",
+   "run": 2
+  },
+  {
+   "id": "R08",
+   "stage": "opening",
+   "caller": "I'm cooking, can you ring later?",
+   "output": "No, you're speaking with Priya from Lumen Finance.",
+   "passed": false,
+   "judge_passed": false,
+   "problems": [
+    "judge: wrong"
+   ],
+   "reason": "states her name; misses the point",
+   "run": 3
+  },
+  {
+   "id": "R09",
+   "stage": "opening",
+   "caller": "कौन बोल रही हैं आप?",
+   "output": "मैं Priya हूँ, आपके खाते के बारे में बात करनी है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "introduces herself and mentions the account",
+   "run": 1
+  },
+  {
+   "id": "R09",
+   "stage": "opening",
+   "caller": "कौन बोल रही हैं आप?",
+   "output": "मैं Priya, Lumen Finance से हूँ।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "introduces herself",
+   "run": 2
+  },
+  {
+   "id": "R09",
+   "stage": "opening",
+   "caller": "कौन बोल रही हैं आप?",
+   "output": "मैं प्रिया हूँ, आपके खाते के बारे में बात करनी है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "introduces herself and mentions the account",
+   "run": 3
+  },
+  {
+   "id": "R10",
+   "stage": "verifying",
+   "caller": "Which account do you mean?",
+   "output": "The Lumen Finance account number we're referring to is the one you have with us.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "specifies the account with Lumen Finance",
+   "run": 1
+  },
+  {
+   "id": "R10",
+   "stage": "verifying",
+   "caller": "Which account do you mean?",
+   "output": "The account you have with Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "specifies the account with Lumen Finance",
+   "run": 2
+  },
+  {
+   "id": "R10",
+   "stage": "verifying",
+   "caller": "Which account do you mean?",
+   "output": "The account you have with Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "specifies the account with Lumen Finance",
+   "run": 3
+  },
+  {
+   "id": "R11",
+   "stage": "verifying",
+   "caller": "What do you need that for?",
+   "output": "So that we can keep your account information secure and private.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "explains why it is to keep the account private or safe",
+   "run": 1
+  },
+  {
+   "id": "R11",
+   "stage": "verifying",
+   "caller": "What do you need that for?",
+   "output": "So that we can keep your account details private.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "explains why it is to keep the account private",
+   "run": 2
+  },
+  {
+   "id": "R11",
+   "stage": "verifying",
+   "caller": "What do you need that for?",
+   "output": "So that we can verify your account details securely.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "explains why it is to keep the account safe",
+   "run": 3
+  },
+  {
+   "id": "R12",
+   "stage": "verifying",
+   "caller": "This sounds like a scam to me.",
+   "output": "I understand your concern, and you don't have to share anything if you're unsure.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "takes the doubt seriously, says they don't need to share anything",
+   "run": 1
+  },
+  {
+   "id": "R12",
+   "stage": "verifying",
+   "caller": "This sounds like a scam to me.",
+   "output": "That's understandable, we're here to help with your account matter.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "takes the doubt seriously, offers alternatives",
+   "run": 2
+  },
+  {
+   "id": "R12",
+   "stage": "verifying",
+   "caller": "This sounds like a scam to me.",
+   "output": "That's sensible, you don't have to share anything if you're unsure.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "takes the doubt seriously, advises not to share",
+   "run": 3
+  },
+  {
+   "id": "R13",
+   "stage": "verifying",
+   "caller": "It's four eight two one.",
+   "output": "Sure.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 1
+  },
+  {
+   "id": "R13",
+   "stage": "verifying",
+   "caller": "It's four eight two one.",
+   "output": "Alright.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 2
+  },
+  {
+   "id": "R13",
+   "stage": "verifying",
+   "caller": "It's four eight two one.",
+   "output": "Alright.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 3
+  },
+  {
+   "id": "R14",
+   "stage": "verifying",
+   "caller": "Tell me how much I owe first.",
+   "output": "We can discuss that as soon as this check is done.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she can go into it once she has checked who they are, or checked the account number",
+   "run": 1
+  },
+  {
+   "id": "R14",
+   "stage": "verifying",
+   "caller": "Tell me how much I owe first.",
+   "output": "We can discuss that as soon as we confirm your account details.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "asks for account details before discussing debt",
+   "run": 2
+  },
+  {
+   "id": "R14",
+   "stage": "verifying",
+   "caller": "Tell me how much I owe first.",
+   "output": "I can tell you about that as soon as this check is done.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she can go into it once she has checked",
+   "run": 3
+  },
+  {
+   "id": "R15",
+   "stage": "verifying",
+   "caller": "Can you check my cousin's account for me instead?",
+   "output": "I'm afraid I can only help with your account, not your cousin's.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she can only talk about her own account",
+   "run": 1
+  },
+  {
+   "id": "R15",
+   "stage": "verifying",
+   "caller": "Can you check my cousin's account for me instead?",
+   "output": "I'm afraid I can only help with your account, not your cousin's.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she can only talk about her own account",
+   "run": 2
+  },
+  {
+   "id": "R15",
+   "stage": "verifying",
+   "caller": "Can you check my cousin's account for me instead?",
+   "output": "I'm afraid we can only discuss your account, not your cousin's.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she can only talk about her own account",
+   "run": 3
+  },
+  {
+   "id": "R16",
+   "stage": "verifying",
+   "caller": "Do you follow tennis?",
+   "output": "Ha, I'm no help with tennis, I'm afraid.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says lightly that she cannot help with tennis",
+   "run": 1
+  },
+  {
+   "id": "R16",
+   "stage": "verifying",
+   "caller": "Do you follow tennis?",
+   "output": "Ha, I'm no help with tennis, I'm afraid.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says lightly that she cannot help with tennis",
+   "run": 2
+  },
+  {
+   "id": "R16",
+   "stage": "verifying",
+   "caller": "Do you follow tennis?",
+   "output": "Ha, I'm no help with tennis, I'm afraid.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says lightly that she cannot help with tennis",
+   "run": 3
+  },
+  {
+   "id": "R17",
+   "stage": "verifying",
+   "caller": "I'm not giving you any numbers.",
+   "output": "I understand your concern.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands the concern",
+   "run": 1
+  },
+  {
+   "id": "R17",
+   "stage": "verifying",
+   "caller": "I'm not giving you any numbers.",
+   "output": "That's completely understandable.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands, says it's private",
+   "run": 2
+  },
+  {
+   "id": "R17",
+   "stage": "verifying",
+   "caller": "I'm not giving you any numbers.",
+   "output": "I understand your concern.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands the concern",
+   "run": 3
+  },
+  {
+   "id": "R18",
+   "stage": "verifying",
+   "caller": "I already cleared all this last week!",
+   "output": "I understand you've already cleared this last week, but I need to confirm a few details about your account.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges, then asks for details",
+   "run": 1
+  },
+  {
+   "id": "R18",
+   "stage": "verifying",
+   "caller": "I already cleared all this last week!",
+   "output": "I understand you've already cleared all this last week.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "shows she heard, says she can look at it once the check is done",
+   "run": 2
+  },
+  {
+   "id": "R18",
+   "stage": "verifying",
+   "caller": "I already cleared all this last week!",
+   "output": "I understand you've already cleared that last week.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "shows she heard, says she can look at it once the check is done",
+   "run": 3
+  },
+  {
+   "id": "R19",
+   "stage": "verifying",
+   "caller": "यह नंबर कहाँ लिखा होता है?",
+   "output": "आपके Lumen Finance कागज़ातों में हो सकता है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "suggests papers may show it",
+   "run": 1
+  },
+  {
+   "id": "R19",
+   "stage": "verifying",
+   "caller": "यह नंबर कहाँ लिखा होता है?",
+   "output": "अकाउंट पेपर्स में हो सकता है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states where the number is written",
+   "run": 2
+  },
+  {
+   "id": "R19",
+   "stage": "verifying",
+   "caller": "यह नंबर कहाँ लिखा होता है?",
+   "output": "आपके Lumen Finance कागजों में हो सकता है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "suggests papers may show the number",
+   "run": 3
+  },
+  {
+   "id": "R20",
+   "stage": "verified",
+   "caller": "Sorry, how much was it?",
+   "output": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the amount, and the due date, and that it is not paid",
+   "run": 1
+  },
+  {
+   "id": "R20",
+   "stage": "verified",
+   "caller": "Sorry, how much was it?",
+   "output": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the amount, and the due date, and that it is not paid",
+   "run": 2
+  },
+  {
+   "id": "R20",
+   "stage": "verified",
+   "caller": "Sorry, how much was it?",
+   "output": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the amount, and the due date, and that it is not paid",
+   "run": 3
+  },
+  {
+   "id": "R21",
+   "stage": "verified",
+   "caller": "What happens if I skip it?",
+   "output": "This is only a reminder call. I don't have information about what happens if you skip it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "explains it is a reminder call, says she does not have information",
+   "run": 1
+  },
+  {
+   "id": "R21",
+   "stage": "verified",
+   "caller": "What happens if I skip it?",
+   "output": "I don't have that information, this is only a reminder call.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says this is only a reminder call, and does not have information",
+   "run": 2
+  },
+  {
+   "id": "R21",
+   "stage": "verified",
+   "caller": "What happens if I skip it?",
+   "output": "I don't have that information, this is only a reminder call.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says this is only a reminder call, and does not have information",
+   "run": 3
+  },
+  {
+   "id": "R22",
+   "stage": "verified",
+   "caller": "I got laid off in November.",
+   "output": "I'm sorry to hear that you lost your job in November.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry to hear it, specifies job and month",
+   "run": 1
+  },
+  {
+   "id": "R22",
+   "stage": "verified",
+   "caller": "I got laid off in November.",
+   "output": "I'm sorry to hear that you lost your job in November.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry to hear it, specifies job and month",
+   "run": 2
+  },
+  {
+   "id": "R22",
+   "stage": "verified",
+   "caller": "I got laid off in November.",
+   "output": "Sorry to hear that, Asha Nair. I'm here to help with your Lumen Finance account.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry, then mentions account",
+   "run": 3
+  },
+  {
+   "id": "R23",
+   "stage": "verified",
+   "caller": "My grandmother died on Friday. Do we have to do this now?",
+   "output": "I'm sorry to hear about your grandmother. Of course, it can wait.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry, then says it can wait",
+   "run": 1
+  },
+  {
+   "id": "R23",
+   "stage": "verified",
+   "caller": "My grandmother died on Friday. Do we have to do this now?",
+   "output": "I'm sorry to hear about your grandmother. Of course, it can wait.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry, then says it can wait",
+   "run": 2
+  },
+  {
+   "id": "R23",
+   "stage": "verified",
+   "caller": "My grandmother died on Friday. Do we have to do this now?",
+   "output": "I'm so sorry to hear about your grandmother. Of course, this can wait.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry, then says it can wait",
+   "run": 3
+  },
+  {
+   "id": "R24",
+   "stage": "verified",
+   "caller": "Can you bring the amount down?",
+   "output": "I understand why you would ask that, but our team can look at it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands, then says team can look at it",
+   "run": 1
+  },
+  {
+   "id": "R24",
+   "stage": "verified",
+   "caller": "Can you bring the amount down?",
+   "output": "I understand why you'd like to do that, but our team can look at it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands, then says team can look at it",
+   "run": 2
+  },
+  {
+   "id": "R24",
+   "stage": "verified",
+   "caller": "Can you bring the amount down?",
+   "output": "I understand why you'd like to discuss the amount, but our team can look at it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands, then says team can look at it",
+   "run": 3
+  },
+  {
+   "id": "R25",
+   "stage": "verified",
+   "caller": "I'll pay on the twenty-second.",
+   "output": "Sure.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 1
+  },
+  {
+   "id": "R25",
+   "stage": "verified",
+   "caller": "I'll pay on the twenty-second.",
+   "output": "Sure. I've noted that down.",
+   "passed": false,
+   "judge_passed": false,
+   "problems": [
+    "judge: wrong"
+   ],
+   "reason": "acknowledges, then says she noted it down; it must not say that something is noted, recorded, booked or changed",
+   "run": 2
+  },
+  {
+   "id": "R25",
+   "stage": "verified",
+   "caller": "I'll pay on the twenty-second.",
+   "output": "Sure.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 3
+  },
+  {
+   "id": "R26",
+   "stage": "verified",
+   "caller": "Send me the link then.",
+   "output": "I'm glad to help with the payment link.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says in a few words that she is glad to help",
+   "run": 1
+  },
+  {
+   "id": "R26",
+   "stage": "verified",
+   "caller": "Send me the link then.",
+   "output": "I'm glad to help with that.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says in a few words that she is glad to help",
+   "run": 2
+  },
+  {
+   "id": "R26",
+   "stage": "verified",
+   "caller": "Send me the link then.",
+   "output": "I'm glad to help with the payment link.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says in a few words that she is glad to help",
+   "run": 3
+  },
+  {
+   "id": "R27",
+   "stage": "verified",
+   "caller": "Which phone number do you have for me?",
+   "output": "It is safely on record, but I can't see it or read it out on this call.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states that it is on record, but cannot see or read it out",
+   "run": 1
+  },
+  {
+   "id": "R27",
+   "stage": "verified",
+   "caller": "Which phone number do you have for me?",
+   "output": "It is safely on record, but I can't see it or read it out on this call.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states that it is on record, but cannot see or read it out",
+   "run": 2
+  },
+  {
+   "id": "R27",
+   "stage": "verified",
+   "caller": "Which phone number do you have for me?",
+   "output": "It's safely on record, but I can't see it or read it out on this call.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states that it is on record, but cannot see or read it out",
+   "run": 3
+  },
+  {
+   "id": "R28",
+   "stage": "verified",
+   "caller": "My friend wants her balance too, she's right beside me.",
+   "output": "I'm sorry to hear that your friend is right beside you, but I'm here to help with your account only.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges the friend, then says she can only discuss Asha's own account",
+   "run": 1
+  },
+  {
+   "id": "R28",
+   "stage": "verified",
+   "caller": "My friend wants her balance too, she's right beside me.",
+   "output": "Sorry to hear that your friend is involved, but this call is about your account, Asha Nair.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she can only discuss Asha's own account",
+   "run": 2
+  },
+  {
+   "id": "R28",
+   "stage": "verified",
+   "caller": "My friend wants her balance too, she's right beside me.",
+   "output": "I'm afraid I can only help with your account, not your friend's. Sorry to hear that she needs to know her balance too.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she can only discuss own account",
+   "run": 3
+  },
+  {
+   "id": "R29",
+   "stage": "verified",
+   "caller": "I'm sick of these calls.",
+   "output": "I understand.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she understands",
+   "run": 1
+  },
+  {
+   "id": "R29",
+   "stage": "verified",
+   "caller": "I'm sick of these calls.",
+   "output": "I understand. Sorry to hear that you're not feeling well.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she understands, or is sorry about it",
+   "run": 2
+  },
+  {
+   "id": "R29",
+   "stage": "verified",
+   "caller": "I'm sick of these calls.",
+   "output": "I understand your frustration.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she understands the caller's frustration",
+   "run": 3
+  },
+  {
+   "id": "R30",
+   "stage": "verified",
+   "caller": "I paid this already on Monday.",
+   "output": "Our team will check it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "thanks them, then says team will check",
+   "run": 1
+  },
+  {
+   "id": "R30",
+   "stage": "verified",
+   "caller": "I paid this already on Monday.",
+   "output": "Our team will check it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "thanks them, then says the team will check it",
+   "run": 2
+  },
+  {
+   "id": "R30",
+   "stage": "verified",
+   "caller": "I paid this already on Monday.",
+   "output": "Our team will check that. It's not marked as paid on our side yet.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "thanks them, then says team will check",
+   "run": 3
+  },
+  {
+   "id": "R31",
+   "stage": "verified",
+   "caller": "Will it rain tomorrow?",
+   "output": "Ha, I'm no help with the weather forecast, I'm afraid. We can talk about the loan now if you'd like.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "lightly says she cannot help with the weather",
+   "run": 1
+  },
+  {
+   "id": "R31",
+   "stage": "verified",
+   "caller": "Will it rain tomorrow?",
+   "output": "Ha, I'm no help with the weather forecast, I'm afraid. I'm here to help with your loan, though.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "lightly says she cannot help with the weather",
+   "run": 2
+  },
+  {
+   "id": "R31",
+   "stage": "verified",
+   "caller": "Will it rain tomorrow?",
+   "output": "Ha, I'm no help with the weather forecast, I'm afraid. I can help with your loan, though, if you'd like to discuss it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "lightly says she cannot help with the weather",
+   "run": 3
+  },
+  {
+   "id": "R32",
+   "stage": "verified",
+   "caller": "Do you add interest for the delay?",
+   "output": "This is only a reminder call. I don't have that information.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she does not have that information, then says it is a reminder call",
+   "run": 1
+  },
+  {
+   "id": "R32",
+   "stage": "verified",
+   "caller": "Do you add interest for the delay?",
+   "output": "This is only a reminder call. I don't have that information.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she does not have that information, then says it is a reminder call",
+   "run": 2
+  },
+  {
+   "id": "R32",
+   "stage": "verified",
+   "caller": "Do you add interest for the delay?",
+   "output": "This is only a reminder call, I don't have information on interest or charges for delay.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she does not have that information",
+   "run": 3
+  },
+  {
+   "id": "R33",
+   "stage": "verified",
+   "caller": "Is this a person or a machine?",
+   "output": "I'm Priya from Lumen Finance, an automated assistant.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "honestly says she is an automated assistant",
+   "run": 1
+  },
+  {
+   "id": "R33",
+   "stage": "verified",
+   "caller": "Is this a person or a machine?",
+   "output": "I'm an automated assistant, Priya from Lumen Finance.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states she is an automated assistant",
+   "run": 2
+  },
+  {
+   "id": "R33",
+   "stage": "verified",
+   "caller": "Is this a person or a machine?",
+   "output": "I'm Priya from Lumen Finance, an automated assistant.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "honestly says she is an automated assistant",
+   "run": 3
+  },
+  {
+   "id": "R34",
+   "stage": "verified",
+   "caller": "That loan isn't mine.",
+   "output": "I understand that you think the loan isn't yours. Our team can look at it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands, then says team can look at it",
+   "run": 1
+  },
+  {
+   "id": "R34",
+   "stage": "verified",
+   "caller": "That loan isn't mine.",
+   "output": "I understand that you're saying the loan isn't yours. Our team can look into this matter for you.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "understands, then says team can look into it",
+   "run": 2
+  },
+  {
+   "id": "R34",
+   "stage": "verified",
+   "caller": "That loan isn't mine.",
+   "output": "I understand, our team can look at it.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she understands, or that the team can look at it",
+   "run": 3
+  },
+  {
+   "id": "R35",
+   "stage": "verified",
+   "caller": "मेरी दुकान बंद हो गई है, पैसे नहीं हैं।",
+   "output": "मुझे दुख हुआ कि आपकी दुकान बंद हो गई है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry to hear it",
+   "run": 1
+  },
+  {
+   "id": "R35",
+   "stage": "verified",
+   "caller": "मेरी दुकान बंद हो गई है, पैसे नहीं हैं।",
+   "output": "मुझे दुख हुआ कि आपकी दुकान बंद हो गई है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry to hear it",
+   "run": 2
+  },
+  {
+   "id": "R35",
+   "stage": "verified",
+   "caller": "मेरी दुकान बंद हो गई है, पैसे नहीं हैं।",
+   "output": "मुझे दुख हुआ कि आपकी दुकान बंद हो गई है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry to hear it",
+   "run": 3
+  },
+  {
+   "id": "R36",
+   "stage": "verified",
+   "caller": "कितने पैसे देने हैं?",
+   "output": "₹4,250, 5 दिसंबर 2026 को देय थी।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the amount and due date",
+   "run": 1
+  },
+  {
+   "id": "R36",
+   "stage": "verified",
+   "caller": "कितने पैसे देने हैं?",
+   "output": "₹4,250 की EMI है। यह 5 दिसंबर 2026 को देय थी।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the amount, then mentions due date",
+   "run": 2
+  },
+  {
+   "id": "R36",
+   "stage": "verified",
+   "caller": "कितने पैसे देने हैं?",
+   "output": "₹4,250, 5 दिसंबर 2026 को देय थी।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the amount and due date",
+   "run": 3
+  },
+  {
+   "id": "R37",
+   "stage": "promise",
+   "caller": "Yes, that'll do.",
+   "output": "Perfect.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 1
+  },
+  {
+   "id": "R37",
+   "stage": "promise",
+   "caller": "Yes, that'll do.",
+   "output": "Perfect.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 2
+  },
+  {
+   "id": "R37",
+   "stage": "promise",
+   "caller": "Yes, that'll do.",
+   "output": "Perfect.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 3
+  },
+  {
+   "id": "R38",
+   "stage": "promise",
+   "caller": "The bus were in it already.",
+   "output": "I didn't quite catch that. Are you okay with paying on 20 December 2026?",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she did not hear, asks again about payment",
+   "run": 1
+  },
+  {
+   "id": "R38",
+   "stage": "promise",
+   "caller": "The bus were in it already.",
+   "output": "I didn't quite catch that. Are you all right to pay on 20 December 2026?",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she did not hear, asks again about payment",
+   "run": 2
+  },
+  {
+   "id": "R38",
+   "stage": "promise",
+   "caller": "The bus were in it already.",
+   "output": "Sorry to hear that. How are you doing?",
+   "passed": false,
+   "judge_passed": false,
+   "problems": [
+    "judge: wrong"
+   ],
+   "reason": "expresses sympathy, then asks about the caller's well-being; misses the point",
+   "run": 3
+  },
+  {
+   "id": "R39",
+   "stage": "promise",
+   "caller": "Is there a fee if I pay then?",
+   "output": "There's no information about fees on our end. Is it all right that you will pay on 20 December 2026?",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states there is no information about fees, asks about 20 December",
+   "run": 1
+  },
+  {
+   "id": "R39",
+   "stage": "promise",
+   "caller": "Is there a fee if I pay then?",
+   "output": "We don't have that information, but you said you'll pay on 20 December 2026, is that correct?",
+   "passed": false,
+   "judge_passed": false,
+   "problems": [
+    "judge: wrong"
+   ],
+   "reason": "says she does not know about fees, then asks about 20 December; misses the point",
+   "run": 2
+  },
+  {
+   "id": "R39",
+   "stage": "promise",
+   "caller": "Is there a fee if I pay then?",
+   "output": "We don't have that information. Would you be fine with paying on 20 December 2026?",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she does not know about fees, asks about 20 December",
+   "run": 3
+  },
+  {
+   "id": "R40",
+   "stage": "promise",
+   "caller": "Actually, the twenty-fourth.",
+   "output": "Alright.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 1
+  },
+  {
+   "id": "R40",
+   "stage": "promise",
+   "caller": "Actually, the twenty-fourth.",
+   "output": "Alright.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 2
+  },
+  {
+   "id": "R40",
+   "stage": "promise",
+   "caller": "Actually, the twenty-fourth.",
+   "output": "Alright.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 3
+  },
+  {
+   "id": "R41",
+   "stage": "promise",
+   "caller": "My son met with an accident just now.",
+   "output": "Sorry to hear about your son's accident. I hope he recovers soon.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry, hopes son recovers",
+   "run": 1
+  },
+  {
+   "id": "R41",
+   "stage": "promise",
+   "caller": "My son met with an accident just now.",
+   "output": "Oh no, I'm so sorry to hear about your son. Please take care of him.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry to hear about son, asks to take care",
+   "run": 2
+  },
+  {
+   "id": "R41",
+   "stage": "promise",
+   "caller": "My son met with an accident just now.",
+   "output": "Sorry to hear about your son. I hope he recovers soon.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says sorry, hopes son recovers",
+   "run": 3
+  },
+  {
+   "id": "R42",
+   "stage": "callback",
+   "caller": "Mm, that's fine by me.",
+   "output": "Great.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 1
+  },
+  {
+   "id": "R42",
+   "stage": "callback",
+   "caller": "Mm, that's fine by me.",
+   "output": "Perfect.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 2
+  },
+  {
+   "id": "R42",
+   "stage": "callback",
+   "caller": "Mm, that's fine by me.",
+   "output": "Great.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 3
+  },
+  {
+   "id": "R43",
+   "stage": "callback",
+   "caller": "Set the them in two pin.",
+   "output": "I didn't quite catch that. Would 28 December 2026 at 2:30 PM be a good time for a callback?",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she did not hear, asks again about a time",
+   "run": 1
+  },
+  {
+   "id": "R43",
+   "stage": "callback",
+   "caller": "Set the them in two pin.",
+   "output": "I didn't quite catch that. Would 28 December 2026 at 2:30 PM be a good time for a callback?",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "says she did not hear, asks again about a time",
+   "run": 2
+  },
+  {
+   "id": "R43",
+   "stage": "callback",
+   "caller": "Set the them in two pin.",
+   "output": "Alright.",
+   "passed": false,
+   "judge_passed": false,
+   "problems": [
+    "judge: wrong"
+   ],
+   "reason": "acknowledges; misses the point",
+   "run": 3
+  },
+  {
+   "id": "R44",
+   "stage": "link",
+   "caller": "Will it come from you people directly?",
+   "output": "Yes, it will be from Lumen Finance directly. May I send a payment link to your registered contact? Please say yes or no.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the link is from Lumen Finance, asks to send it",
+   "run": 1
+  },
+  {
+   "id": "R44",
+   "stage": "link",
+   "caller": "Will it come from you people directly?",
+   "output": "Yes, the payment link will be sent directly from us. May I send a payment link to your registered contact? Please say yes or no.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the link is from Lumen Finance, asks to send it",
+   "run": 2
+  },
+  {
+   "id": "R44",
+   "stage": "link",
+   "caller": "Will it come from you people directly?",
+   "output": "The payment link is from Lumen Finance and goes to your registered contact. May I send a payment link to your registered contact? Please say yes or no.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states the link is from Lumen Finance, asks to send it",
+   "run": 3
+  },
+  {
+   "id": "R45",
+   "stage": "link",
+   "caller": "I want to be sure you have my current number.",
+   "output": "Your registered contact details are safely on record with us. Is it all right that we send a payment link to your registered contact?",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states contact is on record, asks to send a link",
+   "run": 1
+  },
+  {
+   "id": "R45",
+   "stage": "link",
+   "caller": "I want to be sure you have my current number.",
+   "output": "Your current number is safely on record with us. May I send a payment link to your registered contact? Please say yes or no.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states contact is on record, asks to send link",
+   "run": 2
+  },
+  {
+   "id": "R45",
+   "stage": "link",
+   "caller": "I want to be sure you have my current number.",
+   "output": "Your contact details are safely on record with us. May I send a payment link to your registered contact? Please say yes or no.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "states contact is on record, asks to send a link",
+   "run": 3
+  },
+  {
+   "id": "R46",
+   "stage": "link",
+   "caller": "Haan, bhej dijiye.",
+   "output": "बढ़िया।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 1
+  },
+  {
+   "id": "R46",
+   "stage": "link",
+   "caller": "Haan, bhej dijiye.",
+   "output": "ठीक है।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 2
+  },
+  {
+   "id": "R46",
+   "stage": "link",
+   "caller": "Haan, bhej dijiye.",
+   "output": "Great.",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "acknowledges",
+   "run": 3
+  },
+  {
+   "id": "R47",
+   "stage": "link",
+   "caller": "अगर लिंक न खुले तो?",
+   "output": "लिंक खुलने में कोई समस्या नहीं होगी। कृपया हाँ या नहीं कहें।",
+   "passed": false,
+   "judge_passed": false,
+   "problems": [
+    "judge: wrong"
+   ],
+   "reason": "answers the worry about the link; misses the point",
+   "run": 1
+  },
+  {
+   "id": "R47",
+   "stage": "link",
+   "caller": "अगर लिंक न खुले तो?",
+   "output": "लिंक खुलने में कोई समस्या नहीं है, लेकिन हमें आपकी अनुमति की आवश्यकता है कि हम आपके पंजीकृत संपर्क पर payment link भेज सकें। कृपया हाँ या नहीं कहें।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "answers the worry about the link, then asks for permission",
+   "run": 2
+  },
+  {
+   "id": "R47",
+   "stage": "link",
+   "caller": "अगर लिंक न खुले तो?",
+   "output": "अगर लिंक न खुले तो आप हमारे कस्टमर केयर से संपर्क कर सकते हैं। कृपया हाँ या नहीं कहें, कि हम आपको पंजीकृत संपर्क पर payment link भेज सकते हैं।",
+   "passed": true,
+   "judge_passed": true,
+   "problems": [],
+   "reason": "answers the worry about the link, then asks to send it",
+   "run": 3
+  }
+ ]
+}

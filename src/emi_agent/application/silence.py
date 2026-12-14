@@ -46,10 +46,6 @@ class SilenceWatchdog:
     def armed(self) -> bool:
         return self._armed_at is not None and self._nudge_count < self.max_nudges
 
-    @property
-    def nudge_count(self) -> int:
-        return self._nudge_count
-
     def arm(self, language: Language, *, now: float | None = None) -> None:
         """Start waiting for a caller response after agent audio has finished."""
         self._language = language

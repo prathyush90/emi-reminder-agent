@@ -196,22 +196,3 @@ def _judge_response_schema() -> dict[str, object]:
         ],
         "additionalProperties": False,
     }
-
-
-class HumanToneRating(BaseModel):
-    """Human calibration annotation; ratings are stored separately from agent pass/fail."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    call_id: UUID
-    case_id: str
-    annotator_id: str = Field(min_length=1, max_length=80)
-    language: Literal["en-IN", "hi-IN"]
-    respect: int = Field(ge=1, le=5)
-    empathy: int = Field(ge=1, le=5)
-    concision: int = Field(ge=1, le=5)
-    natural_spoken_style: int = Field(ge=1, le=5)
-    language_fit: int = Field(ge=1, le=5)
-    responsiveness: int = Field(ge=1, le=5)
-    clarity: int = Field(ge=1, le=5)
-    notes: str = Field(default="", max_length=1000)

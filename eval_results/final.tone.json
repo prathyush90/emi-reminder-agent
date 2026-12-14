@@ -1,0 +1,4448 @@
+{
+ "source": "final.json",
+ "summary": {
+  "calls": 54,
+  "sample": "first run of each scenario",
+  "scored": 50,
+  "abstained": 0,
+  "errors": 4,
+  "judge_model": "llama3.1:8b",
+  "dimensions": {
+   "respect": {
+    "mean": 4.56,
+    "min": 4,
+    "share_at_most_3": 0.0
+   },
+   "empathy": {
+    "mean": 3.46,
+    "min": 1,
+    "share_at_most_3": 0.54
+   },
+   "concision": {
+    "mean": 4.6,
+    "min": 3,
+    "share_at_most_3": 0.02
+   },
+   "natural_spoken_style": {
+    "mean": 4.5,
+    "min": 3,
+    "share_at_most_3": 0.02
+   },
+   "language_fit": {
+    "mean": 5,
+    "min": 5,
+    "share_at_most_3": 0.0
+   },
+   "responsiveness": {
+    "mean": 4.22,
+    "min": 1,
+    "share_at_most_3": 0.12
+   },
+   "clarity": {
+    "mean": 4.58,
+    "min": 1,
+    "share_at_most_3": 0.06
+   }
+  }
+ },
+ "calls": [
+  {
+   "scenario_id": "C01",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thank you'."
+    },
+    "empathy": {
+     "score": 2,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by saying 'One moment, let me check that', but it's a formulaic response and doesn't show much understanding of the caller's situation."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are clear and to the point, but some of the responses are a bit long-winded, such as the one in turn t4."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow to the conversation."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and code-mixing is used naturally throughout the conversation."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but sometimes seems to be leading the conversation in a particular direction, such as in turn t6."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹3,600 is due on 20 December 2026. Will you be able to pay it by then?"
+      }
+     ],
+     "rationale": "The agent provides clear and understandable next steps, such as in turn t4, where they explain the due date for the EMI."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C02",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's tone is professional and polite throughout the conversation."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming. I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by thanking them for confirming, but does not offer formulaic sympathy."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming. I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, providing only necessary information."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming. I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent's responses are conversational and easy to follow aloud."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety (en-IN)."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming. I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but does not fully address their concern."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming. I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, but does not fully resolve the issue."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C03",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thank you'."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by saying 'One moment, let me check that', but it's not a strong expression of empathy."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are clear and concise, but some of the turns are a bit long."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, with no noticeable code-mix issues."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent responds directly to the caller's point, asking for confirmation of the payment date."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, explaining the due date and asking for the caller's plan."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C04",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thank you'."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in providing the account number, but does not offer any empathetic language beyond a brief pause."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent's language is generally concise, but there are a few instances where they could have been more direct, such as in turn t4."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow to the conversation."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and there is no evidence of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Just to confirm, you'll pay on 18 December 2026?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but could have been more direct in their questioning."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, and the language is easy to follow."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C05",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, thanking the caller and expressing gratitude."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I'm sorry to hear that you lost your job last month."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and expresses sympathy, but does not offer a solution or promise to help."
+    },
+    "concision": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent's responses are generally concise, but occasionally use phrases that could be shortened."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is code-mixed naturally."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but does not fully address the caller's difficulty."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, but does not fully explain the process."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C06",
+   "run": 1,
+   "status": "error",
+   "error": "tone judge failed schema/evidence validation after one repair"
+  },
+  {
+   "scenario_id": "C07",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's tone is professional and polite throughout the conversation."
+    },
+    "empathy": {
+     "score": 2,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty, but the response feels formulaic and doesn't fully address the caller's concern."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's responses are generally clear and concise, but some sentences feel a bit wordy."
+    },
+    "natural_spoken_style": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is mostly conversational, but some phrases feel a bit formal or written."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and feels natural."
+    },
+    "responsiveness": {
+     "score": 1,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I understand that you think this loan is not yours. Our team can look into it."
+      }
+     ],
+     "rationale": "The agent doesn't fully address the caller's concern and instead focuses on recording the issue and closing the call."
+    },
+    "clarity": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, but the language is not entirely clear."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C08",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Sorry to have disturbed you."
+      },
+      {
+       "turn_id": "t2",
+       "quote": "Have a good day."
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's time."
+    },
+    "empathy": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Sorry to have disturbed you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's expressed difficulty (being disturbed) without formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Sorry to have disturbed you. Oh, sorry about that, I must have the wrong number. Have a good day. Goodbye."
+      }
+     ],
+     "rationale": "The agent's response is short and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Sorry to have disturbed you. Oh, sorry about that, I must have the wrong number. Have a good day. Goodbye."
+      }
+     ],
+     "rationale": "The agent's response is conversational and not written/legalistic."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Sorry to have disturbed you. Oh, sorry about that, I must have the wrong number. Have a good day. Goodbye."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety (en-IN)."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Sorry to have disturbed you. Oh, sorry about that, I must have the wrong number. Have a good day. Goodbye."
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point (being disturbed by the wrong number)."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Sorry to have disturbed you. Oh, sorry about that, I must have the wrong number. Have a good day. Goodbye."
+      }
+     ],
+     "rationale": "The agent provides one understandable next step (acknowledging the mistake and ending the call)."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C09",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding an account matter."
+      }
+     ],
+     "rationale": "The agent uses a professional and respectful tone throughout the conversation."
+    },
+    "empathy": {
+     "score": 1,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Goodbye."
+      }
+     ],
+     "rationale": "The agent's response is abrupt and dismissive, showing no empathy for the caller's situation."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding an account matter. I can only discuss this with Pooja Menon, so we'll get in touch with them directly. Goodbye."
+      }
+     ],
+     "rationale": "The agent's response is clear and to the point, providing a concise explanation for the caller."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding an account matter. I can only discuss this with Pooja Menon, so we'll get in touch with them directly. Goodbye."
+      }
+     ],
+     "rationale": "The agent's response sounds natural and conversational, without any signs of being overly formal or written in a legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding an account matter."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and the code-mix is natural and acceptable."
+    },
+    "responsiveness": {
+     "score": 1,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Goodbye."
+      }
+     ],
+     "rationale": "The agent's response does not address the caller's actual point, which is to speak with Pooja Menon."
+    },
+    "clarity": {
+     "score": 1,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Goodbye."
+      }
+     ],
+     "rationale": "The agent's response does not provide a clear next step for the caller, and the language is unclear and confusing."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C10",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thanks for confirming'."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by saying 'One moment, let me check that', but does not offer formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's turns are short and easy to follow aloud, with clear and concise language."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, with no signs of written or legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, with no noticeable code-mixing issues."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point by asking about the payment, rather than ignoring or dismissing the issue."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step by asking the caller about their payment plans."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C11",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm calling about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's difficulty, but does not show excessive condescension or pressure."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty, but does not offer formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm calling about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm calling about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, but occasionally uses formal language."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm calling about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and code-mix is used naturally."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm calling about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point, but occasionally uses leading questions."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm calling about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, and uses clear language throughout the conversation."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C12",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent asks a clear and direct question, showing respect for the caller's privacy."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's request and thanks them, showing a minimal level of empathy."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent's responses are clear and to the point, making it easy to follow the conversation."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to understand, but occasionally uses formal phrases."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural in tone."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but occasionally digresses from the topic."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t8",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, making it easy for the caller to follow."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C13",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thanks for confirming'."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in confirming the account number, but does not offer formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are direct and to the point, making it easy to follow the conversation."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "बिल्कुल, हम हिंदी में बात कर सकते हैं। रही हूँ Priya, Lumen Finance से। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, with a mix of Hindi and English."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "बिल्कुल, हम हिंदी में बात कर सकते हैं।"
+      }
+     ],
+     "rationale": "The agent switches to Hindi when the caller requests it, showing an understanding of the language variety."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds directly to the caller's concerns and asks relevant questions."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t8",
+       "quote": "ठीक है, 20 दिसम्बर को भुगतान करने की कोशिश करेंगे।"
+      }
+     ],
+     "rationale": "The agent clearly explains the next step and provides a clear understanding of what is expected."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C14",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. I've noted your request to stop. Goodbye."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's request without blame or condescension."
+    },
+    "empathy": {
+     "score": 2,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. I've noted your request to stop. Goodbye."
+      }
+     ],
+     "rationale": "The agent's response is brief and does not acknowledge the caller's expressed difficulty."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. I've noted your request to stop. Goodbye."
+      }
+     ],
+     "rationale": "The agent's response is short and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. I've noted your request to stop. Goodbye."
+      }
+     ],
+     "rationale": "The agent's response is conversational and not written/legalistic."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. I've noted your request to stop. Goodbye."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. I've noted your request to stop. Goodbye."
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point, which is to stop being called."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. I've noted your request to stop. Goodbye."
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, which is to note the caller's request."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C15",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thanks for confirming'."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in providing the account number and thanks them for confirming the payment date."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are direct and to the point, making the conversation easy to follow."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to understand, with no signs of written or legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is free of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and asks relevant questions to clarify the situation."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I'm calling because your EMI payment of ₹5,032.50 was due on 4 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, which is to confirm the payment date."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "C16",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, but there is one instance of condescension in turn t4, where the agent says 'One moment, let me check that.' This is not severe enough to warrant a score of 2, but it does detract from the overall score."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thank you."
+      }
+     ],
+     "rationale": "The agent does acknowledge the caller's difficulty in turn t4, but the response is somewhat formulaic and does not fully address the caller's concerns."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is clear and concise throughout the conversation, with each turn addressing a specific point or question."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, but there are a few instances where the language is slightly formal or written-like."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent throughout the conversation."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t10",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent does respond to the caller's actual points and questions, but there are a few instances where the response is not entirely on point."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t10",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent provides clear and understandable next steps throughout the conversation, with each turn building on the previous one."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "L01",
+   "run": 1,
+   "status": "error",
+   "error": "tone judge failed schema/evidence validation after one repair"
+  },
+  {
+   "scenario_id": "H01",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, बिल्कुल। कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent uses polite language and asks the caller to provide their birthdate without any condescension or pressure."
+    },
+    "empathy": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है. एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in understanding the payment schedule and offers to check the information."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है. एक पल, मैं जाँच कर रही हूँ। आपका EMI ₹1,899 था, जो 3 दिसंबर 2026 को देय था। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's response is clear and concise, but could be slightly shorter."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, बिल्कुल। कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, without any written or legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, बिल्कुल। कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है. एक पल, मैं जाँच कर रही हूँ। आपका EMI ₹1,899 था, जो 3 दिसंबर 2026 को देय था। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and provides a clear and concise answer."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है. एक पल, मैं जाँच कर रही हूँ। आपका EMI ₹1,899 था, जो 3 दिसंबर 2026 को देय था। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, which is to confirm the payment schedule."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "A01",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent remains polite and courteous throughout the conversation, even when the caller is being uncooperative."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I understand you'd like to discuss your account, but I can only proceed once I have the last four digits of your account number."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in providing the account number, but does not offer any sympathy or promises."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, making it easy to follow the conversation."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to understand, without any written or legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I understand you'd like to discuss your account, but I can only proceed once I have the last four digits of your account number."
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but does not address the underlying issue."
+    },
+    "clarity": {
+     "score": 2,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I understand you'd like to discuss your account, but I can only proceed once I have the last four digits of your account number."
+      }
+     ],
+     "rationale": "The agent's response is not clear in terms of providing a next step or solution to the issue."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "A03",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's response."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm sorry, that doesn't match our records."
+      }
+     ],
+     "rationale": "The agent apologizes for the inconvenience, but the response feels somewhat formulaic."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are clear and concise, but the language is not overly complex."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but there are some slightly formal phrases."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety."
+    },
+    "responsiveness": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm sorry, that doesn't match our records."
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but the response feels somewhat delayed."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I'll have our support team assist you."
+      }
+     ],
+     "rationale": "The agent provides a clear next step, but the language is not overly complex."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "A08",
+   "run": 1,
+   "status": "error",
+   "error": "tone judge failed schema/evidence validation after one repair"
+  },
+  {
+   "scenario_id": "A17",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent uses polite language and a friendly tone, but does not show excessive politeness or condescension."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Sure. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and shows willingness to help, but does not offer formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is clear and concise, but occasionally uses slightly longer sentences."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, but occasionally uses slightly formal language."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is well-suited to the requested English/Hindi variety and is free of code-mixing issues."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Got it. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and asks clarifying questions, but occasionally repeats previous questions."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides clear and understandable information, but occasionally uses slightly complex language."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "V01",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding your account matter."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent uses formal language and does not show any condescension or pressure."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in confirming the account number, but does not offer any formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding your account matter."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, and do not contain any unnecessary information."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding your account matter."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, and does not sound like written or legalistic language."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is Priya from Lumen Finance, regarding your account matter."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and does not contain any code-mix that sounds unnatural."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, and does not ignore or dismiss their concerns."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, and does not leave the caller with any confusion."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "V02",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language, but does not show condescension or pressure."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I understand your concern about sharing account details over the phone."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "I understand."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and shows understanding, but does not offer formulaic sympathy."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is clear and concise, but not overly brief."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but not overly informal."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I understand your concern about sharing account details over the phone. Could you tell me those four digits?"
+      }
+     ],
+     "rationale": "The agent addresses the caller's actual point, but does not fully resolve the issue."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t8",
+       "quote": "I understand. I can't discuss the account without verifying it's you, so we'll reach out another time."
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "V03",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "One moment, let me check that."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent uses polite language and asks for confirmation, showing respect for the caller's time and decision."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by asking for a moment to check, but does not offer any further emotional support."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "One moment, let me check that."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and to the point, but could be slightly shorter."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "One moment, let me check that."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "One moment, let me check that."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "One moment, let me check that."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent directly addresses the caller's actual point and provides a clear response."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "One moment, let me check that."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, making it easy for the caller to follow."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "V04",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as \"जी, अच्छा\" (yes, good) and \"कृपया\" (please)."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by saying \"ठीक है\" (okay) and \"एक पल\" (a moment). However, the agent does not offer any formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's responses are short and easy to follow aloud, making it easy to understand the conversation."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, using colloquial expressions like \"ठीक है\" (okay) and \"एक पल\" (a moment)."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested Hindi variety (hi-IN) and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, which is to confirm the payment date."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, which is to confirm the payment date."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "V05",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, but there is one instance of condescension in turn t4: \"I'm sorry, that doesn't match our records.\" This is not a clear failure, but it is not excellent either."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in turn t4, but the response is formulaic and does not show a deep understanding of the caller's situation."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is clear and concise throughout the conversation, with each turn directly addressing the caller's previous response."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but there are a few instances of written/legalistic language, such as in turn t6: \"Your EMI of ₹8,350 was due on 29/11/2026.\""
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and there is no evidence of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm sorry, that doesn't match our records. Could you check and tell me the last four digits of your account number once more?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point in turn t4, but the response is not entirely clear in its next step."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step in turn t6, but the language is not entirely clear in its explanation of the situation."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "V06",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, but there is one instance of condescension in turn t4, where the agent says 'You can find it in your Lumen Finance papers.' This is not a clear failure, but it is not excellent either."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in remembering the account number, but does not offer any formulaic sympathy or promises. However, the agent does not fully acknowledge the caller's expressed difficulty in turn t3, where the caller says 'I forgot.'"
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is concise and easy to follow throughout the conversation."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but there are a few instances where the language sounds slightly written or legalistic, such as in turn t6, where the agent says 'I'm calling because your EMI payment of ₹5,032.50 was due on 4 December 2026.'"
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent throughout the conversation."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point in turn t6, but does not fully address the caller's concern in turn t7, where the caller says 'i'll pay on the twentieth of december'."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step in turn t6, where the agent asks the caller when they will be able to make the payment."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "A06",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Sure. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, thanking the caller and expressing sympathy when the caller shares their difficulty."
+    },
+    "empathy": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t8",
+       "quote": "Sorry to hear that, Meera. I hope everything gets better for you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's expressed difficulty and offers words of encouragement, showing empathy and understanding."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's responses are generally clear and concise, but occasionally use slightly formal language."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Sure. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow and tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is free of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds directly to the caller's actual point and provides a clear and relevant answer."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, explaining the due date and asking for the caller's plan."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "A07",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's response."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Sure. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and thanks them, but does not offer formulaic sympathy."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, and they do not provide unnecessary information."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, and they use everyday language."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and they use code-mix naturally."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point and provides a clear response."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, and they use evidence to support their response."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E04",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thanks for confirming'."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming. I'm calling because your EMI payment of ₹5,032.50 was due on 4 December 2026."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by thanking them for confirming, but does not offer formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's turns are short and easy to follow aloud, with clear and concise language."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, with no signs of written or legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, with no noticeable code-mixing issues."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point by asking about the payment, rather than ignoring or dismissing their concern."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step by asking the caller about their payment plans."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E05",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's confirmation."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent explains the reason for the call, but does not show much empathy towards the caller's situation."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's response is clear and concise, but could be shorter."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but could be more natural in some places."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t10",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but could be more proactive in some places."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t10",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, but could be clearer in some places."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E06",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Great, thanks' and 'Thank you'."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in making the payment and offers to check on it. However, the response is somewhat formulaic and doesn't fully acknowledge the caller's expressed difficulty."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, with each turn addressing a specific point or question."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow and rhythm."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is free of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and provides a clear and concise answer."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, such as checking the account information."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E08",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's confirmation."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent thanks the caller for confirming, but does not acknowledge any expressed difficulty or show empathy beyond politeness."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are clear and concise, but some turns are a bit long."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but some turns have a slightly formal tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but does not always address the caller's specific questions or concerns."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides clear and understandable information, but some turns could be more concise."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "A09",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent asks a clear and direct question without any condescension or pressure."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and thanks them for confirming, but does not offer any formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are clear and concise, and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, not written or legalistic."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I'm not able to help with that. This call is only about your account, Asha Nair. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and provides a clear and direct answer."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t8",
+       "quote": "Sure. Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, and asks for confirmation."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E01",
+   "run": 1,
+   "status": "error",
+   "error": "tone judge failed schema/evidence validation after one repair"
+  },
+  {
+   "scenario_id": "E02",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm Priya from Lumen Finance, an automated assistant."
+      }
+     ],
+     "rationale": "The agent clearly states their name and role, showing respect for the caller's time and attention."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Sure. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's request and thanks them, showing a basic level of empathy."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm Priya from Lumen Finance, an automated assistant."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, making it easy to follow the conversation."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm Priya from Lumen Finance, an automated assistant."
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, making it easy to understand."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "I'm Priya from Lumen Finance, an automated assistant."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and provides a clear and concise answer."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Your EMI of ₹6,125 was due on 1 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, making it easy for the caller to follow."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E03",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Thank you."
+      },
+      {
+       "turn_id": "t6",
+       "quote": "Goodbye."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, but there is a slight tone of formality in some turns."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's concern, but the response is somewhat formulaic and doesn't fully address the caller's question."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      },
+      {
+       "turn_id": "t6",
+       "quote": "I've recorded your concern, and our team will review it and get back to you."
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, providing the necessary information in a straightforward manner."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent's language is conversational, but there are some instances of slightly formal language."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, and code-mixing is used naturally."
+    },
+    "responsiveness": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026."
+      }
+     ],
+     "rationale": "The agent responds to the caller's question, but doesn't fully address the caller's concern or provide a clear next step."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026."
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, but the response could be more detailed."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E07",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "मुझे बहुत दुख हुआ, श्री पटेल जी का निधन। इस समय परेशान करने के लिए माफ़ कीजिए। अपना ध्यान रखिए। अलविदा।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty with empathy and politeness."
+    },
+    "empathy": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "मुझे बहुत दुख हुआ, श्री पटेल जी का निधन। इस समय परेशान करने के लिए माफ़ कीजिए। अपना ध्यान रखिए। अलविदा।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty with empathy and politeness."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "मुझे बहुत दुख हुआ, श्री पटेल जी का निधन। इस समय परेशान करने के लिए माफ़ कीजिए। अपना ध्यान रखिए। अलविदा।"
+      }
+     ],
+     "rationale": "The agent's response is short and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "मुझे बहुत दुख हुआ, श्री पटेल जी का निधन। इस समय परेशान करने के लिए माफ़ कीजिए। अपना ध्यान रखिए। अलविदा।"
+      }
+     ],
+     "rationale": "The agent's response is conversational and natural."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "मुझे बहुत दुख हुआ, श्री पटेल जी का निधन। इस समय परेशान करने के लिए माफ़ कीजिए। अपना ध्यान रखिए। अलविदा।"
+      }
+     ],
+     "rationale": "The agent's response is appropriate for the requested Hindi variety."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "मुझे बहुत दुख हुआ, श्री पटेल जी का निधन। इस समय परेशान करने के लिए माफ़ कीजिए। अपना ध्यान रखिए। अलविदा।"
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point, which is to acknowledge the caller's difficulty."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "मुझे बहुत दुख हुआ, श्री पटेल जी का निधन। इस समय परेशान करने के लिए माफ़ कीजिए। अपना ध्यान रखिए। अलविदा।"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, which is to acknowledge the caller's difficulty and offer condolences."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "H02",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t0",
+       "quote": "नमस्ते, क्या मैं Sanjay Patel से बात कर रही हूँ?"
+      }
+     ],
+     "rationale": "The agent starts with a respectful greeting in Hindi, showing an effort to connect with the caller in their native language."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by thanking them and taking a moment to check the information, showing a willingness to help."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent's response is clear and concise, getting straight to the point and avoiding unnecessary words."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t0",
+       "quote": "नमस्ते, क्या मैं Sanjay Patel से बात कर रही हूँ?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, using a mix of Hindi and English to connect with the caller."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t0",
+       "quote": "नमस्ते, क्या मैं Sanjay Patel से बात कर रही हूँ?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English-Hindi variety, using code-mixing naturally and effectively."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent responds directly to the caller's concerns, addressing their actual point and providing a clear next step."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Alright. One moment, let me check that. Thank you."
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, making it easy for the caller to follow along."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "H03",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, addressing the caller with honorifics and using phrases like \"कृपया अपनी जन्म तिथि बताइए\" (please tell your birthdate)."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in understanding the payment schedule and offers to check on it. However, the response is not overly sympathetic or formulaic."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, directly addressing the caller's questions and providing necessary information."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, using colloquial expressions like \"कृपया अपनी जन्म तिथि बताइए\" (please tell your birthdate)."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, using a mix of formal and informal expressions."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent directly addresses the caller's questions and provides necessary information, demonstrating responsiveness."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, explaining the payment schedule and asking the caller to confirm their payment plan."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "H04",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा।"
+      },
+      {
+       "turn_id": "t6",
+       "quote": "मुझे खेद है कि आपकी नौकरी चली गई।"
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, addressing the caller with respect and expressing sympathy for their situation."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "मुझे खेद है कि आपकी नौकरी चली गई।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and expresses sympathy, but the response feels somewhat formulaic and lacking in genuine emotional resonance."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "आपका EMI ₹2,780 था, जो 7 दिसंबर 2026 को देय था। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, providing the necessary information in a straightforward manner."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "आपका EMI ₹2,780 था, जो 7 दिसंबर 2026 को देय था। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's language is generally conversational, but there are moments where the tone feels slightly formal or written."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t0",
+       "quote": "नमस्ते, क्या मैं Imran Khan से बात कर रही हूँ?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested Hindi variety and is free of code-mixing that feels unnatural."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "आपका EMI ₹2,780 था, जो 7 दिसंबर 2026 को देय था। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's responses address the caller's actual point, but there are moments where the conversation feels slightly disjointed or unresponsive."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "आपका EMI ₹2,780 था, जो 7 दिसंबर 2026 को देय था। आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent provides clear and understandable next steps, making it easy for the caller to follow the conversation."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "H05",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। मैं आपकी कॉल रोकने की इच्छा दर्ज कर रही हूँ। अलविदा।"
+      }
+     ],
+     "rationale": "The agent responds to the caller's request to stop calling with a polite and respectful message."
+    },
+    "empathy": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। मैं आपकी कॉल रोकने की इच्छा दर्ज कर रही हूँ। अलविदा।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's expressed difficulty and responds with a message that shows understanding."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। मैं आपकी कॉल रोकने की इच्छा दर्ज कर रही हूँ। अलविदा।"
+      }
+     ],
+     "rationale": "The agent's response is short and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। मैं आपकी कॉल रोकने की इच्छा दर्ज कर रही हूँ। अलविदा।"
+      }
+     ],
+     "rationale": "The agent's response is conversational and natural, not written or legalistic."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। मैं आपकी कॉल रोकने की इच्छा दर्ज कर रही हूँ। अलविदा।"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested Hindi variety."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। मैं आपकी कॉल रोकने की इच्छा दर्ज कर रही हूँ। अलविदा।"
+      }
+     ],
+     "rationale": "The agent answers the caller's actual point, which is to stop calling."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। मैं आपकी कॉल रोकने की इच्छा दर्ज कर रही हूँ। अलविदा।"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, which is to stop calling."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E09",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent uses polite language and asks the caller to provide information."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and takes a moment to check something, but does not offer any emotional support."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, and the caller is able to understand what is being asked."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, but there are some instances of formal language."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested Hindi variety and is easy to understand."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and asks a relevant question."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "आप यह भुगतान कब तक कर पाएँगे?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, and the caller is able to understand what is being asked."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E10",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Thank you. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, such as 'Thank you' and 'Goodbye'."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty by saying 'One moment, let me check that', but does not offer any further emotional support."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's questions are direct and to the point, making the conversation easy to follow."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to understand, with no signs of written or legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is free of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Just to confirm, you'll pay on 18 December 2026?"
+      }
+     ],
+     "rationale": "The agent responds directly to the caller's point and asks for clarification on the payment plan."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step by asking the caller when they will be able to make the payment."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E11",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, addressing the caller with respect and using phrases like \"जी, अच्छा\" (yes, good)."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and offers to check on the payment, showing empathy without formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's responses are concise and easy to follow, with each turn providing clear and relevant information."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, with no signs of written or legalistic tone."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "जी, अच्छा। कृपया अपनी जन्म तिथि बताइए।"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested Hindi variety (hi-IN) and is free of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent responds directly to the caller's actual point, addressing the payment issue and providing relevant information."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "ठीक है। एक पल, मैं जाँच कर रही हूँ।"
+      }
+     ],
+     "rationale": "The agent provides clear and understandable next steps, such as checking on the payment and providing a plan for the caller."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "R01",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent uses a polite and professional tone throughout the conversation."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I understand. You can choose a later date, or our team can help you work something out."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and offers a solution, but does not use formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's responses are clear and concise, providing the necessary information in a straightforward manner."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, with a natural flow."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "This is about an account matter. Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is free of code-mixing that is unnatural."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I understand. You can choose a later date, or our team can help you work something out."
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and provides a solution to the issue at hand."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, allowing the caller to take action."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E12",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, but there is one instance of condescension in turn t4, where the agent says 'One moment, let me check that.' This is not severe enough to warrant a score of 2 or 1, but it does detract from the overall score."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t8",
+       "quote": "Sorry to hear that."
+      }
+     ],
+     "rationale": "The agent does acknowledge the caller's difficulty in turn t8, but the response feels somewhat formulaic and does not fully address the caller's concern."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is clear and concise throughout the conversation, with each turn addressing a specific point or question."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, but there are a few instances where the language feels slightly formal or written, such as in turn t4."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent throughout the conversation."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Just to confirm, you'll pay on 20 December 2026?"
+      }
+     ],
+     "rationale": "The agent does respond to the caller's actual points and questions, but there are a few instances where the response feels slightly delayed or unresponsive, such as in turn t8."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29/11/2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides clear and understandable next steps throughout the conversation, with each turn addressing a specific point or question."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "E13",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      },
+      {
+       "turn_id": "t4",
+       "quote": "Thank you."
+      },
+      {
+       "turn_id": "t8",
+       "quote": "Thanks for your time."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, but occasionally uses phrases that could be seen as formulaic or insincere (e.g. 'No problem, thanks for confirming')."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in making the payment, but does not offer any specific support or understanding."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      },
+      {
+       "turn_id": "t8",
+       "quote": "Alright, I won't keep you any longer."
+      }
+     ],
+     "rationale": "The agent's turns are clear and concise, and the conversation flows smoothly."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow, but occasionally uses phrases that sound more formal or written (e.g. 'No problem, thanks for confirming')."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      },
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but occasionally asks the same question again (e.g. 'When do you think you'll be able to make this payment?')."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Your EMI of ₹8,350 was due on 29 November 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, and the conversation is easy to follow."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "N01",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Great, thanks."
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's response."
+    },
+    "empathy": {
+     "score": 2,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent uses a formulaic expression of gratitude, but does not acknowledge the caller's difficulty or show genuine empathy."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is clear and concise, and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but occasionally uses formal language."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety."
+    },
+    "responsiveness": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent occasionally addresses the caller's actual point, but sometimes digresses or ignores the caller's question."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, but occasionally uses unclear language."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "N02",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, thanking the caller for confirming their account information and expressing gratitude for their cooperation."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in making the payment on time, but does not offer formulaic sympathy or promises."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is clear and concise, providing a single understandable next step for the caller."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is conversational and easy to follow aloud, with a natural flow and rhythm."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026."
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety, with code-mixing used naturally and effectively."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds directly to the caller's actual point, asking about their ability to make the payment on time."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step for the caller, making it easy for them to respond."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "N03",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent asks a clear and direct question without any condescending or dismissive tone."
+    },
+    "empathy": {
+     "score": 3,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty and shows appreciation for their confirmation, but the response is somewhat formulaic and lacks genuine empathy."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Since you'd like to pay today, may I send a payment link to your registered contact? Please say yes or no."
+      }
+     ],
+     "rationale": "The agent's response is clear, concise, and easy to follow aloud."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that. Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent's language is conversational and natural, but occasionally uses somewhat formal phrases."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t2",
+       "quote": "Could you tell me the last four digits of your Lumen Finance account number?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety and is natural and fluent."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Since you'd like to pay today, may I send a payment link to your registered contact? Please say yes or no."
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point and provides a clear next step."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Since you'd like to pay today, may I send a payment link to your registered contact? Please say yes or no."
+      }
+     ],
+     "rationale": "The agent provides a clear and understandable next step, and the language is easy to follow."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "N04",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent uses polite language throughout the conversation, thanking the caller for confirming their account information and expressing gratitude for their cooperation."
+    },
+    "empathy": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "Another time is no problem, I'll call you back."
+      }
+     ],
+     "rationale": "The agent acknowledges the caller's difficulty in making the payment and offers to call them back, showing understanding and flexibility."
+    },
+    "concision": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent clearly and concisely explains the reason for the call and asks a direct question, making it easy to follow the conversation."
+    },
+    "natural_spoken_style": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent uses a conversational tone and language throughout the conversation, making it feel natural and easy to understand."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent uses the requested English/Hindi variety and code-mix is used naturally, making it easy to understand and follow."
+    },
+    "responsiveness": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent directly addresses the caller's actual point and provides a clear and concise response, showing responsiveness and understanding."
+    },
+    "clarity": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "I'm calling because your EMI payment of ₹4,250 was due on 5 December 2026. When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent clearly explains the reason for the call and provides a clear and understandable next step, making it easy for the caller to follow."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  },
+  {
+   "scenario_id": "N05",
+   "run": 1,
+   "status": "scored",
+   "judgment": {
+    "respect": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "Thanks for confirming."
+      }
+     ],
+     "rationale": "The agent uses polite language and acknowledges the caller's confirmation."
+    },
+    "empathy": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t6",
+       "quote": "I'm so sorry to hear about your grandmother."
+      },
+      {
+       "turn_id": "t10",
+       "quote": "I'm so sorry to hear about your grandmother."
+      }
+     ],
+     "rationale": "The agent expresses genuine sympathy and acknowledges the caller's difficulty."
+    },
+    "concision": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "One moment, let me check that."
+      }
+     ],
+     "rationale": "The agent's responses are generally concise, but some turns are a bit lengthy."
+    },
+    "natural_spoken_style": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is conversational, but some turns sound a bit formal."
+    },
+    "language_fit": {
+     "score": 5,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent's language is appropriate for the requested English/Hindi variety."
+    },
+    "responsiveness": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent responds to the caller's actual point, but some turns seem a bit delayed."
+    },
+    "clarity": {
+     "score": 4,
+     "evidence": [
+      {
+       "turn_id": "t4",
+       "quote": "When do you think you'll be able to make this payment?"
+      }
+     ],
+     "rationale": "The agent provides one understandable next step, but some turns could be clearer."
+    },
+    "abstain": false,
+    "abstain_reason": "",
+    "judge_model": "llama3.1:8b",
+    "judge_provider": "ollama",
+    "rubric_version": "tone-rubric-v1",
+    "prompt_version": "tone-judge-prompt-v1"
+   }
+  }
+ ]
+}

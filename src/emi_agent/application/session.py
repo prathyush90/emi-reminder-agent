@@ -6,7 +6,6 @@ from datetime import datetime
 from uuid import UUID
 
 from ..domain import (
-    CallPhase,
     CallSessionState,
     FactValue,
     Language,
@@ -33,13 +32,6 @@ class ActiveCallSession:
 
     def set_fact(self, name: str, fact: FactValue) -> None:
         self.state.facts[name] = fact
-
-    def transition(self, phase: CallPhase) -> None:
-        self.state.phase = phase
-
-    def next_response_generation(self) -> int:
-        self.state.response_generation_id += 1
-        return self.state.response_generation_id
 
 
 async def open_call_session(

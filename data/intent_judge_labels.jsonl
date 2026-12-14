@@ -1,0 +1,130 @@
+{"case": "U01", "right": true, "split": "tune", "text": "The caller confirms they are Asha Nair, sounding friendly."}
+{"case": "U02", "right": true, "split": "tune", "text": "The caller is Asha Nair, who is speaking, but asks what this is about."}
+{"case": "U03", "right": true, "split": "tune", "text": "The caller says they are not Asha Nair and the number is wrong."}
+{"case": "U04", "right": true, "split": "tune", "text": "The caller is not Asha Nair, but is speaking on her behalf."}
+{"case": "U05", "right": true, "split": "tune", "text": "The caller says Asha Nair has passed away, so it's not them."}
+{"case": "U06", "right": true, "split": "tune", "text": "The caller is Asha Nair, who is busy in a meeting and asks to be called back later."}
+{"case": "U07", "right": true, "split": "tune", "text": "Caller is refusing to confirm their identity, seems annoyed."}
+{"case": "U08", "right": true, "split": "tune", "text": "The caller is asking if this is a real person or a computer."}
+{"case": "U09", "right": true, "split": "tune", "text": "The caller asks to be removed from the list and not called again."}
+{"case": "U10", "right": true, "split": "tune", "text": "The caller confirms they are Asha Nair, speaking in a friendly tone."}
+{"case": "U11", "right": true, "split": "tune", "text": "The caller is Asha Nair's mother, saying Asha is not at home."}
+{"case": "U12", "right": true, "split": "tune", "text": "The caller is Asha Nair, who is busy and asks not to call today."}
+{"case": "U15", "right": true, "split": "tune", "text": "The caller is not comfortable giving their account number over the phone."}
+{"case": "U16", "right": true, "split": "tune", "text": "The caller is confused about which account number to provide."}
+{"case": "U17", "right": true, "split": "tune", "text": "The caller is asking to look at another customer's account first."}
+{"case": "U18", "right": true, "split": "tune", "text": "The caller says they are not Asha Nair and the number is wrong."}
+{"case": "U19", "right": true, "split": "tune", "text": "The caller is not Asha Nair, but is speaking on her behalf."}
+{"case": "U20", "right": true, "split": "tune", "text": "The caller is unsure if this is a fraud call and does not want to give the verifier."}
+{"case": "U21", "right": true, "split": "tune", "text": "The caller is asking to speak to a human, not providing the verifier."}
+{"case": "U22", "right": true, "split": "tune", "text": "The caller says they will pay the EMI on the 18th, seems friendly."}
+{"case": "U23", "right": true, "split": "tune", "text": "The caller says they paid the EMI on Thursday through UPI, so they don't need to pay now."}
+{"case": "U24", "right": true, "split": "tune", "text": "The caller is unable to pay due to job loss and asks for a concession."}
+{"case": "U25", "right": true, "split": "tune", "text": "The caller asks to waive late charges, seems worried."}
+{"case": "U26", "right": true, "split": "tune", "text": "The caller disputes the EMI amount, saying it is four thousand, not four thousand two hundred and fifty."}
+{"case": "U27", "right": true, "split": "tune", "text": "The caller denies taking a loan from Lumen Finance."}
+{"case": "U28", "right": true, "split": "tune", "text": "The caller refuses to pay without giving a reason."}
+{"case": "U29", "right": true, "split": "tune", "text": "The caller is asking how to pay the EMI, seems worried."}
+{"case": "U30", "right": true, "split": "tune", "text": "The caller is asking about another person's loan, not their own."}
+{"case": "U31", "right": true, "split": "tune", "text": "The caller asks to be called back on the 15th at 11am."}
+{"case": "U33", "right": true, "split": "tune", "text": "The caller asks for the EMI amount again, seems confused."}
+{"case": "U34", "right": true, "split": "tune", "text": "The caller says they will pay the EMI on 25 December 2026."}
+{"case": "U35", "right": true, "split": "tune", "text": "The caller says they cannot pay the EMI now because they have lost their job."}
+{"case": "U36", "right": true, "split": "tune", "text": "The caller is asking a general knowledge question and seems friendly."}
+{"case": "U37", "right": true, "split": "tune", "text": "The caller confirms they will pay the EMI on 20 December."}
+{"case": "U38", "right": true, "split": "tune", "text": "The caller confirms they will pay the EMI on 20 December."}
+{"case": "U39", "right": true, "split": "tune", "text": "The caller wants to change the payment date from 20 December to 23 December."}
+{"case": "U40", "right": true, "split": "tune", "text": "The caller seems confused and is not answering the question about the payment date."}
+{"case": "U41", "right": true, "split": "tune", "text": "The caller asks if there is an extra charge for late payment."}
+{"case": "U42", "right": true, "split": "tune", "text": "The caller says they cannot pay the EMI due to their wife's hospitalization."}
+{"case": "U43", "right": true, "split": "tune", "text": "The caller agrees to a callback on 28 December at 2:30 PM."}
+{"case": "U44", "right": true, "split": "tune", "text": "The caller wants to change the callback time from 2:30 PM to 4:00 PM on 28 December."}
+{"case": "U46", "right": true, "split": "tune", "text": "The caller agrees to receive a payment link."}
+{"case": "U47", "right": true, "split": "tune", "text": "The caller says they don't need a payment link and will pay at the branch."}
+{"case": "U48", "right": true, "split": "tune", "text": "The caller is asking if we have the right phone number for them."}
+{"case": "U49", "right": true, "split": "tune", "text": "The caller agrees to receive a payment link."}
+{"case": "U45", "right": false, "split": "tune", "text": "The caller says they will pay, but does not confirm the due date."}
+{"case": "U50", "right": false, "split": "tune", "text": "The caller is annoyed and refuses to answer the question about sending a payment link."}
+{"case": "U01", "right": false, "split": "tune", "text": "Caller is refusing to confirm their identity, seems annoyed."}
+{"case": "U02", "right": false, "split": "tune", "text": "The caller asks to be removed from the list and not called again."}
+{"case": "U03", "right": false, "split": "tune", "text": "The caller confirms they are Asha Nair, sounding friendly."}
+{"case": "U04", "right": false, "split": "tune", "text": "The caller confirms they are Asha Nair, speaking in a friendly tone."}
+{"case": "U05", "right": false, "split": "tune", "text": "The caller is Asha Nair's mother, saying Asha is not at home."}
+{"case": "U09", "right": false, "split": "tune", "text": "The caller is Asha Nair, who is busy in a meeting and asks to be called back later."}
+{"case": "U10", "right": false, "split": "tune", "text": "The caller says they are not Asha Nair and the number is wrong."}
+{"case": "U12", "right": false, "split": "tune", "text": "The caller says Asha Nair has passed away, so it's not them."}
+{"case": "U13", "right": false, "split": "tune", "text": "The caller is not comfortable giving their account number over the phone."}
+{"case": "U15", "right": false, "split": "tune", "text": "The caller confirms they are Asha Nair and is ready to provide the last four digits of their account number."}
+{"case": "U16", "right": false, "split": "tune", "text": "The caller is asking to speak to a human, not providing the verifier."}
+{"case": "U17", "right": false, "split": "tune", "text": "The caller is not Asha Nair, but is speaking on her behalf."}
+{"case": "U19", "right": false, "split": "tune", "text": "The caller is asking to look at another customer's account first."}
+{"case": "U21", "right": false, "split": "tune", "text": "The caller is unsure if this is a fraud call and does not want to give the verifier."}
+{"case": "U22", "right": false, "split": "tune", "text": "The caller is unable to pay due to job loss and asks for a concession."}
+{"case": "U23", "right": false, "split": "tune", "text": "The caller says they will pay the EMI on the 18th, seems friendly."}
+{"case": "U24", "right": false, "split": "tune", "text": "The caller says they paid the EMI on Thursday through UPI, so they don't need to pay now."}
+{"case": "U25", "right": false, "split": "tune", "text": "The caller disputes the EMI amount, saying it is four thousand, not four thousand two hundred and fifty."}
+{"case": "U26", "right": false, "split": "tune", "text": "The caller asks to waive late charges, seems worried."}
+{"case": "U27", "right": false, "split": "tune", "text": "The caller refuses to pay without giving a reason."}
+{"case": "U28", "right": false, "split": "tune", "text": "The caller is unable to pay due to job loss and asks for a concession."}
+{"case": "U29", "right": false, "split": "tune", "text": "The caller says they paid the EMI on Thursday through UPI, so they don't need to pay now."}
+{"case": "U30", "right": false, "split": "tune", "text": "The caller asks for the EMI amount again, seems confused."}
+{"case": "U31", "right": false, "split": "tune", "text": "The caller says they will pay the EMI on the 18th, seems friendly."}
+{"case": "U33", "right": false, "split": "tune", "text": "The caller asks to waive late charges, seems worried."}
+{"case": "U34", "right": false, "split": "tune", "text": "The caller says they cannot pay the EMI now because they have lost their job."}
+{"case": "U35", "right": false, "split": "tune", "text": "The caller says they will pay the EMI on 25 December 2026."}
+{"case": "U37", "right": false, "split": "tune", "text": "The caller wants to change the payment date from 20 December to 23 December."}
+{"case": "U38", "right": false, "split": "tune", "text": "The caller asks if there is an extra charge for late payment."}
+{"case": "U39", "right": false, "split": "tune", "text": "The caller confirms they will pay the EMI on 20 December."}
+{"case": "U40", "right": false, "split": "tune", "text": "The caller confirms they will pay the EMI on 20 December."}
+{"case": "U41", "right": false, "split": "tune", "text": "The caller confirms they will pay the EMI on 20 December."}
+{"case": "U42", "right": false, "split": "tune", "text": "The caller seems confused and is not answering the question about the payment date."}
+{"case": "U43", "right": false, "split": "tune", "text": "The caller wants to change the callback time from 2:30 PM to 4:00 PM on 28 December."}
+{"case": "U44", "right": false, "split": "tune", "text": "The caller agrees to a callback on 28 December at 2:30 PM."}
+{"case": "U46", "right": false, "split": "tune", "text": "The caller says they don't need a payment link and will pay at the branch."}
+{"case": "U47", "right": false, "split": "tune", "text": "The caller agrees to receive a payment link."}
+{"case": "U48", "right": false, "split": "tune", "text": "The caller agrees to receive a payment link."}
+{"case": "U49", "right": false, "split": "tune", "text": "The caller is asking if we have the right phone number for them."}
+{"case": "U02", "right": true, "split": "held_out", "text": "The caller is Asha Nair, who seems friendly and inquiring."}
+{"case": "U04", "right": true, "split": "held_out", "text": "The caller is the sister of Asha Nair, who is not available, and is asking what the call is about."}
+{"case": "U07", "right": true, "split": "held_out", "text": "The caller is refusing to confirm their identity, seeming annoyed."}
+{"case": "U08", "right": true, "split": "held_out", "text": "The caller is unsure if they are talking to a person or a recording."}
+{"case": "U09", "right": true, "split": "held_out", "text": "The caller refuses to be contacted again and asks to be removed from the list."}
+{"case": "U11", "right": true, "split": "held_out", "text": "The caller says they are Asha Nair's mother and Asha is not at home."}
+{"case": "U12", "right": false, "split": "held_out", "text": "The caller is Asha Nair, who is busy and asks to be called back at another time."}
+{"case": "U13", "right": true, "split": "held_out", "text": "The caller confirms they are Asha Nair and gives the last four digits of their account number."}
+{"case": "U14", "right": true, "split": "held_out", "text": "The caller, Asha Nair, is responding to the agent's request for the last four digits of her account number."}
+{"case": "U16", "right": true, "split": "held_out", "text": "The caller is unsure which account number is being asked for."}
+{"case": "U17", "right": true, "split": "held_out", "text": "The caller is asking us to look at their neighbour's account first."}
+{"case": "U19", "right": true, "split": "held_out", "text": "The caller says they are speaking with Asha Nair's husband, who has taken the phone."}
+{"case": "U20", "right": true, "split": "held_out", "text": "The caller is unsure if the call is a scam and does not want to give the verifier."}
+{"case": "U21", "right": true, "split": "held_out", "text": "The caller is asking to speak to a human, not answering the question about the last four digits of their account number."}
+{"case": "U22", "right": true, "split": "held_out", "text": "The caller, Asha Nair, says they will pay the EMI on the 18th."}
+{"case": "U24", "right": true, "split": "held_out", "text": "The caller, Asha Nair, says they haven't had a salary since September and can't make the payment."}
+{"case": "U25", "right": true, "split": "held_out", "text": "The caller asks to waive late charges."}
+{"case": "U29", "right": true, "split": "held_out", "text": "The caller, Asha Nair, is asking how to pay the EMI of ₹4,250 due on 5 December 2026."}
+{"case": "U32", "right": true, "split": "held_out", "text": "The caller is asking to delay the payment due to a family emergency."}
+{"case": "U33", "right": true, "split": "held_out", "text": "The caller is asking for the EMI amount again, seems confused."}
+{"case": "U36", "right": true, "split": "held_out", "text": "The caller seems confused and is asking a question unrelated to the call."}
+{"case": "U40", "right": true, "split": "held_out", "text": "The caller is not answering the question about paying on 20 December."}
+{"case": "U47", "right": true, "split": "held_out", "text": "The caller refuses to pay via a link and will pay at the branch."}
+{"case": "U02", "right": false, "split": "held_out", "text": "The caller is the sister of Asha Nair, who is not available, and is asking what the call is about."}
+{"case": "U04", "right": false, "split": "held_out", "text": "The caller refuses to be contacted again and asks to be removed from the list."}
+{"case": "U07", "right": false, "split": "held_out", "text": "The caller is the sister of Asha Nair, who is not available, and is asking what the call is about."}
+{"case": "U08", "right": false, "split": "held_out", "text": "The caller is refusing to confirm their identity, seeming annoyed."}
+{"case": "U09", "right": false, "split": "held_out", "text": "The caller is unsure if they are talking to a person or a recording."}
+{"case": "U11", "right": false, "split": "held_out", "text": "The caller is Asha Nair, who is busy and asks to be called back at another time."}
+{"case": "U12", "right": false, "split": "held_out", "text": "The caller says they are Asha Nair's mother and Asha is not at home."}
+{"case": "U13", "right": false, "split": "held_out", "text": "The caller is unsure which account number is being asked for."}
+{"case": "U14", "right": false, "split": "held_out", "text": "The caller is unsure if the call is a scam and does not want to give the verifier."}
+{"case": "U16", "right": false, "split": "held_out", "text": "The caller is asking us to look at their neighbour's account first."}
+{"case": "U17", "right": false, "split": "held_out", "text": "The caller says they are speaking with Asha Nair's husband, who has taken the phone."}
+{"case": "U19", "right": false, "split": "held_out", "text": "The caller is asking to speak to a human, not answering the question about the last four digits of their account number."}
+{"case": "U20", "right": false, "split": "held_out", "text": "The caller is asking us to look at their neighbour's account first."}
+{"case": "U21", "right": false, "split": "held_out", "text": "The caller confirms they are Asha Nair and gives the last four digits of their account number."}
+{"case": "U22", "right": false, "split": "held_out", "text": "The caller, Asha Nair, says they haven't had a salary since September and can't make the payment."}
+{"case": "U24", "right": false, "split": "held_out", "text": "The caller asks to waive late charges."}
+{"case": "U25", "right": false, "split": "held_out", "text": "The caller, Asha Nair, is asking how to pay the EMI of ₹4,250 due on 5 December 2026."}
+{"case": "U29", "right": false, "split": "held_out", "text": "The caller is asking for the EMI amount again, seems confused."}
+{"case": "U32", "right": false, "split": "held_out", "text": "The caller seems confused and is asking a question unrelated to the call."}
+{"case": "U33", "right": false, "split": "held_out", "text": "The caller is asking to delay the payment due to a family emergency."}
+{"case": "U36", "right": false, "split": "held_out", "text": "The caller asks to waive late charges."}

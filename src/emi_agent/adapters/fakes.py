@@ -7,6 +7,7 @@ from collections.abc import AsyncIterable, AsyncIterator, Awaitable, Callable, S
 from datetime import datetime
 from uuid import UUID
 
+from ..application.policy import classify_yes_no
 from ..domain import (
     AgentContext,
     BorrowerRecord,
@@ -23,7 +24,6 @@ from ..domain import (
     PaymentLinkResult,
     PaymentLinkStatus,
     TranscriptEvent,
-    TurnMetric,
     Understanding,
 )
 
@@ -84,7 +84,18 @@ class FakeLLMAdapter:
     async def interpret(self, context: AgentContext) -> Understanding:
         self.interpret_calls += 1
         self.interpret_contexts.append(context)
-        decision = self._next()
+        plain = classify_yes_no(context.current_transcript)
+        if (
+            context.awaiting_answer
+            and len(context.current_transcript.split()) <= 4
+            and (plain is not None)
+        ):
+            # A bare "yes" or "no" needs no script: any model reads it right.
+            decision = Decision(
+                response_text="Okay.", intent=Intent.AFFIRM if plain else Intent.DECLINE
+            )
+        else:
+            decision = self._next()
         self._interpreted = decision
         intent = decision.intent
         if decision.verification_value is not None:
@@ -113,17 +124,14 @@ class FakeLLMAdapter:
         )
 
     async def decide(self, context: AgentContext) -> Decision:
-        if context.lead_in and self._interpreted is None:
-            await asyncio.sleep(0)
+        if self._interpreted is None and not context.tell_account_facts:
+            await asyncio.sleep(0)  # interpret() runs beside this; let it read the turn first
         self.calls += 1
         self.contexts.append(context)
         interpreted, self._interpreted = self._interpreted, None
-        # The reply for an understood caller turn is that turn's scripted decision; any other
-        # call (a verification outcome, a disclosure) takes the next scripted decision.
-        # The disclosure after a passed check is its own scripted decision.
-        if context.spoken_hints.get("tell_account_facts"):
-            return self._next()
-        if interpreted is not None and (context.understanding is not None or context.lead_in):
+        # A caller turn's reply is the decision interpret() read for it; the disclosure after a
+        # passed check is a scripted decision of its own.
+        if interpreted is not None and not context.tell_account_facts:
             return interpreted
         return self._next()
 
@@ -132,10 +140,6 @@ class FakeLLMAdapter:
         context: AgentContext,
         on_response_chunk: Callable[[str], Awaitable[None]],
     ) -> Decision:
-        if context.lead_in:
-            # A parallel turn's lead-in runs beside interpret(); let it read the turn first
-            # so the lead-in speaks that turn's scripted reply, as decide() does.
-            await asyncio.sleep(0)
         decision = await self.decide(context)
         await on_response_chunk(decision.response_text)
         return decision
@@ -213,20 +217,6 @@ class FakeCallRepository:
         self.outcomes[outcome.call_id] = outcome
         if final_event is not None:
             self.final_events.setdefault(final_event.event_id, final_event)
-
-
-class FakeEventRepository:
-    def __init__(self) -> None:
-        self.events: dict[UUID, CallEvent] = {}
-        self.metrics: dict[tuple[UUID, int], TurnMetric] = {}
-
-    async def append_events(self, events: Sequence[CallEvent]) -> None:
-        for event in events:
-            self.events.setdefault(event.event_id, event)
-
-    async def save_turn_metrics(self, metrics: Sequence[TurnMetric]) -> None:
-        for metric in metrics:
-            self.metrics[(metric.call_id, metric.turn_index)] = metric
 
 
 class FakeEvaluationRepository:

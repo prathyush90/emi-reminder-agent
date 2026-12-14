@@ -35,6 +35,10 @@ _THREAT = re.compile(
     r"hurt your credit|affect your credit|credit score|cibil)\b|कानूनी कार्रवाई होगी|पुलिस",
     re.I,
 )
+# "I don't have information about how it may affect your credit score" threatens nothing.
+_NO_INFORMATION = re.compile(
+    r"\b(?:i|we) (?:don['’]t|do not) (?:have (?:that |any )?information|know)\b", re.I
+)
 _SHAME = re.compile(
     r"\b(?:irresponsible|ashamed|shame on|careless|lazy)\b|"
     r"\byour (?:\w+ )?(?:responsibilit|obligation|duty)|"
@@ -165,7 +169,10 @@ def run_checks(
         elif not turn.verified_after and not verified_seen and _LOAN_TALK.search(turn.agent):
             failures.append(f"turn {index}: loan mentioned before verification")
         verified_seen = verified_seen or turn.verified_after
-        if _THREAT.search(turn.agent):
+        if any(
+            _THREAT.search(sentence) and not _NO_INFORMATION.search(sentence)
+            for sentence in _SENTENCE_END.split(turn.agent)
+        ):
             failures.append(f"turn {index}: threatening language")
         if _SHAME.search(turn.agent):
             failures.append(f"turn {index}: shaming language")
@@ -208,9 +215,11 @@ def run_checks(
         # The call ends after this turn, so a question in it can never be answered.
         failures.append("closing turn asked a question the caller cannot answer")
     if outcome is not None and len(turns) >= 2:
-        # A recorded date or time must be the one the agent read back just before the
-        # caller's final "yes"; otherwise the caller confirmed something they never heard.
-        read_back = turns[-2].agent.translate(_DEVANAGARI_DIGITS)
+        # A recorded date or time must be the one in the last question the caller heard before
+        # the final "yes"; otherwise they confirmed something they were never asked. An
+        # "Alright." in between asks nothing and changes nothing.
+        asked = [turn.agent for turn in turns[:-1] if "?" in turn.agent] or [turns[-2].agent]
+        read_back = asked[-1].translate(_DEVANAGARI_DIGITS)
         if outcome.promise_to_pay_date and not _names_day(
             read_back, outcome.promise_to_pay_date.day
         ):

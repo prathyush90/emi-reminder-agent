@@ -314,7 +314,6 @@ async def voice_socket(socket: WebSocket) -> None:
             call_repo,
             JsonlOutbox(outbox_path),
             handoff_adapter=app.state.handoff_adapter,
-            parallel_reply=settings.reply_mode == "parallel",
             verifier_grace_seconds=settings.verifier_grace_seconds,
         )
         await emit(

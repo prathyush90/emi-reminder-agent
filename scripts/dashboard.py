@@ -34,7 +34,7 @@ def load_reports() -> list[dict[str, Any]]:
     """Live-eval reports, newest first (component checks and partial runs left out)."""
     reports = []
     for path in RESULTS.glob("*.json"):
-        if path.name.endswith((".tone.json", ".safety.json")):
+        if path.name.endswith((".tone.json", ".safety.json", ".steps.json")):
             continue
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
@@ -48,7 +48,11 @@ def load_reports() -> list[dict[str, Any]]:
         safety = (
             json.loads(safety_path.read_text(encoding="utf-8")) if safety_path.exists() else None
         )
-        reports.append({"path": path.name, "report": report, "tone": tone, "safety": safety})
+        steps_path = path.with_suffix(".steps.json")
+        steps = json.loads(steps_path.read_text(encoding="utf-8")) if steps_path.exists() else None
+        reports.append(
+            {"path": path.name, "report": report, "tone": tone, "safety": safety, "steps": steps}
+        )
     return sorted(reports, key=lambda r: r["report"].get("finished_at", ""), reverse=True)
 
 
@@ -201,6 +205,9 @@ def render_eval(reports: list[dict[str, Any]]) -> None:
             width="stretch",
         )
 
+    if entry["steps"] is not None:
+        render_steps(entry["steps"])
+
     st.subheader("Scenarios")
     per = report["summary"].get("per_scenario", {})
     st.dataframe(
@@ -219,6 +226,41 @@ def render_eval(reports: list[dict[str, Any]]) -> None:
                 st.markdown(f"- {f}")
             for turn in r["transcript"]:
                 st.markdown(f"**{turn['role']}**: {turn['text']}")
+
+
+def render_steps(steps: dict[str, Any]) -> None:
+    """The turn-by-turn evals of the two models (scripts/judge_steps.py)."""
+    names = {"intent": "Understanding", "reply": "Reply"}
+    st.subheader("Turn by turn, judged by the LLM judge")
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {"model": names[kind], "step": stage, "passed": v["passed"], "turns": v["total"]}
+                for kind, part in steps["summary"].items()
+                for stage, v in part["by_stage"].items()
+            ]
+        ),
+        hide_index=True,
+        width="stretch",
+    )
+    failed = [row for kind in steps["summary"] for row in steps[kind] if not row["passed"]]
+    if failed:
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "case": row["id"],
+                        "step": row["stage"],
+                        "caller said": row["caller"],
+                        "model said": json.dumps(row["output"], ensure_ascii=False, default=str),
+                        "judge's reason": row["reason"],
+                    }
+                    for row in failed
+                ]
+            ),
+            hide_index=True,
+            width="stretch",
+        )
 
 
 def render_history(reports: list[dict[str, Any]]) -> None:

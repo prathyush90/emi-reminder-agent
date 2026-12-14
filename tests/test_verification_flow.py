@@ -26,7 +26,6 @@ from emi_agent.domain import (
     Decision,
     Intent,
     Language,
-    Understanding,
 )
 from emi_agent.persistence.outbox import JsonlOutbox
 
@@ -162,18 +161,17 @@ async def test_understanding_failure_ends_with_a_spoken_technical_line(tmp_path)
     reply = await agent.handle_text("Yes, speaking.", on_response_chunk=sink)
     assert reply.closed
     assert reply.outcome == CallOutcome.TECHNICAL_FAILURE
-    # Nothing was streamed, so the voice supervisor speaks reply.response_text itself.
-    assert chunks == []
-    assert "technical issue" in reply.response_text
+    assert "technical issue" in "".join(chunks)
 
 
 @pytest.mark.parametrize(
     ("model_text", "expect_model_text"),
     [
         (
-            "Thanks for verifying. Your EMI of ₹4,250 was due on 5 December 2026. Have you paid?",
+            "Thanks for verifying. Your EMI of ₹4,250 was due on 5 December 2026.",
             True,
         ),
+        ("Your EMI of ₹4,250 was due on 5 December 2026. Have you paid?", False),
         ("Thanks for confirming your identity, Asha.", False),
         ("Your EMI of ₹42,500 was due on 5 December 2026.", False),
     ],
@@ -192,7 +190,7 @@ async def test_disclosure_reply_must_state_stored_amount_and_due_date(
     await agent.handle_text("Yes.")
     reply = await agent.handle_text("four eight two one")
     if expect_model_text:
-        # The model's facts are kept; the app asks the payment question itself.
+        # Spoken as written; the app asks the payment question itself.
         assert reply.response_text == (
             "Thanks for verifying. Your EMI of ₹4,250 was due on 5 December 2026. "
             "When do you think you'll be able to make this payment?"
@@ -259,12 +257,6 @@ def _context(**overrides) -> AgentContext:
     return AgentContext(**values)
 
 
-async def test_a_reply_needs_the_understood_meaning():
-    adapter = OllamaAdapter(base_url="http://ollama.test", model="test")
-    with pytest.raises(ValueError):
-        await adapter.decide(_context())
-
-
 async def test_ollama_request_serializes_verified_date_facts(tmp_path, monkeypatch):
     """After verification the payload carries date facts; json.dumps used to crash on them."""
     captured: dict = {}
@@ -291,13 +283,7 @@ async def test_ollama_request_serializes_verified_date_facts(tmp_path, monkeypat
     agent = await _agent(llm, tmp_path)
     await agent.handle_text("Yes.")
     await agent.handle_text("four eight two one")
-    context = agent._llm_context("Can I pay next week?").model_copy(
-        update={
-            "understanding": Understanding(
-                intent=Intent.QUESTION, summary="Asks whether they can pay next week."
-            )
-        }
-    )
+    context = agent._llm_context("Can I pay next week?")
     assert context.verified
 
     adapter = OllamaAdapter(base_url="http://ollama.test", model="test")
@@ -305,31 +291,10 @@ async def test_ollama_request_serializes_verified_date_facts(tmp_path, monkeypat
 
     assert decision.response_text == "Have you paid?"
     sent = captured["messages"][1]["content"]
-    payload = json.loads(sent)
-    facts = payload["permitted_facts"]
-    assert facts["emi_amount_spoken"] == "₹4,250"
-    assert facts["due_date_spoken"] == "5 December 2026"
-    assert payload["caller_meant"]["summary"] == "Asks whether they can pay next week."
-    assert "4821" not in sent  # the verifier value never reaches the reply model
-    assert payload["call_state"]["verification"]["status"] == "passed"
-    assert set(payload["application"]) >= {"says_next", "ending_call", "avoid_repeating"}
-
-
-@pytest.mark.parametrize(
-    ("verified", "attempts", "phase", "status"),
-    [
-        (False, 0, CallPhase.OPENING, "not_started"),
-        (False, 0, CallPhase.VERIFYING, "pending"),
-        (False, 1, CallPhase.VERIFYING, "failed_once"),
-        (False, 2, CallPhase.VERIFYING, "exhausted"),
-        (True, 1, CallPhase.VERIFIED, "passed"),
-    ],
-)
-def test_reply_is_told_where_verification_stands(verified, attempts, phase, status):
-    from emi_agent.adapters.ollama import _verification_status
-
-    context = _context(verified=verified, verification_attempts=attempts, phase=phase)
-    assert _verification_status(context) == status
+    rules = captured["messages"][0]["content"]
+    assert "₹4,250" in rules and "5 December 2026" in rules
+    assert "4821" not in sent + rules  # the verifier value never reaches the reply model
+    assert json.loads(sent)["caller_said"] == "Can I pay next week?"
 
 
 async def test_cutting_in_during_the_check_leaves_verification_untouched(tmp_path):

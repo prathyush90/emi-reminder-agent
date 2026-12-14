@@ -85,6 +85,15 @@ _ORDINAL_WORD = re.compile(
 )
 
 
+# "December one", said for the first. "December two thousand" is a year.
+_NUMBER_DAYS = dict(
+    zip("one two three four five six seven eight nine ten".split(), range(1, 11), strict=True)
+)
+_MONTH_THEN_NUMBER = re.compile(
+    rf"\b({_MONTH_PATTERN})\s+({'|'.join(_NUMBER_DAYS)})\b(?!\s+(?:thousand|hundred))", re.I
+)
+
+
 def _spelled_days_to_digits(text: str) -> str:
     """Rewrite spoken day ordinals ("twenty-first") as "21st" so the date patterns apply."""
 
@@ -99,6 +108,9 @@ def _spelled_days_to_digits(text: str) -> str:
         suffix = "th" if 10 <= day % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
         return f"{day}{suffix}"
 
+    text = _MONTH_THEN_NUMBER.sub(
+        lambda m: f"{m.group(1)} {_NUMBER_DAYS[m.group(2).lower()]}", text
+    )
     return _ORDINAL_WORD.sub(replace, text)
 
 
@@ -259,6 +271,7 @@ _HOUR_WORDS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
 }  # fmt: skip
+_MINUTE_WORDS = {"fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50}
 _DAYPART = (
     r"(?P<part>morning|afternoon|evening|night|tonight|subah|dopahar|shaam|sham|raat|"
     r"सुबह|दोपहर|शाम|रात)"
@@ -275,7 +288,15 @@ _NIGHT_PARTS = {"night", "tonight", "raat", "रात"}
 
 def _hour_words_to_digits(text: str) -> str:
     pattern = r"\b(" + "|".join(_HOUR_WORDS) + r")\b"
-    return re.sub(pattern, lambda m: str(_HOUR_WORDS[m.group(1).lower()]), text, flags=re.I)
+    text = re.sub(pattern, lambda m: str(_HOUR_WORDS[m.group(1).lower()]), text, flags=re.I)
+    # "two thirty pm", "five forty five pm"
+    minutes = r"(?<![\d:])(\d{1,2})\s+(" + "|".join(_MINUTE_WORDS) + r")\b(?:\s+(5)\b)?"
+    return re.sub(
+        minutes,
+        lambda m: f"{m.group(1)}:{_MINUTE_WORDS[m.group(2).lower()] + int(m.group(3) or 0)}",
+        text,
+        flags=re.I,
+    )
 
 
 def _daypart_time(text: str) -> time | None:
@@ -320,7 +341,9 @@ def parse_time(text: str) -> time | None:
 def parse_callback_datetime(text: str, *, today: date) -> CallbackParseResult:
     parsed_date = parse_payment_date(text, today=today)
     if parsed_date.status != "found" or parsed_date.value is None:
-        return CallbackParseResult(parsed_date.status, reason=parsed_date.reason)
+        return CallbackParseResult(
+            parsed_date.status, date_value=parsed_date.value, reason=parsed_date.reason
+        )
     parsed_time = parse_time(text)
     if parsed_time is None:
         return CallbackParseResult(

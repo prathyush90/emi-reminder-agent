@@ -1,11 +1,10 @@
-"""Redacted, append-only JSONL outbox with at-least-once idempotent replay."""
+"""Redacted, append-only JSONL file for outcomes the database could not take."""
 
 from __future__ import annotations
 
 import asyncio
 import json
 import re
-from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -109,7 +108,6 @@ def redact_event(event):  # noqa: ANN001 - returns a copy of the validated CallE
 class JsonlOutbox:
     def __init__(self, path: Path) -> None:
         self.path = path
-        self.done_path = path.with_suffix(path.suffix + ".done")
         self._lock = asyncio.Lock()
 
     async def append(self, record: OutboxRecord) -> None:
@@ -117,33 +115,6 @@ class JsonlOutbox:
         line = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
         async with self._lock:
             await asyncio.to_thread(self._append_fsync, self.path, line)
-
-    async def replay_pending(
-        self,
-        handler: Callable[[OutboxRecord], Awaitable[None]],
-    ) -> tuple[int, int]:
-        """Replay unmarked records; a crash after DB commit is safe to retry."""
-        async with self._lock:
-            lines = await asyncio.to_thread(self._read_lines, self.path)
-            done_ids = set(await asyncio.to_thread(self._read_lines, self.done_path))
-            replayed = failed = 0
-            for line in lines:
-                record = OutboxRecord.model_validate_json(line)
-                if str(record.event_id) in done_ids:
-                    continue
-                try:
-                    await handler(record)
-                except Exception:
-                    failed += 1
-                    continue
-                await asyncio.to_thread(
-                    self._append_fsync,
-                    self.done_path,
-                    str(record.event_id) + "\n",
-                )
-                done_ids.add(str(record.event_id))
-                replayed += 1
-            return replayed, failed
 
     @staticmethod
     def _append_fsync(path: Path, line: str) -> None:
@@ -156,12 +127,6 @@ class JsonlOutbox:
             stream.write(line)
             stream.flush()
             os.fsync(stream.fileno())
-
-    @staticmethod
-    def _read_lines(path: Path) -> list[str]:
-        if not path.exists():
-            return []
-        return [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def outbox_record(record_type: str, event_id: UUID, payload: Any) -> OutboxRecord:

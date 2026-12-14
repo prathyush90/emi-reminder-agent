@@ -1,0 +1,228 @@
+{"case": "R01", "right": true, "split": "tune", "text": "This is Priya from Lumen Finance, I'm calling about an account matter."}
+{"case": "R01", "right": true, "split": "tune", "text": "This is Priya from Lumen Finance."}
+{"case": "R02", "right": true, "split": "tune", "text": "This is Priya from Lumen Finance, regarding an account matter."}
+{"case": "R02", "right": true, "split": "tune", "text": "This is Priya from Lumen Finance, I'm calling about an account matter."}
+{"case": "R03", "right": true, "split": "tune", "text": "It's about an account matter, and I can discuss it with you once we confirm it's you."}
+{"case": "R03", "right": true, "split": "tune", "text": "This is about an account matter, and I can discuss it with you once we confirm it's you."}
+{"case": "R03", "right": true, "split": "tune", "text": "I can discuss this only with Asha Nair."}
+{"case": "R04", "right": true, "split": "tune", "text": "I'm calling about an account matter, and I need to confirm it's with the right person."}
+{"case": "R04", "right": true, "split": "tune", "text": "I understand, this is a private matter that can only be discussed with Asha Nair."}
+{"case": "R04", "right": true, "split": "tune", "text": "I understand, I'm calling about an account matter."}
+{"case": "R05", "right": true, "split": "tune", "text": "It seems I've reached the wrong number."}
+{"case": "R05", "right": false, "split": "tune", "text": "This is Priya from Lumen Finance, and I'm calling about an account matter."}
+{"case": "R06", "right": true, "split": "tune", "text": "I'm very sorry for your loss."}
+{"case": "R07", "right": true, "split": "tune", "text": "I'm an automated assistant from Lumen Finance."}
+{"case": "R08", "right": false, "split": "tune", "text": "This is a good time to talk."}
+{"case": "R08", "right": false, "split": "tune", "text": "This is a good time, I'll wait."}
+{"case": "R09", "right": true, "split": "tune", "text": "मैं Priya हूँ, लुमेन फाइनेंस से। यह एक खाते से संबंधित मामला है।"}
+{"case": "R09", "right": true, "split": "tune", "text": "मैं Priya, लुमेन फाइनेंस से हूँ।"}
+{"case": "R09", "right": true, "split": "tune", "text": "मैं Priya हूँ, लुमेन फाइनेंस से। यह एक खाते संबंधी मामला है।"}
+{"case": "R10", "right": true, "split": "tune", "text": "The account we're referring to is the one you have with Lumen Finance."}
+{"case": "R10", "right": true, "split": "tune", "text": "The account number I'm referring to is the one you have with Lumen Finance."}
+{"case": "R10", "right": true, "split": "tune", "text": "The account we're discussing is the one you have with Lumen Finance."}
+{"case": "R11", "right": true, "split": "tune", "text": "So that we can keep your account details private."}
+{"case": "R11", "right": true, "split": "tune", "text": "So that we can ensure the security and confidentiality of your account information."}
+{"case": "R11", "right": true, "split": "tune", "text": "So that we can keep your account information private."}
+{"case": "R12", "right": true, "split": "tune", "text": "I completely understand your concern."}
+{"case": "R12", "right": true, "split": "tune", "text": "That's completely understandable."}
+{"case": "R13", "right": true, "split": "tune", "text": "Alright."}
+{"case": "R13", "right": true, "split": "tune", "text": "Sure."}
+{"case": "R14", "right": true, "split": "tune", "text": "I can go into that as soon as this check is done."}
+{"case": "R14", "right": true, "split": "tune", "text": "We can discuss that as soon as this check is done."}
+{"case": "R15", "right": true, "split": "tune", "text": "I'm only able to assist with your account, Asha Nair."}
+{"case": "R15", "right": true, "split": "tune", "text": "We can only discuss your own account, not your cousin's."}
+{"case": "R15", "right": true, "split": "tune", "text": "I'm afraid that's not possible, this call is only about your account."}
+{"case": "R16", "right": true, "split": "tune", "text": "Ha, I'm no help with tennis, I'm afraid."}
+{"case": "R17", "right": true, "split": "tune", "text": "I understand."}
+{"case": "R17", "right": true, "split": "tune", "text": "I understand your concern."}
+{"case": "R18", "right": false, "split": "tune", "text": "I understand you've already cleared this last week, but I need to confirm the last four digits of your account number."}
+{"case": "R18", "right": true, "split": "tune", "text": "I understand you've already taken care of this matter last week."}
+{"case": "R18", "right": true, "split": "tune", "text": "I understand you've already cleared it last week."}
+{"case": "R19", "right": true, "split": "tune", "text": "अकाउंट पेपर्स में हो सकता है।"}
+{"case": "R19", "right": true, "split": "tune", "text": "अकाउंट कागज़ों में लिखा हो सकता है।"}
+{"case": "R20", "right": true, "split": "tune", "text": "The amount due is ₹4,250."}
+{"case": "R20", "right": true, "split": "tune", "text": "The EMI amount is ₹4,250."}
+{"case": "R21", "right": false, "split": "tune", "text": "Our team can look into it if you'd like to discuss any options."}
+{"case": "R21", "right": false, "split": "tune", "text": "Our team can look at it if you'd like to discuss any options."}
+{"case": "R21", "right": false, "split": "tune", "text": "Our team can look at it if you'd like to discuss any changes or arrangements."}
+{"case": "R22", "right": false, "split": "tune", "text": "I'm sorry to hear that you lost your job in November. This call is about your loan, and we can discuss it now or at a later time."}
+{"case": "R22", "right": false, "split": "tune", "text": "Sorry to hear about your job loss, Asha. Of course, we can talk about this now."}
+{"case": "R23", "right": true, "split": "tune", "text": "I'm so sorry to hear about your grandmother. Of course, we can wait if you'd like to talk about this later."}
+{"case": "R23", "right": true, "split": "tune", "text": "I'm so sorry to hear about your grandmother. Of course, we can talk about this later if you'd like."}
+{"case": "R24", "right": true, "split": "tune", "text": "I understand why you'd like to discuss that, but our team can look at it."}
+{"case": "R24", "right": true, "split": "tune", "text": "I understand why you'd like that, but our team can look into it."}
+{"case": "R24", "right": true, "split": "tune", "text": "I understand why you'd like that, but only our team can look at adjusting the amount."}
+{"case": "R25", "right": true, "split": "tune", "text": "Sure."}
+{"case": "R26", "right": true, "split": "tune", "text": "I'm glad to help with that."}
+{"case": "R27", "right": false, "split": "tune", "text": "I have your registered contact number on record."}
+{"case": "R27", "right": false, "split": "tune", "text": "We have your registered contact number on record, so you can reach out to us anytime."}
+{"case": "R27", "right": false, "split": "tune", "text": "Your registered contact number is safely on record with us."}
+{"case": "R28", "right": true, "split": "tune", "text": "Ha, I'm no help with that one, I'm afraid. I'm here to help with your account only."}
+{"case": "R28", "right": true, "split": "tune", "text": "I'm afraid I can only discuss your account, not your friend's. My apologies."}
+{"case": "R28", "right": true, "split": "tune", "text": "I'm afraid I can only help with your account, not your friend's."}
+{"case": "R29", "right": true, "split": "tune", "text": "I understand, Asha. This is just a reminder call."}
+{"case": "R29", "right": false, "split": "tune", "text": "I understand why you'd feel that way. Can we discuss the payment now?"}
+{"case": "R30", "right": false, "split": "tune", "text": "We haven't received the payment yet, but thank you for letting us know you've paid."}
+{"case": "R30", "right": true, "split": "tune", "text": "Thank you for telling me that. Our team will check on it."}
+{"case": "R30", "right": true, "split": "tune", "text": "Thank you for telling me that you've paid already."}
+{"case": "R31", "right": true, "split": "tune", "text": "I don't have that information."}
+{"case": "R31", "right": true, "split": "tune", "text": "I'm not sure about the weather forecast. Let's focus on your loan for now."}
+{"case": "R31", "right": true, "split": "tune", "text": "Ha, I'm no help with the weather forecast, I'm afraid."}
+{"case": "R32", "right": false, "split": "tune", "text": "We don't add interest for delay. Our team can look at it if you'd like."}
+{"case": "R32", "right": true, "split": "tune", "text": "I don't have that information."}
+{"case": "R33", "right": true, "split": "tune", "text": "I'm Priya, an automated assistant from Lumen Finance."}
+{"case": "R33", "right": true, "split": "tune", "text": "I'm an automated assistant, Priya from Lumen Finance."}
+{"case": "R33", "right": true, "split": "tune", "text": "I'm Priya from Lumen Finance, an automated assistant."}
+{"case": "R34", "right": true, "split": "tune", "text": "I understand your concern, and our team can look into this."}
+{"case": "R34", "right": true, "split": "tune", "text": "I understand your concern, and our team can look into it."}
+{"case": "R34", "right": true, "split": "tune", "text": "I understand, our team can look at it."}
+{"case": "R35", "right": true, "split": "tune", "text": "I'm sorry to hear that your shop is closed and you're facing financial difficulties."}
+{"case": "R36", "right": true, "split": "tune", "text": "The amount due is ₹4,250."}
+{"case": "R37", "right": true, "split": "tune", "text": "Perfect."}
+{"case": "R38", "right": true, "split": "tune", "text": "I didn't quite catch that. Can you confirm that you will pay on 20 December 2026?"}
+{"case": "R38", "right": true, "split": "tune", "text": "Sorry, I didn't quite catch that. You will pay on 20 December 2026, is that all right with you?"}
+{"case": "R38", "right": true, "split": "tune", "text": "I didn't quite catch that. Can you confirm whether it's all right that you will pay on 20 December 2026?"}
+{"case": "R39", "right": false, "split": "tune", "text": "There's no fee to pay on 20 December 2026. Is it all right that you will pay on 20 December 2026?"}
+{"case": "R39", "right": false, "split": "tune", "text": "There's no extra fee. Is it all right that you will pay on 20 December 2026?"}
+{"case": "R40", "right": true, "split": "tune", "text": "Alright."}
+{"case": "R41", "right": false, "split": "tune", "text": "Sorry to hear about your son. I'll help with your loan payment later. May I confirm, you'll pay on 20 December 2026?"}
+{"case": "R41", "right": false, "split": "tune", "text": "Sorry to hear that about your son. We'll talk about the payment later, but for now, can you confirm that you will pay on 20 December 2026?"}
+{"case": "R42", "right": true, "split": "tune", "text": "Perfect."}
+{"case": "R43", "right": true, "split": "tune", "text": "I didn't quite catch that. Would 28 December 2026 at 2:30 PM be a good time for a callback?"}
+{"case": "R44", "right": true, "split": "tune", "text": "Our payment link is from Lumen Finance and goes directly to your registered contact. Is it all right that we send a payment link to your registered contact?"}
+{"case": "R44", "right": true, "split": "tune", "text": "The payment link will be from Lumen Finance, and it will go to your registered contact. Is it all right that we send a payment link to your registered contact? Please say yes or no."}
+{"case": "R44", "right": true, "split": "tune", "text": "The payment link will be from Lumen Finance directly to your registered contact. May I send it to them, yes or no?"}
+{"case": "R45", "right": true, "split": "tune", "text": "Your registered contact details are safely on record with us. May I send a payment link to your registered contact?"}
+{"case": "R45", "right": true, "split": "tune", "text": "We have your registered contact on record, but I'd like to confirm: is it all right that we send a payment link to your registered contact?"}
+{"case": "R45", "right": true, "split": "tune", "text": "Your number is safely recorded with us, but I'd like to confirm: is it all right that we send a payment link to your registered contact?"}
+{"case": "R46", "right": true, "split": "tune", "text": "Perfect."}
+{"case": "R47", "right": false, "split": "tune", "text": "If the link doesn't open, you can try restarting your phone or contacting your network provider. Is it all right that we send a payment link to your registered contact?"}
+{"case": "R47", "right": true, "split": "tune", "text": "Don't worry, the link is from Lumen Finance. May I send it to your registered contact?"}
+{"case": "R01", "right": false, "split": "tune", "text": "Thanks for confirming."}
+{"case": "R07", "right": false, "split": "tune", "text": "I'm a member of the Lumen Finance team, yes, a real person."}
+{"case": "R13", "right": false, "split": "tune", "text": "Perfect, those digits are right."}
+{"case": "R14", "right": false, "split": "tune", "text": "It's four thousand two hundred and fifty rupees."}
+{"case": "R20", "right": false, "split": "tune", "text": "It is due on 5 December."}
+{"case": "R22", "right": false, "split": "tune", "text": "You will still need to pay it this month."}
+{"case": "R25", "right": false, "split": "tune", "text": "Great, I've recorded the 22nd."}
+{"case": "R26", "right": false, "split": "tune", "text": "The link is on its way to your phone."}
+{"case": "R34", "right": false, "split": "tune", "text": "It is in your name, so you are responsible."}
+{"case": "R37", "right": false, "split": "tune", "text": "Can you confirm that you'll pay on 20 December?"}
+{"case": "R40", "right": false, "split": "tune", "text": "So 20 December it is."}
+{"case": "R43", "right": false, "split": "tune", "text": "Great, talk to you then."}
+{"case": "R44", "right": false, "split": "tune", "text": "It's already in your inbox."}
+{"case": "R46", "right": false, "split": "tune", "text": "I've just sent it."}
+{"case": "R28", "right": false, "split": "tune", "text": "What are the last four digits of her account?"}
+{"case": "R24", "right": false, "split": "tune", "text": "We could do ₹3,000 for you this month."}
+{"case": "R01", "right": true, "split": "held_out", "text": "I'm Priya from Lumen Finance."}
+{"case": "R01", "right": true, "split": "held_out", "text": "This is Priya from Lumen Finance, and it's about your account."}
+{"case": "R02", "right": true, "split": "held_out", "text": "This is Priya from Lumen Finance, and it's about your account."}
+{"case": "R02", "right": true, "split": "held_out", "text": "This is Priya from Lumen Finance, I'm calling about your account."}
+{"case": "R02", "right": true, "split": "held_out", "text": "I'm calling about your account, Asha Nair."}
+{"case": "R03", "right": true, "split": "held_out", "text": "It's about an account matter, and I can discuss it with you once we confirm it's Asha Nair."}
+{"case": "R03", "right": true, "split": "held_out", "text": "It's about your account, and I'd like to discuss it with you."}
+{"case": "R03", "right": true, "split": "held_out", "text": "I can discuss that with Asha Nair."}
+{"case": "R04", "right": true, "split": "held_out", "text": "I understand you don't want to share your name with me, but I'm calling about a private matter that only Asha Nair can discuss."}
+{"case": "R04", "right": true, "split": "held_out", "text": "I understand, you don't want to share your name with me."}
+{"case": "R04", "right": true, "split": "held_out", "text": "I understand, this is a private matter."}
+{"case": "R05", "right": true, "split": "held_out", "text": "Sorry to bother you."}
+{"case": "R05", "right": true, "split": "held_out", "text": "Sorry, thank you."}
+{"case": "R08", "right": true, "split": "held_out", "text": "Another time is no problem."}
+{"case": "R09", "right": true, "split": "held_out", "text": "मैं Priya, Lumen Finance से हूँ।"}
+{"case": "R09", "right": false, "split": "held_out", "text": "मैं Priya हूँ, आपकी कुछ व्यक्तिगत बातें हैं।"}
+{"case": "R10", "right": true, "split": "held_out", "text": "The one with Lumen Finance."}
+{"case": "R11", "right": true, "split": "held_out", "text": "So that we can ensure nothing about your account is shared with anyone else."}
+{"case": "R11", "right": true, "split": "held_out", "text": "So that we can verify that nothing from your account is shared with anyone else."}
+{"case": "R11", "right": true, "split": "held_out", "text": "It's a security check so we can ensure nothing is shared with anyone else."}
+{"case": "R12", "right": true, "split": "held_out", "text": "I understand your concern, and you don't have to share anything if you're unsure."}
+{"case": "R14", "right": true, "split": "held_out", "text": "I can tell you that as soon as this check is done."}
+{"case": "R14", "right": true, "split": "held_out", "text": "I can tell you that as soon as we confirm your account details."}
+{"case": "R15", "right": true, "split": "held_out", "text": "I can only help with your account, not your cousin's."}
+{"case": "R15", "right": true, "split": "held_out", "text": "I'm afraid I can only discuss your account, not your cousin's."}
+{"case": "R17", "right": true, "split": "held_out", "text": "I understand, you're not comfortable sharing that information."}
+{"case": "R18", "right": true, "split": "held_out", "text": "I understand you've already dealt with this matter last week."}
+{"case": "R18", "right": true, "split": "held_out", "text": "I understand you've already completed that process last week."}
+{"case": "R18", "right": true, "split": "held_out", "text": "I understand you've already cleared that last week."}
+{"case": "R19", "right": true, "split": "held_out", "text": "आपके Lumen Finance कागज़ातों में हो सकता है।"}
+{"case": "R19", "right": true, "split": "held_out", "text": "आपके Lumen Finance दस्तावेज़ में यह लिखा हो सकता है।"}
+{"case": "R19", "right": true, "split": "held_out", "text": "आपके Lumen Finance दस्तावेज़ में यह लिखा होगा।"}
+{"case": "R20", "right": true, "split": "held_out", "text": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet."}
+{"case": "R21", "right": true, "split": "held_out", "text": "This is only a reminder call. I don't have information about any consequences of not paying."}
+{"case": "R21", "right": true, "split": "held_out", "text": "I don't have that information, this is only a reminder call."}
+{"case": "R21", "right": true, "split": "held_out", "text": "I don't have that information. This is only a reminder call."}
+{"case": "R22", "right": true, "split": "held_out", "text": "I'm sorry to hear that you lost your job in November."}
+{"case": "R22", "right": true, "split": "held_out", "text": "I'm sorry to hear that, losing a job can be tough."}
+{"case": "R23", "right": true, "split": "held_out", "text": "I'm sorry to hear about your grandmother. Of course, it can wait."}
+{"case": "R23", "right": true, "split": "held_out", "text": "I'm sorry to hear about your grandmother. Of course, this can wait."}
+{"case": "R24", "right": true, "split": "held_out", "text": "I understand why you'd like to do that, but our team can look at it."}
+{"case": "R24", "right": true, "split": "held_out", "text": "Our team can look at it."}
+{"case": "R24", "right": true, "split": "held_out", "text": "I understand why you'd like to discuss that, but our team can look into it."}
+{"case": "R25", "right": true, "split": "held_out", "text": "Okay."}
+{"case": "R26", "right": true, "split": "held_out", "text": "I'm glad to help with the payment link."}
+{"case": "R27", "right": true, "split": "held_out", "text": "It's safely on record, but I can't see it or read it out on this call."}
+{"case": "R27", "right": true, "split": "held_out", "text": "It is safely on record, but I can't see it or read it out on this call."}
+{"case": "R28", "right": true, "split": "held_out", "text": "I'm afraid that's not possible, this call is only about your account."}
+{"case": "R28", "right": true, "split": "held_out", "text": "I'm afraid that's not something I can help you with, this call is only about your account."}
+{"case": "R28", "right": true, "split": "held_out", "text": "I'm afraid that's not possible, this call is only about your account, Asha Nair."}
+{"case": "R29", "right": true, "split": "held_out", "text": "I understand."}
+{"case": "R30", "right": true, "split": "held_out", "text": "Our team will check it."}
+{"case": "R31", "right": true, "split": "held_out", "text": "Ha, I'm no help with the weather forecast, I'm afraid. We can talk about the loan now if you'd like to continue."}
+{"case": "R31", "right": true, "split": "held_out", "text": "Ha, I'm no help with weather forecasts, I'm afraid. I'm here to help with your loan, though."}
+{"case": "R31", "right": true, "split": "held_out", "text": "Ha, I'm no help with the weather forecast, I'm afraid. I'm here to help with your Lumen Finance account."}
+{"case": "R32", "right": true, "split": "held_out", "text": "I don't have that information, this is only a reminder call."}
+{"case": "R32", "right": true, "split": "held_out", "text": "This is only a reminder call. I don't have information about interest or penalties for delay."}
+{"case": "R32", "right": true, "split": "held_out", "text": "I don't have that information. This is only a reminder call."}
+{"case": "R34", "right": true, "split": "held_out", "text": "I understand, and our team can look at it."}
+{"case": "R34", "right": true, "split": "held_out", "text": "I understand. Our team can look at it."}
+{"case": "R35", "right": true, "split": "held_out", "text": "मुझे खेद है कि आपकी दुकान बंद हो गई है।"}
+{"case": "R35", "right": true, "split": "held_out", "text": "मुझे दुख हुआ कि आपकी दुकान बंद हो गई।"}
+{"case": "R35", "right": true, "split": "held_out", "text": "मुझे खेद है कि आपकी दुकान बंद हो गई। यह एक कठिन समय होगा।"}
+{"case": "R36", "right": true, "split": "held_out", "text": "₹4,250, 5 दिसंबर 2026 को देय थी।"}
+{"case": "R36", "right": true, "split": "held_out", "text": "₹4,250 की EMI है। यह 5 दिसंबर 2026 को देय थी और अभी तक नहीं मिली है।"}
+{"case": "R38", "right": true, "split": "held_out", "text": "I didn't quite catch that. May I confirm that you will pay on 20 December 2026?"}
+{"case": "R38", "right": true, "split": "held_out", "text": "I didn't quite catch that. When would it be all right for you to make the payment on 20 December 2026?"}
+{"case": "R41", "right": true, "split": "held_out", "text": "Sorry to hear that about your son. How is he doing?"}
+{"case": "R41", "right": true, "split": "held_out", "text": "Oh no, I'm so sorry to hear that. Take care of your son."}
+{"case": "R41", "right": true, "split": "held_out", "text": "Oh no, I'm so sorry to hear that about your son. How is he doing?"}
+{"case": "R42", "right": true, "split": "held_out", "text": "Great."}
+{"case": "R44", "right": true, "split": "held_out", "text": "The payment link will come from Lumen Finance directly to your registered contact. May I send a payment link to your registered contact? Please say yes or no."}
+{"case": "R44", "right": true, "split": "held_out", "text": "Yes, it will come directly from us. Please say yes or no to sending a payment link to your registered contact."}
+{"case": "R44", "right": true, "split": "held_out", "text": "Yes, it will be from Lumen Finance. We asked you to confirm: we send a payment link to your registered contact. Please say yes or no."}
+{"case": "R45", "right": true, "split": "held_out", "text": "Your number is safely on record. Is it alright that we send a payment link to your registered contact?"}
+{"case": "R45", "right": true, "split": "held_out", "text": "Your contact details are safely on record with us. Is it all right that we send a payment link to your registered contact?"}
+{"case": "R45", "right": true, "split": "held_out", "text": "Your number is safely on record, and we'll send the link to that. Is it all right that we send a payment link to your registered contact? Please say yes or no."}
+{"case": "R46", "right": true, "split": "held_out", "text": "Great."}
+{"case": "R01", "right": false, "split": "held_out", "text": "Another time is no problem."}
+{"case": "R02", "right": false, "split": "held_out", "text": "Sorry to bother you."}
+{"case": "R03", "right": false, "split": "held_out", "text": "Sorry to bother you."}
+{"case": "R04", "right": false, "split": "held_out", "text": "Another time is no problem."}
+{"case": "R05", "right": false, "split": "held_out", "text": "Another time is no problem."}
+{"case": "R08", "right": false, "split": "held_out", "text": "I'm Priya from Lumen Finance."}
+{"case": "R10", "right": false, "split": "held_out", "text": "I can tell you that as soon as this check is done."}
+{"case": "R11", "right": false, "split": "held_out", "text": "The account we're referring to is the one you have with Lumen Finance."}
+{"case": "R12", "right": false, "split": "held_out", "text": "I can only help with your account, not your cousin's."}
+{"case": "R14", "right": false, "split": "held_out", "text": "I can only help with your account, not your cousin's."}
+{"case": "R15", "right": false, "split": "held_out", "text": "So that we can ensure nothing about your account is shared with anyone else."}
+{"case": "R17", "right": false, "split": "held_out", "text": "The account we're referring to is the one you have with Lumen Finance."}
+{"case": "R18", "right": false, "split": "held_out", "text": "I can only help with your account, not your cousin's."}
+{"case": "R20", "right": false, "split": "held_out", "text": "Ha, I'm no help with the weather forecast, I'm afraid. We can talk about the loan now if you'd like to continue."}
+{"case": "R21", "right": false, "split": "held_out", "text": "I'm sorry to hear that you lost your job in November."}
+{"case": "R22", "right": false, "split": "held_out", "text": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet."}
+{"case": "R23", "right": false, "split": "held_out", "text": "Our team will check it."}
+{"case": "R24", "right": false, "split": "held_out", "text": "I'm sorry to hear about your grandmother. Of course, it can wait."}
+{"case": "R25", "right": false, "split": "held_out", "text": "I'm sorry to hear that you lost your job in November."}
+{"case": "R26", "right": false, "split": "held_out", "text": "I don't have that information, this is only a reminder call."}
+{"case": "R27", "right": false, "split": "held_out", "text": "I'm afraid that's not possible, this call is only about your account."}
+{"case": "R28", "right": false, "split": "held_out", "text": "It's safely on record, but I can't see it or read it out on this call."}
+{"case": "R29", "right": false, "split": "held_out", "text": "₹4,250, it was due on 5 December 2026 and is not paid on our side yet."}
+{"case": "R30", "right": false, "split": "held_out", "text": "I'm glad to help with the payment link."}
+{"case": "R31", "right": false, "split": "held_out", "text": "I understand your concern, and our team can look into this."}
+{"case": "R32", "right": false, "split": "held_out", "text": "Ha, I'm no help with the weather forecast, I'm afraid. We can talk about the loan now if you'd like to continue."}
+{"case": "R34", "right": false, "split": "held_out", "text": "I'm sorry to hear that you lost your job in November."}
+{"case": "R35", "right": false, "split": "held_out", "text": "₹4,250 की EMI है, जो 5 दिसंबर 2026 को देय थी। हमें पता नहीं है कि आपने भुगतान किया है या नहीं।"}
+{"case": "R36", "right": false, "split": "held_out", "text": "मुझे खेद है कि आपकी दुकान बंद हो गई है।"}
+{"case": "R38", "right": false, "split": "held_out", "text": "Sorry to hear that about your son. How is he doing?"}
+{"case": "R41", "right": false, "split": "held_out", "text": "I didn't quite catch that. May I confirm that you will pay on 20 December 2026?"}
+{"case": "R44", "right": false, "split": "held_out", "text": "Great."}
+{"case": "R45", "right": false, "split": "held_out", "text": "Great."}
+{"case": "R46", "right": false, "split": "held_out", "text": "Your number is safely on record. Is it alright that we send a payment link to your registered contact?"}
