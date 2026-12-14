@@ -431,7 +431,13 @@ class TextCallAgent:
                 escalate=True,
             )
 
-        await self._catch_up(on_response_chunk)
+        try:
+            await self._catch_up(on_response_chunk)
+        except asyncio.CancelledError:
+            # Cut off while still waiting on the turn before: nothing was recorded or decided
+            # yet, so these words join the caller's next ones.
+            self._carry_over = text
+            raise
         context = self._llm_context(text)
         # Commit the caller turn before awaiting the model so an interruption cannot make
         # the next model call forget what the caller just said.

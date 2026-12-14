@@ -270,6 +270,29 @@ async def test_a_cut_off_turn_is_still_understood_before_the_next_reply(tmp_path
     ]
 
 
+@pytest.mark.parametrize("audio_started", [True, False])
+async def test_words_cut_off_during_the_wait_join_the_next_turn(tmp_path, audio_started):
+    """Two quick interruptions: the second lands while the first turn is still being read."""
+    llm = _barge_in_call()
+    agent = await _agent(llm, tmp_path)
+    await agent.handle_text("Yes, who's this?")
+    await _cut_off(agent, "Which account?", audio_started=True)
+    await _cut_off(agent, "And why do you need it?", audio_started=audio_started)
+    assert not llm.cancelled  # the first turn is still being understood
+    llm.gate.set()
+    await agent.handle_text("Hello?")
+    assert llm.interpret_contexts[-1].current_transcript == "And why do you need it? Hello?"
+    assert [turn["caller_said"] for turn in llm.contexts[-1].earlier_turns] == [
+        "Yes, who's this?",
+        "Which account?",
+    ]
+    await agent.handle_text("Are you there?")  # carried over once only
+    last = llm.interpret_contexts[-1]
+    assert last.current_transcript == "Are you there?"
+    said = [turn.text for turn in last.recent_turns if turn.role == "borrower"]
+    assert said == ["Yes, who's this?", "Which account?", "And why do you need it? Hello?"]
+
+
 async def test_waiting_for_a_cut_off_turn_has_a_limit(tmp_path, monkeypatch):
     monkeypatch.setattr("emi_agent.application.text_agent._CATCH_UP_SECONDS", 0.05)
     llm = _barge_in_call()

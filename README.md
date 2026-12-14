@@ -50,7 +50,6 @@ The caller can switch between English and Hindi (or Hinglish) at any point; the 
 - **Understand and reply at the same time.** Each caller turn is two calls to the same local model, run in parallel: a short structured call that returns the meaning (intent, yes/no, verifier, date, who is speaking), and a streamed reply. One job per call is easier for a small 8B model than doing both at once, and running them in parallel means the caller doesn't wait for both. After the reply, the app adds its own line when one is due (the next question, a read-back, the check).
 - **The reply model owns the talking.** It alone decides how to answer the caller, and the app doesn't edit its words. Each step of the call (greeting, verification, after verification, waiting for a yes) has its own short instructions. With them the model gets what is true at that moment, the last six turns, what the caller meant in the latest ones, and a short summary of anything older. The one exception is the first reply after verification, which states the amount and due date: the app checks it against the loan record and uses a fixed sentence if either is wrong.
 - **The model reads the meaning; the app checks it and acts.** The app compares the verifier, decides the next step and what gets recorded, runs the tools, and words the must-ask questions, the first read-back and the goodbyes. The reading can still be wrong, which is why nothing is recorded without a check or a read-back.
-- **A yes is read twice.** A yes to a read-back books something and ends the call, so the answer is read a second time on its own. Garbled words ("I set them to PPM already") count as neither yes nor no: nothing is booked and the question stays open.
 - **Dates are a hybrid.** Code reads dates said plainly ("20 December", "next Friday", "tomorrow", "kal") and its reading wins, because the 8B model gets date arithmetic wrong. The model fills in what code can't read ("by the due date", "end of the month") and picks the right date when the caller says several. A date from the model must fall within the next 60 days, past dates are refused, and either way it is read back. Callback times work the same way.
 - **Safety is in the instructions and is checked afterwards.** The instructions say what the agent can't do (change the amount or date, offer anything, know about late fees, see the number on record) and that it never threatens or presses. The evals check every call for it with rules, and the offline safety judge reads every agent turn for meaning.
 - **Account digits are taken from the caller's own words.** The model decides that the caller is giving their digits; when the transcript holds one four-digit number, that number is used, because a small model can swap digits while copying. A wrong number still fails.
@@ -80,7 +79,7 @@ Two places measure it, each stage from its own input to its own output:
 
 - **In the evals** (text only), time to the first sentence ready to speak: 1.42 s median, 3.32 s p90.
 
-The stages don't add up to the first row because speech starts on the first whole sentence, not on the first token. Tool time is not in these numbers: no turn in these calls used a tool, and the clock stops at the agent's first word, which comes before any tool runs. Three calls by one person on one machine is a small sample.
+The stages don't add up to the first row because speech starts on the first whole sentence, not on the first token.
 
 What keeps it low: starting the reply in parallel with the understanding call; streaming reply sentences into TTS while the rest is still being written; a short, non-streamed understanding call; keeping the model loaded (`OLLAMA_KEEP_ALIVE`, default 30 minutes) and warming it at server start and again while the greeting plays (a cold load cost about 6 s on the first reply); grammar-constrained JSON output with no schema-repair retry (a malformed answer gets the app's "didn't catch that" line instead of a second model call); a history limited to six turns plus a summary; and short replies.
 
@@ -212,7 +211,7 @@ Measure model time to first token with `uv run python scripts/llm_smoke_test.py 
 The evals show whether the model behaves well over a whole call. The automated tests check something different: that the application around it does the same thing every time, so a bug that was fixed stays fixed while prompts change. They use a scripted model, need no keys, and run in a few seconds:
 
 ```bash
-uv run pytest            # 355 tests
+uv run pytest            # 357 tests
 uv run ruff check .      # lint
 ```
 
